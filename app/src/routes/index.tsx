@@ -55,7 +55,7 @@ function Index() {
           <span className="brand-copy"><strong>LA RISATA</strong><small>PIZZA · BURGER & FRIES</small></span>
         </a>
         <nav className="desktop-nav" aria-label="Navigazione principale">
-          <a href="#menu">Menu</a><a href="#storia">La nostra idea</a><a href="#sala">In sala</a><a href="#contatti">Contatti</a><a href="#contatti">Dove siamo</a>
+          <a href="https://menu.larisatapescara.it">Menù</a><a href="#storia">La nostra idea</a><a href="#sala">In sala</a><a href="#contatti">Contatti</a><a href="#contatti">Dove siamo</a>
         </nav>
         <a className="nav-cta" href="#contatti">Contattaci <span>↗</span></a>
       </header>
@@ -84,7 +84,7 @@ function Index() {
       <section className="menu-section section-pad" id="menu">
         <div className="section-heading"><p className="eyebrow">IL NOSTRO MENU</p><h2>Quattro buoni<br/><em>motivi.</em></h2><p>La voglia di scegliere bene, mangiare con gusto e tornare per provare il resto.</p></div>
         <div className="menu-list">{categories.map((item) => <article className="menu-row" key={item.n}><div className="menu-row-title"><span className="menu-number">{item.n}</span><h3>{item.tag}</h3></div><img className="menu-row-image" src={item.image} alt={item.title + " La Risata"} loading="lazy"/><p className="menu-row-desc">{item.desc}</p></article>)}</div>
-        <div className="full-menu-cta"><div><small>MENU COMPLETO · 2026</small><h3>SCOPRI TUTTO IL MENU.</h3><p>Pizza, burger, fries, dolci, focacce, bevande e specialità: tutti i prodotti e i prezzi aggiornati nel nostro menu.</p></div><a className="button button-primary" href="/menu-2026.pdf" target="_blank" rel="noreferrer">Sfoglia il menu <span>↗</span></a></div>
+        <div className="full-menu-cta"><div><small>MENU COMPLETO · 2026</small><h3>SCOPRI TUTTO IL MENU.</h3><p>Pizza, burger, fries, dolci, focacce, bevande e specialità: tutti i prodotti e i prezzi aggiornati nel nostro menu.</p></div><a className="button button-primary" href="https://menu.larisatapescara.it">Sfoglia il menu <span>↗</span></a></div>
         <section className="beer-section" aria-label="Le birre de La Risata">
           <div className="beer-heading"><p className="eyebrow">DA BERE, CON GUSTO</p><h3>LE NOSTRE <em>BIRRE.</em></h3><p>Cinque proposte per accompagnare pizza, burger e fries.</p></div>
           <div className="beer-grid">
