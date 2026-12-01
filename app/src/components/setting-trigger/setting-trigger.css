@@ -38,7 +38,9 @@
   }
 }
 
-/* Leading slot — 20px glyph box, secondary tone (mirrors q-field-affix). */
+/* Leading slot — 20px glyph box, secondary tone (mirrors q-field-affix). The
+ * extra inline-end margin adds breathing room after the icon before the
+ * label/value (on top of the row's base gap). */
 @utility q-setting-trigger-start {
   display: inline-flex;
   flex-shrink: 0;
@@ -46,6 +48,7 @@
   justify-content: center;
   width: var(--hf-space-500);
   height: var(--hf-space-500);
+  margin-inline-end: var(--hf-space-200);
   color: var(--hf-color-icon-secondary);
 
   & svg {

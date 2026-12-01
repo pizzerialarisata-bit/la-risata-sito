@@ -11,8 +11,7 @@ import type { CSSProperties } from 'react'
  * single-accent surfaces (toggle, tag, switch, tabs, progress, loader). Selection
  * controls (checkbox, radio, chip) deliberately use the OTHER model: a per-color
  * `q-<comp>-<color>` utility table setting richer `--q-<comp>-fill/fg/hover/ring`
- * vars (a fill identity + a bespoke glow ring the tint can't express). When to
- * use which: ai/COMPONENT_STANDARD.md §4.
+ * vars (a fill identity + a bespoke glow ring the tint can't express).
  *
  * CONTRACT: every value references an `--hf-color-*` runtime primitive (emitted
  * per data-theme in src/css/theme/color.css), so light/dark is automatic. NEVER

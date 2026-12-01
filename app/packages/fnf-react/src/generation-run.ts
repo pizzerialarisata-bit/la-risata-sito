@@ -139,7 +139,7 @@ export class GenerationRun<Input> extends ExternalStore {
     catch (err) {
       if (run !== this.active)
         return [] // a newer start() owns the state now
-      if (err instanceof ApiJobError && err.code === 'aborted') {
+      if (err instanceof ApiJobError && (err.code === 'aborted' || err.code === 'confirmation_rejected')) {
         this._status = 'aborted'
         observeEvent(this.observability, 'fnf.react.generation_run.aborted', {
           generation_count: this._generations.length,

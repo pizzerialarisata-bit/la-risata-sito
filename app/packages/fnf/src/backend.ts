@@ -5,8 +5,8 @@
  * is one implementation; a websocket, a different service, or in-process code
  * can implement the same port without the core knowing or caring.
  *
- * There are two independent ports so the two halves of the SDK bundle
- * independently: jobs (`GenerationBackend`) and media (`MediaBackend`).
+ * Domain ports stay independent so SDK entry points bundle independently:
+ * jobs, media, profile, reusable Elements, and custom-reference character training.
  *
  * Each method resolves the raw response payload, or throws an `ApiJobError`
  * (the adapter maps its own failures — HTTP status codes via `errorFromResponse`,
@@ -14,6 +14,14 @@
  */
 
 import type { OutputType } from './types'
+import type {
+  CreateRealtimeCustomStyleWireRequest,
+  RealtimeChainCostWireRequest,
+  RealtimeChainEditWireRequest,
+  RealtimeChainFinalizeWireRequest,
+  RealtimeCustomStyleListQuery,
+  UpdateRealtimeCustomStyleWireRequest,
+} from './realtime/types'
 
 export interface JobListQuery {
   // Derive from OutputType (not a duplicated literal) so this port stays in sync
@@ -56,23 +64,52 @@ export interface ConfirmSubmitRequest {
 }
 
 /**
- * Host-injected confirmation gate, run by `submit` once per submission AFTER
- * validation/wire-building and BEFORE any network call. Resolve to proceed —
+ * Host-injected confirmation gate, run by `submit` AFTER validation/wire-
+ * building and BEFORE any network call. Confirmed `count > 1` fan-out is
+ * rejected before this gate because confirmation tokens are single-use.
+ * Resolve to proceed —
  * optionally with an opaque confirmation token, which the adapter forwards on
  * the create request (`confirmationToken`). Reject (or throw) to abort the
  * submit; non-`ApiJobError` rejections surface as the typed
- * `confirmation_rejected` error. A trivial implementation can wrap
- * `window.confirm`; a modal flow resolves the promise with its token.
+ * `confirmation_rejected` error. Embedded apps should delegate to their host's
+ * approval API and preserve its token; standalone hosts may own their own modal.
  */
 export type ConfirmSubmit = (req: ConfirmSubmitRequest) => Promise<string | void>
 
 /**
  * THE combined adapter shape for a full fnf backend — one object that satisfies
- * all three ports, so it plugs into `createJobClient({ adapter })`,
- * `createMediaClient({ mediaAdapter })`, and `createProfileClient` alike.
+ * the core job/media/profile ports and can optionally expose Elements and
+ * character training.
  * Concrete implementations live in `@higgsfield/fnf-adapters`.
  */
-export interface FnfAdapter extends GenerationBackend, MediaBackend, ProfileBackend {}
+export interface FnfAdapter extends GenerationBackend, MediaBackend, ProfileBackend, Partial<ReferenceBackend>, Partial<CharacterBackend>, Partial<RealtimeBackend> {}
+
+/** Starts supported custom-reference character training and reads its lifecycle. */
+export interface CharacterBackend {
+  createCharacter: (req: {
+    name: string
+    type: 'soul' | 'soul_2' | 'soul_cinematic'
+    input_images: Array<{ id: string, type: string }>
+  }) => Promise<unknown>
+  getCharacter: (id: string) => Promise<unknown>
+}
+
+/** The authenticated user's reusable Elements library. */
+export interface ReferenceBackend {
+  getReferenceElement: (id: string) => Promise<unknown>
+  listReferenceElements: (query: { cursor?: number, size?: number, category?: string }) => Promise<unknown>
+}
+
+/** Stateful Flux Klein edit chains and the authenticated user's custom styles. */
+export interface RealtimeBackend {
+  editRealtimeChain: (req: RealtimeChainEditWireRequest) => Promise<unknown>
+  estimateRealtimeChainCost: (req: RealtimeChainCostWireRequest) => Promise<unknown>
+  finalizeRealtimeChain: (req: RealtimeChainFinalizeWireRequest) => Promise<unknown>
+  listRealtimeCustomStyles: (query: RealtimeCustomStyleListQuery) => Promise<unknown>
+  createRealtimeCustomStyle: (req: CreateRealtimeCustomStyleWireRequest) => Promise<unknown>
+  updateRealtimeCustomStyle: (styleId: string, req: UpdateRealtimeCustomStyleWireRequest) => Promise<unknown>
+  deleteRealtimeCustomStyle: (styleId: string) => Promise<unknown>
+}
 
 /** The jobs port: create/read/list generations and estimate cost. */
 export interface GenerationBackend {

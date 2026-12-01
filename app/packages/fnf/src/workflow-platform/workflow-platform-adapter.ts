@@ -1,16 +1,14 @@
-import type { ConfirmMediaRequest, ConfirmSubmit, FnfAdapter, JobListQuery, MediaGetQuery, MediaListQuery, SwitchWorkspaceRequest, UploadUrlRequest } from '../backend'
+import type { CharacterBackend, ConfirmMediaRequest, ConfirmSubmit, FnfAdapter, JobListQuery, MediaGetQuery, MediaListQuery, RealtimeBackend, ReferenceBackend, SwitchWorkspaceRequest, UploadUrlRequest } from '../backend'
+import type { OptionalHeaderSource, RequiredHeaderSource } from '../headers'
 import type { FnfObservabilityOptions } from '../observability'
-import type { Transport, TransportResponse } from '../transport'
+import type { Transport, TransportRequest, TransportResponse } from '../transport'
 import { ApiJobError, errorFromResponse } from '../errors'
+import { authorizationHeader, cleanHeaders, optionalNamedHeader } from '../headers'
 import { withObservedTransport } from '../observability'
 import { createFetchTransport } from './fetch-transport'
 import { normalizeJobLike, normalizeJobListBody, normalizeJobSetBody } from './job-response-normalize'
 
 export type { FnfAdapter } from '../backend'
-
-type MaybePromise<T> = T | Promise<T>
-type RequiredHeaderSource = string | (() => MaybePromise<string>)
-type OptionalHeaderSource = string | (() => MaybePromise<string | null | undefined>)
 
 export interface WorkflowPlatformAdapterOptions {
   /** Workflow Platform origin. Required unless `transport` is injected. */
@@ -41,9 +39,10 @@ export interface WorkflowPlatformAdapterOptions {
  * The SDK keeps doing typed validation and param serialization, then sends
  * static WFP routes. WFP owns final fnf.internal route selection and
  * product-specific request-body quirks. This adapter intentionally stays under:
- * `/user`, `/workspaces/*`, and `/jobs/*`.
+ * `/user`, `/workspaces/*`, `/reference-elements/*`, `/custom-references/*`,
+ * `/realtime/*`, and `/jobs/*`.
  */
-export function createWorkflowPlatformAdapter(options: WorkflowPlatformAdapterOptions = {}): FnfAdapter {
+export function createWorkflowPlatformAdapter(options: WorkflowPlatformAdapterOptions = {}): FnfAdapter & ReferenceBackend & CharacterBackend & RealtimeBackend {
   if (!options.transport && !options.baseUrl)
     throw new Error('createWorkflowPlatformAdapter requires `baseUrl` or an explicit `transport`')
 
@@ -59,7 +58,7 @@ export function createWorkflowPlatformAdapter(options: WorkflowPlatformAdapterOp
   })
   const transport = options.observability ? withObservedTransport(baseTransport, options.observability) : baseTransport
 
-  async function send(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<unknown> {
+  async function send(method: TransportRequest['method'], path: string, body?: unknown): Promise<unknown> {
     let res: TransportResponse
     try {
       res = await transport({ method, path, body })
@@ -101,6 +100,35 @@ export function createWorkflowPlatformAdapter(options: WorkflowPlatformAdapterOp
       params,
     }),
 
+    createCharacter: req => send('POST', '/custom-references', req),
+
+    getCharacter: id => send('GET', `/custom-references/${encodeURIComponent(id)}`),
+
+    getReferenceElement: id => send('GET', `/reference-elements/${encodeURIComponent(id)}`),
+
+    listReferenceElements: query => send('GET', referenceListPath(query)),
+
+    editRealtimeChain: req => send('POST', '/realtime/chain/edit', req),
+
+    estimateRealtimeChainCost: req => send('POST', '/realtime/chain/cost', req),
+
+    finalizeRealtimeChain: req => send('POST', '/realtime/chain/finalize', req),
+
+    listRealtimeCustomStyles: query => send('GET', realtimeCustomStylesPath(query)),
+
+    createRealtimeCustomStyle: req => send('POST', '/realtime/custom-styles', req),
+
+    updateRealtimeCustomStyle: (styleId, req) => send(
+      'PATCH',
+      `/realtime/custom-styles/${encodeURIComponent(styleId)}`,
+      req,
+    ),
+
+    deleteRealtimeCustomStyle: styleId => send(
+      'DELETE',
+      `/realtime/custom-styles/${encodeURIComponent(styleId)}`,
+    ),
+
     cancelJob: id => send('POST', `/jobs/${encodeURIComponent(id)}/cancel`),
 
     // ── media through WFP /jobs static routes ──
@@ -131,23 +159,26 @@ export function createWorkflowPlatformAdapter(options: WorkflowPlatformAdapterOp
   }
 }
 
-async function authorizationHeader(getToken: WorkflowPlatformAdapterOptions['getToken']): Promise<Record<string, string | undefined>> {
-  const token = await getToken?.()
-  return token ? { Authorization: `Bearer ${token}` } : {}
+function realtimeCustomStylesPath(query: { cursor?: number, size?: number }): string {
+  const search = new URLSearchParams()
+  if (query.cursor !== undefined)
+    search.set('cursor', String(query.cursor))
+  if (query.size !== undefined)
+    search.set('size', String(query.size))
+  const suffix = search.toString()
+  return suffix ? `/realtime/custom-styles?${suffix}` : '/realtime/custom-styles'
 }
 
-async function optionalNamedHeader(name: string, source: OptionalHeaderSource | undefined): Promise<Record<string, string | undefined>> {
-  const value = typeof source === 'function' ? await source() : source
-  return typeof value === 'string' && value.trim() !== '' ? { [name]: value } : {}
-}
-
-function cleanHeaders(headers: Record<string, string | undefined>): Record<string, string> {
-  const out: Record<string, string> = {}
-  for (const [key, value] of Object.entries(headers)) {
-    if (value)
-      out[key] = value
-  }
-  return out
+function referenceListPath(query: { cursor?: number, size?: number, category?: string }): string {
+  const search = new URLSearchParams()
+  if (query.cursor !== undefined)
+    search.set('cursor', String(query.cursor))
+  if (query.size !== undefined)
+    search.set('size', String(query.size))
+  if (query.category !== undefined)
+    search.set('category', query.category)
+  const suffix = search.toString()
+  return suffix ? `/reference-elements?${suffix}` : '/reference-elements'
 }
 
 function unwrapData(body: unknown): unknown {

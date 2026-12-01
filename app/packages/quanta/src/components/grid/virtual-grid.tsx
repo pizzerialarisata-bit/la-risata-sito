@@ -1,7 +1,7 @@
 'use client'
 
 import type { CSSProperties, ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GAP_CLASS, GAP_PX, type GridGap } from './grid-gap.ts'
 import { useGridVirtualizer } from './use-grid-virtualizer.ts'
 import { cx } from '../utils/cx.ts'
@@ -56,6 +56,10 @@ export type VirtualGridProps<Item> = {
   velocityThreshold?: number
   /** Height of the scroll viewport (CSS length). Default `32rem`. */
   height?: string
+  /** Called once per item count when the viewport reaches the end threshold. */
+  onEndReached?: () => void
+  /** Distance from the viewport end that triggers `onEndReached`. Default 400px. */
+  endReachedThresholdPx?: number
   /** Class for the inner grid track. */
   className?: string
   /** Class for the scroll viewport. */
@@ -74,6 +78,8 @@ export function VirtualGrid<Item>({
   overscan = 3,
   velocityThreshold,
   height = '32rem',
+  onEndReached,
+  endReachedThresholdPx = 400,
   className,
   viewportClassName,
   style,
@@ -95,6 +101,7 @@ export function VirtualGrid<Item>({
     overscan,
     velocityThreshold,
   })
+  const endReachedForCount = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     if (cols != null || minColWidth == null) return
@@ -105,6 +112,25 @@ export function VirtualGrid<Item>({
     setWidth(el.clientWidth)
     return () => ro.disconnect()
   }, [cols, minColWidth, scrollRef])
+
+  useEffect(() => {
+    if (!onEndReached) {
+      endReachedForCount.current = undefined
+      return
+    }
+    const el = scrollRef.current
+    if (el == null) return
+    const threshold = Math.max(0, endReachedThresholdPx)
+    const maybeReachEnd = () => {
+      const remaining = el.scrollHeight - el.scrollTop - el.clientHeight
+      if (remaining > threshold || endReachedForCount.current === items.length) return
+      endReachedForCount.current = items.length
+      onEndReached()
+    }
+    maybeReachEnd()
+    el.addEventListener('scroll', maybeReachEnd, { passive: true })
+    return () => el.removeEventListener('scroll', maybeReachEnd)
+  }, [endReachedThresholdPx, items.length, onEndReached, scrollRef])
 
   const cells: ReactNode[] = []
   for (let i = start; i < end; i++) {

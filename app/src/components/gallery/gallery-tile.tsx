@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
-import IconPlayArrow from '@material-symbols/svg-400/outlined/play_arrow.svg?react'
-import IconVideocam from '@material-symbols/svg-400/outlined/videocam.svg?react'
-import { Icon } from '@higgsfield/quanta/icon'
-import { GenerationCard } from '@/components/generation-card'
-import { GenerationDetailModal } from '@/components/generation-detail'
-import type { TileRect } from './justified-engine.ts'
-import type { GalleryItem, LoadTier } from './types.ts'
+import { memo, useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { Heart as IconFavorite } from "lucide-react";
+import { Download as IconDownload } from "lucide-react";
+import { Copy as IconContentCopy } from "lucide-react";
+import { Share2 as IconShare } from "lucide-react";
+import { Trash2 as IconDelete } from "lucide-react";
+import { GenerationTile } from "@/components/generation-card";
+import type { CardAction } from "@/components/generation-card";
+import type { TileRect } from "./justified-engine.ts";
+import type { GalleryItem, LoadTier } from "./types.ts";
 
 /**
  * One gallery tile. It is absolutely positioned at the engine-computed rect and
@@ -15,56 +17,47 @@ import type { GalleryItem, LoadTier } from './types.ts'
  *   • ready items → a `GenerationCard` (image or hover-to-play video) that is the
  *     trigger of a `GenerationDetailModal`, preserving the click-to-open behavior.
  *
- * Load tiers (quality upgrade by distance) + fast-scroll placeholders are driven
- * by the `tier` / `fastScroll` props the engine layer computes — never by
- * per-tile measurement effects.
+ * Load tiers are driven by the engine. Media remains mounted while its row is
+ * windowed so scrolling never swaps completed generations for placeholders.
  */
 
 export interface GalleryTileProps {
-  item: GalleryItem
-  rect: TileRect
+  item: GalleryItem;
+  rect: TileRect;
   /** Row top, in content coordinates (the rect's x is row-relative). */
-  top: number
-  tier: LoadTier
-  fastScroll: boolean
-  reducedMotion: boolean
+  top: number;
+  tier: LoadTier;
+  reducedMotion: boolean;
 }
 
-function rectStyle(rect: TileRect, top: number, tint: string): CSSProperties {
+function rectStyle(rect: TileRect, top: number): CSSProperties {
   return {
     left: rect.x,
     top,
     width: rect.width,
     height: rect.height,
-    // Consumed by the .qg-placeholder / .qg-tile background.
-    ['--qg-tint' as string]: tint,
-  } as CSSProperties
+  } as CSSProperties;
 }
 
-/** A cheap solid placeholder — shown during fast flings and before media loads. */
-function Placeholder({ shimmer }: { shimmer: boolean }) {
-  return <span className="qg-placeholder" data-shimmer={shimmer ? 'true' : 'false'} aria-hidden="true" />
+/** Neutral fallback behind media that has not painted yet. */
+function Placeholder() {
+  return <span className="qg-placeholder" aria-hidden="true" />;
 }
 
-/** Still image with a placeholder→full fade and tier-driven load priority. */
-function StillMedia({ item, tier, fastScroll }: { item: GalleryItem, tier: LoadTier, fastScroll: boolean }) {
-  const [loaded, setLoaded] = useState(false)
+/** Still image with native tier-driven loading and no remount fade. */
+function StillMedia({ item, tier }: { item: GalleryItem; tier: LoadTier }) {
   return (
     <>
-      <Placeholder shimmer={fastScroll} />
-      {!fastScroll && (
-        <img
-          className="qg-media absolute inset-0 size-full object-cover"
-          data-loaded={loaded ? 'true' : 'false'}
-          src={item.src}
-          alt={item.alt}
-          loading={tier === 'full' ? 'eager' : 'lazy'}
-          decoding="async"
-          onLoad={() => setLoaded(true)}
-        />
-      )}
+      <Placeholder />
+      <img
+        className="absolute inset-0 size-full object-cover"
+        src={item.src}
+        alt={item.alt}
+        loading={tier === "full" ? "eager" : "lazy"}
+        decoding="async"
+      />
     </>
-  )
+  );
 }
 
 /**
@@ -75,122 +68,132 @@ function StillMedia({ item, tier, fastScroll }: { item: GalleryItem, tier: LoadT
 function HoverVideo({
   item,
   tier,
-  fastScroll,
   playing,
   reducedMotion,
 }: {
-  item: GalleryItem
-  tier: LoadTier
-  fastScroll: boolean
-  playing: boolean
-  reducedMotion: boolean
+  item: GalleryItem;
+  tier: LoadTier;
+  playing: boolean;
+  reducedMotion: boolean;
 }) {
-  const ref = useRef<HTMLVideoElement | null>(null)
-  const [posterLoaded, setPosterLoaded] = useState(false)
-  const active = playing && !reducedMotion
+  const ref = useRef<HTMLVideoElement | null>(null);
+  const [videoLoaded, setVideoLoaded] = useState(false);
+  const active = playing && !reducedMotion;
+  const hasPoster = item.src.length > 0;
+  const showVideo = active && videoLoaded;
 
   useEffect(() => {
-    const v = ref.current
-    if (v == null) return
+    const v = ref.current;
+    if (v == null) return;
     if (active) {
-      void v.play()?.catch(() => {})
-    }
-    else {
-      v.pause()
+      void v.play()?.catch(() => {});
+    } else {
+      v.pause();
       try {
-        v.currentTime = 0
-      }
-      catch {}
+        v.currentTime = 0;
+      } catch {}
     }
-  }, [active])
+  }, [active]);
 
   return (
     <>
-      <Placeholder shimmer={fastScroll} />
-      {!fastScroll && (
+      <Placeholder />
+      {hasPoster ? (
         <img
-          className="qg-media absolute inset-0 size-full object-cover"
-          data-loaded={posterLoaded ? 'true' : 'false'}
+          className="absolute inset-0 size-full object-cover"
           src={item.src}
           alt={item.alt}
-          loading={tier === 'full' ? 'eager' : 'lazy'}
+          loading={tier === "full" ? "eager" : "lazy"}
           decoding="async"
-          onLoad={() => setPosterLoaded(true)}
-          style={{ opacity: active ? 0 : undefined }}
+          style={{ opacity: showVideo ? 0 : 1 }}
         />
-      )}
-      {!fastScroll && (
-        <video
-          ref={ref}
-          className="absolute inset-0 size-full object-cover transition-opacity duration-200 ease-out"
-          muted
-          loop
-          playsInline
-          preload="none"
-          poster={item.src}
-          style={{ opacity: active ? 1 : 0 }}
-        >
-          <source src={item.videoSrc} type="video/mp4" />
-        </video>
-      )}
-      {/* Video affordance — a glass chip: a videocam glyph at rest, a play
-          triangle on hover, so the tile always reads as a hover-to-play clip. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute left-2 top-2 flex size-7 items-center justify-center rounded-q-full bg-q-overlay-hover text-q-icon-primary backdrop-blur-md"
+      ) : null}
+      {/* Historical video nodes stay network-idle until explicit hover/focus. */}
+      <video
+        ref={ref}
+        className="absolute inset-0 size-full object-cover"
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster={hasPoster ? item.src : undefined}
+        onLoadedData={() => setVideoLoaded(true)}
+        style={{ opacity: showVideo ? 1 : 0 }}
       >
-        <Icon as={playing ? IconPlayArrow : IconVideocam} size="sm" />
-      </span>
+        <source src={item.videoSrc} type="video/mp4" />
+      </video>
     </>
-  )
+  );
 }
 
-export function GalleryTile({ item, rect, top, tier, fastScroll, reducedMotion }: GalleryTileProps) {
-  const [hovered, setHovered] = useState(false)
+function GalleryTileComponent({ item, rect, top, tier, reducedMotion }: GalleryTileProps) {
+  const [hovered, setHovered] = useState(false);
+  const [liked, setLiked] = useState(false);
 
-  if (item.status === 'generating') {
+  if (item.status === "generating") {
     return (
-      <GenerationCard
+      <GenerationTile
         state="generating"
         ratio="auto"
         className="qg-tile"
-        style={rectStyle(rect, top, item.tint)}
+        style={rectStyle(rect, top)}
       />
-    )
+    );
   }
 
-  const isVideo = item.kind === 'video'
-  const media = isVideo
-    ? (
-        <HoverVideo item={item} tier={tier} fastScroll={fastScroll} playing={hovered} reducedMotion={reducedMotion} />
-      )
-    : (
-        <StillMedia item={item} tier={tier} fastScroll={fastScroll} />
-      )
+  const isVideo = item.kind === "video";
+  const media = isVideo ? (
+    <HoverVideo item={item} tier={tier} playing={hovered} reducedMotion={reducedMotion} />
+  ) : (
+    <StillMedia item={item} tier={tier} />
+  );
 
+  // Per-tile affordances. `CardActions` caps the visible controls at 3 (its
+  // default `max`): with more than that, the first two render as glass buttons
+  // and the rest collapse into the three-dots overflow menu.
+  const actions: CardAction[] = [
+    {
+      id: "like",
+      label: liked ? "Unlike" : "Like",
+      icon: IconFavorite,
+      onSelect: () => setLiked((v) => !v),
+    },
+    { id: "download", label: "Download", icon: IconDownload },
+    {
+      id: "copy",
+      label: "Copy prompt",
+      icon: IconContentCopy,
+      onSelect: () => void navigator.clipboard?.writeText(item.prompt),
+    },
+    { id: "share", label: "Share", icon: IconShare },
+    { id: "delete", label: "Delete", icon: IconDelete, danger: true },
+  ];
+
+  // The canonical single-generation tile: it owns the full-bleed open trigger and
+  // the hover `CardActions` rail (siblings, never nested), so this feed reads the
+  // SAME as every other generation card in the app. The feed only supplies the
+  // engine-positioned frame + its media (hover-to-play video / tiered still).
   return (
-    <GenerationDetailModal
+    <GenerationTile
+      ratio="auto"
+      className="qg-tile"
+      style={rectStyle(rect, top)}
+      media={media}
+      actions={actions}
       generation={{
         src: isVideo ? (item.videoSrc ?? item.src) : item.src,
         poster: isVideo ? item.src : undefined,
-        mediaType: isVideo ? 'video' : 'image',
+        mediaType: isVideo ? "video" : "image",
         aspectRatio: item.width / item.height,
         prompt: item.prompt,
       }}
-      trigger={(
-        <GenerationCard
-          render={<button type="button" />}
-          ratio="auto"
-          className="qg-tile group"
-          style={rectStyle(rect, top, item.tint)}
-          media={media}
-          aria-label={`Open generation: ${item.prompt}`}
-          onMouseEnter={isVideo ? () => setHovered(true) : undefined}
-          onMouseLeave={isVideo ? () => setHovered(false) : undefined}
-          onFocus={isVideo ? () => setHovered(true) : undefined}
-          onBlur={isVideo ? () => setHovered(false) : undefined}
-        />
-      )}
+      openLabel={`Open generation: ${item.prompt}`}
+      onMouseEnter={isVideo ? () => setHovered(true) : undefined}
+      onMouseLeave={isVideo ? () => setHovered(false) : undefined}
+      onFocus={isVideo ? () => setHovered(true) : undefined}
+      onBlur={isVideo ? () => setHovered(false) : undefined}
     />
-  )
+  );
 }
+
+export const GalleryTile = memo(GalleryTileComponent);
