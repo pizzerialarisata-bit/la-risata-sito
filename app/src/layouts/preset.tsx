@@ -419,7 +419,7 @@ function PresetGallery({ orientation = 'horizontal' }: { orientation?: PresetOri
         </Tabs.Panel>
         <Tabs.Panel value="history" className="flex min-h-0 flex-1 flex-col pt-0">
           <Card surface="solid" className="min-h-0 flex-1 overflow-y-auto p-4">
-            <HistoryGrid />
+            <HistoryGrid demo />
           </Card>
         </Tabs.Panel>
         <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">

@@ -337,7 +337,7 @@ function History() {
       <Typography as="h2" variant="accent-lg-bold" color="primary" className="uppercase">
         Your enhancements
       </Typography>
-      <HistoryGrid />
+      <HistoryGrid demo />
     </section>
   )
 }

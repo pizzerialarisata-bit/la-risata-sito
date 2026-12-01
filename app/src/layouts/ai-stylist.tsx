@@ -304,7 +304,6 @@ function StylistRail({ outfit, onOutfitChange, busy, onGenerate }: StylistRailPr
                     trigger={(
                       <UploadField
                         render={<button type="button" />}
-                        border="solid"
                         icon={IconApparel}
                         title="Or upload your own clothes"
                         subtitle="PNG or JPG of a garment, up to 20MB"
@@ -584,7 +583,7 @@ function StylistGallery({ tab, onTabChange, stage, outfit, onOutfitSelect }: Sty
         </Tabs.Panel>
         <Tabs.Panel value="history" className="flex min-h-0 flex-1 flex-col pt-0">
           <Card surface="solid" className="min-h-0 flex-1 overflow-y-auto p-4">
-            <HistoryGrid />
+            <HistoryGrid demo />
           </Card>
         </Tabs.Panel>
         <Tabs.Panel value="how-it-works" className="flex min-h-0 flex-1 flex-col pt-0">
