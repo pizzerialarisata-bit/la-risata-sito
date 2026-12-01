@@ -5,10 +5,13 @@ Higgsfield design system package: theme runtime, Tailwind token utilities, and
 React components skinned with those tokens. Package/tool pointers should route
 here first.
 
+For modifying Quanta itself, also read
+[`COMPONENT_STANDARD.md`](./COMPONENT_STANDARD.md). Source JSDoc, component
+tests, and generated CSS are the executable spec.
+
 ## TL;DR rules
 
-1. **Import the CSS exactly once at the app root** (root CSS or root client
-   entry):
+1. **Import the CSS once at the app root.**
    ```ts
    import '@higgsfield/quanta/theme.css'
    import '@higgsfield/quanta/primitives.css'
@@ -34,19 +37,62 @@ here first.
    layouts with clear hierarchy, breathing room, responsive constraints,
    empty/loading/error states, and polished control choices.
 
+## Install and integration checklist
+
+Quanta snapshots require:
+
+- `@higgsfield/quanta`
+- `@base-ui/react`
+- `tailwindcss`
+- React/Next/Vite app setup that processes package CSS
+
+In a template or generated app, add Quanta CSS exactly once in the root CSS or
+root client entry:
+
+```ts
+import '@higgsfield/quanta/theme.css'
+import '@higgsfield/quanta/primitives.css'
+import '@higgsfield/quanta/tailwind.css'
+```
+
+If components render without spacing, colors, or overlays, first check that
+these CSS imports are present and loaded before app-specific overrides.
+
+Use the runtime only on the client:
+
+```tsx
+import { ThemeController, bootstrapScript } from '@higgsfield/quanta/runtime'
+```
+
+Inject `bootstrapScript()` in the document head before first paint when the host
+needs persisted theme/brand without flash. Instantiate `ThemeController`
+client-side only.
+
 ## The `q-` namespace
 
-Quanta shares a Tailwind build with legacy Higgsfield UI packages; to avoid
-collisions, design-semantic utilities are prefixed with `q-`. Rule of thumb:
-color, type, z-index, border-width, and component classes use `q-`; spacing,
-layout, sizing, and breakpoints use native Tailwind. Border widths:
-`border-q-hairline` (0.5px), `border-q-thin`, `border-q-medium`,
-`border-q-thick`.
+Quanta shares a Tailwind build with legacy Higgsfield UI packages. To avoid
+collisions, design-semantic utilities are prefixed with `q-`.
 
-Do not expose Quanta internals as app API. `q-button-*`, `q-menu-*`,
-`q-modal-*`, and similar classes exist so Quanta components can render. App
-code should use components and recipe helpers such as `button()` only when
-styling a non-button trigger.
+Use `q-` for:
+
+| Category | Examples |
+|---|---|
+| Color | `bg-q-background-primary`, `text-q-text-secondary`, `border-q-border-subtle` |
+| Typography | `text-q-headline-md-semi-bold`, `text-q-body-md-regular` |
+| Z-index | `z-q-modal`, `z-q-toast` |
+| Border width | `border-q-hairline` (0.5px), `border-q-thin`, `border-q-medium`, `border-q-thick` |
+| Component internals | `q-button-*`, `q-menu-*`, `q-modal-*` |
+
+Do not use `q-` for:
+
+| Category | Examples |
+|---|---|
+| Spacing/sizing | `p-4`, `gap-2`, `w-80`, `h-10`, `inset-0` |
+| Breakpoints | `md:`, `xl:` (or `q-tablet:`, `q-desktop:`, `q-wide:`) |
+| Layout | `grid`, `flex`, `min-h-dvh`, `overflow-hidden` |
+
+Rule of thumb: color, type, z-index, border-width, and component classes use
+`q-`; spacing, layout, sizing, and breakpoints use native Tailwind.
 
 ## Utility quick reference
 
@@ -78,13 +124,19 @@ brand headline face), `body`/`label`/`caption` render Inter, `accent` is
 Space Grotesk bold (tight tracking; pair with `uppercase` for the hero/CTA
 look), `mono` is IBM Plex Mono.
 
-### Z-index
+Good:
 
-```txt
-z-q-{base,dropdown,sticky,overlay,modal,popover,toast,tooltip}   ← 8 semantic keys (0..70 in steps of 10)
+```tsx
+<h1 className="text-q-display-md-bold">Studio</h1>
+<h2 className="text-q-title-lg-semi-bold">Recent jobs</h2>
+<p className="text-q-body-md-regular text-q-text-secondary">Ready to generate.</p>
 ```
 
-Semantic names are the canonical choice over Tailwind's `z-N`.
+Bad:
+
+```tsx
+<h1 className="text-5xl font-bold tracking-tight">Studio</h1>
+```
 
 ### Spacing and breakpoints
 
@@ -101,8 +153,14 @@ also work. There are no `tablet:`/`desktop:`/`wide:` variants.
 
 ## Component catalog
 
-Import every component by subpath, e.g.
-`import { Modal } from '@higgsfield/quanta/modal'`.
+Import every component by subpath:
+
+```tsx
+import { Button } from '@higgsfield/quanta/button'
+import { Input } from '@higgsfield/quanta/input'
+import { Textarea } from '@higgsfield/quanta/textarea'
+import { Modal } from '@higgsfield/quanta/modal'
+```
 
 ### Actions and navigation
 
@@ -302,7 +360,7 @@ Common: `disabled`, `showTicks`, `onChange` (`(n) => void` continuous), `onChang
 `Root`: `variant` (`'list' | 'separated'`; default `'list'`), `size` (`'sm' | 'md' | 'lg'`), + `value`/`openMultiple`. `Trigger`: `start`/`end` slots (default rotating chevron), label is `children`. `Panel`: `contentClassName`.
 
 **`Icon`** — `@higgsfield/quanta/icon`
-`size` (`'xs' | 'sm' | 'md' | 'lg' | 'xl'` → 12/16/20/24/28px; default `'md'`), `color` (`'primary' | 'secondary' | 'tertiary' | 'brand' | 'accent' | 'inverse' | 'disabled' | 'error' | 'success' | 'warning' | 'info'`; omit to inherit `currentColor`), `as` (glyph component, takes precedence over `children`), `label` (sets `role="img"`). App icons import lucide by name: `import { Search } from 'lucide-react'` (typed exports).
+`size` (`'xs' | 'sm' | 'md' | 'lg' | 'xl'` → 12/16/20/24/28px; default `'md'`), `color` (`'primary' | 'secondary' | 'tertiary' | 'brand' | 'accent' | 'inverse' | 'disabled' | 'error' | 'success' | 'warning' | 'info'`; omit to inherit `currentColor`), `as` (glyph component, takes precedence over `children`), `label` (sets `role="img"`). App icons import Material Symbols: `@material-symbols/svg-400/outlined/<name>.svg?react`.
 
 **`Typography`** — `@higgsfield/quanta/typography`
 `as` (ElementType; default `'p'`), `variant` (`TypographyVariant`; default `'body-md-regular'` — `{display|headline|title|body|label|caption|mono|accent}-{lg|md|sm}-{weight}`), `color` (same set as Icon + `link`/`brand`/`danger`/…), `truncate`. Component form of `text-q-*` utilities.
@@ -310,7 +368,7 @@ Common: `disabled`, `showTicks`, `onChange` (`(n) => void` continuous), `onChang
 ### Layout and surfaces
 
 **`Grid`, `VirtualGrid`** — `@higgsfield/quanta/grid` · `Grid.Item` for cells
-`Grid`: `cols` (`number | 'auto-fit' | 'auto-fill'`; default `1`), `minColWidth` (CSS length STRING for auto-fit/fill, e.g. `"13rem"` — never a number), `gap`/`gapX`/`gapY` (`1..24` scale), `flow` (`'row' | 'col' | 'dense'`), `align`/`justify`, `animate` (FLIP). `Grid.Item`: `colSpan`/`rowSpan`/`colStart` (`1..12`), `flipKey`. `VirtualGrid<Item>`: `items` (required), `renderItem` (required), `rowHeight` (px, required), `cols` or `minColWidth` (here a NUMBER of px, e.g. `180` — unlike `Grid.minColWidth` which is a CSS string), `gap`, `overscan` (default `3`), `getKey`, `height` (default `'32rem'`), `onEndReached` (once per item count near the viewport end), `endReachedThresholdPx` (default `400`). Pair with `Media.Video autoPlayInView`.
+`Grid`: `cols` (`number | 'auto-fit' | 'auto-fill'`; default `1`), `minColWidth` (CSS length STRING for auto-fit/fill, e.g. `"13rem"` — never a number), `gap`/`gapX`/`gapY` (`1..24` scale), `flow` (`'row' | 'col' | 'dense'`), `align`/`justify`, `animate` (FLIP). `Grid.Item`: `colSpan`/`rowSpan`/`colStart` (`1..12`), `flipKey`. `VirtualGrid<Item>`: `items` (required), `renderItem` (required), `rowHeight` (px, required), `cols` or `minColWidth` (here a NUMBER of px, e.g. `180` — unlike `Grid.minColWidth` which is a CSS string), `gap`, `overscan` (default `3`), `getKey`, `height` (default `'32rem'`). Pair with `Media.Video autoPlayInView`.
 
 **`Media`** — `@higgsfield/quanta/media` · Parts: `Root`/`Image`/`Video`/`Fallback`/`Overlay`/`Caption`
 `Root`: `ratio` (`'square' | 'video' | 'portrait' | 'wide' | 'auto'` or a number; default `'video'`), `rounded` (`'none' | 'sm' | 'md' | 'lg' | 'full'`; default `'md'`). `Image`: `fit` (`'cover' | 'contain'`; default `'cover'`), `alt`. `Video`: `fit`, `autoPlayInView` (bool — muted autoplay only while on screen), `inViewThreshold` (default `0.5`). `Overlay`: `placement` (`'fill' | 'top' | 'bottom' | 'center'`). Hook `useMediaFallback()` → `{ failed, onError, reset }`.
@@ -395,38 +453,93 @@ Use `Vault` for drawers/sheets. Use `Modal` for centered dialogs.
 
 ## Premium layout rules for generated apps
 
-1. **Start with the real app surface, not a marketing page** — if the prompt
-   asks for a tool, editor, dashboard, feed, generator, or workspace, that tool
-   is the first viewport.
-2. **Use a stable shell:** `min-h-dvh`, optional sidebar, main work area,
-   constrained scroll regions. No app header/top bar — Higgsfield chrome
-   provides the global header; a page title is a heading inside the work area.
-3. **Give layouts breathing room:** `p-4`–`p-8`, `gap-3`–`gap-6`, visible
-   hierarchy — text hugging borders looks unfinished.
-4. **Use professional type scale:** page titles `text-q-title-lg-semi-bold` or
-   `text-q-headline-md-semi-bold`, body `text-q-body-md-regular`, metadata
-   `text-q-caption-sm-medium`. Do not make every label the same size.
-5. **Choose the correct control:** icons for icon-only actions, `Button` for
+These rules matter for app generation. Quanta supplies components and tokens;
+agents must still compose them into a real product layout.
+
+1. **Start with the real app surface, not a marketing page.** If the prompt asks
+   for a tool, editor, dashboard, feed, notes app, generator, or workspace,
+   make that tool the first viewport.
+2. **Use stable shell structure.** App-like products usually need a root shell:
+   `min-h-dvh`, optional sidebar, main work area, and constrained scroll
+   regions. No app header/top bar — marketplace apps render inside Higgsfield,
+   whose chrome provides the global header; a page title is a heading inside
+   the work area. Avoid content floating in random page space.
+3. **Give layouts breathing room.** Use `p-4` to `p-8`, `gap-3` to `gap-6`, and
+   visible hierarchy. A screen where all text hugs borders looks unfinished.
+4. **Use professional type scale.** Page titles normally use
+   `text-q-title-lg-semi-bold` or `text-q-headline-md-semi-bold`; body text uses
+   `text-q-body-md-regular`; metadata uses `text-q-caption-sm-medium`. Do not
+   make every label the same size.
+5. **Choose the correct control.** Icons for icon-only actions, `Button` for
    commands, `Tabs` for modes, `Dropdown` for option sets, `Switch`/`Checkbox`
    for booleans, `Slider` for ranges, `Input` for typed values.
-6. **Do not nest cards inside cards** — use full-width bands, shells, sidebars,
-   workspaces, or repeated item cards.
-7. **Make empty/loading/error states first-class:** `Progress`, `Tag`, `Badge`,
-   `NotFound`, and clear local state surfaces rather than blank panels.
-8. **Keep text inside containers:** `min-w-0`, `truncate`, responsive grids,
-   fixed control dimensions where needed.
-9. **Dark surfaces need contrast:** pair `bg-q-background-primary` with nested
-   `bg-q-background-secondary` or component surfaces, plus subtle borders.
-10. **No arbitrary brand decoration:** no gradient orbs, blur blobs, raw
-    purple/blue gradients, or stock illustration unless the prompt calls
-    for it.
+6. **Do not nest cards inside cards.** Use full-width bands, shells, sidebars,
+   workspaces, or repeated item cards. Avoid decorative card-on-card layouts.
+7. **Make empty/loading/error states first-class.** Use `Progress`, `Tag`,
+   `Badge`, `NotFound`, and clear local state surfaces rather than blank panels.
+8. **Keep text inside containers.** Use `min-w-0`, `truncate`, responsive grids,
+   and fixed control dimensions where needed.
+9. **Dark surfaces need contrast.** Pair `bg-q-background-primary` with nested
+   `bg-q-background-secondary` or component surfaces, and use subtle borders.
+10. **No arbitrary brand decoration.** Do not add gradient orbs, random blur
+    blobs, raw purple/blue gradients, or stock-looking illustration unless the
+    product prompt explicitly calls for it.
+
+## Runtime API rules
+
+- `bootstrapScript()` returns a plain JS string. Inject it synchronously in
+  `<head>` before first paint when the host wants persisted theme without flash.
+- `ThemeController` uses `localStorage` and `matchMedia`. Instantiate it on the
+  client only.
+- `readInitialThemeState()` is SSR-safe for lazy React state initialization.
+- `defineTheme()` plus `setOverride()` supports dynamic themes. Clear overrides
+  with `setOverride(null)`.
+- Do not mutate `document.documentElement.dataset.theme` directly while a
+  controller is active. Use `setPref()`, `setBrand()`, or `setOverride()`.
+
+## Anti-patterns
+
+### Do not forget the `q-` prefix for semantic utilities
+
+```tsx
+<div className="bg-background-primary text-text-primary" />      // bad
+<div className="bg-q-background-primary text-q-text-primary" />  // good
+```
+
+### Do not use stale numeric token classes for spacing
+
+```tsx
+<main className="px-400 py-300 gap-200" /> // bad
+<main className="px-4 py-3 gap-2" />       // good
+```
+
+### Do not split typography into Tailwind size and weight
+
+```tsx
+<h2 className="text-2xl font-bold" />             // bad
+<h2 className="text-q-title-lg-semi-bold" />      // good
+```
+
+### Do not hand-roll components that already exist
+
+```tsx
+<button className="rounded-lg bg-lime-400 px-4 py-2">Save</button> // bad
+<Button variant="secondary">Save</Button>                          // good
+```
+
+### Do not expose Quanta internals as app API
+
+`q-button-*`, `q-menu-*`, `q-modal-*`, and similar classes exist so Quanta
+components can render. App code should use components and recipe helpers such
+as `button()` only when styling a non-button trigger.
 
 ## Component override tokens
 
 A generated tier of GLOBAL component-dimension knobs is published on `:root` in
-`src/css/components/component.css`. These are the single-value sizing defaults
-a consumer would set to resize a component — NOT per-variant color/state logic,
-which stays inline in each component's CSS.
+`src/css/components/component.css` (codegen output of `tokens/component.json`,
+emitted by `scripts/tokens-emit/lib/emit/component.ts`). These are the
+single-value sizing defaults a consumer would set to resize a component — NOT
+per-variant color/state logic, which stays inline in each component's CSS.
 
 | Token | Default | Resizes |
 |---|---|---|
@@ -453,7 +566,36 @@ the mechanism. Example:
 </div>
 ```
 
+Do not hardcode these dimensions inline in component CSS — reference the
+generated `--q-<comp>-<dim>` so the override knob stays live.
+
+## Extending Quanta
+
+When adding or refactoring components:
+
+1. Read `ai/COMPONENT_STANDARD.md`.
+2. Keep the package shape:
+   `src/components/<name>/<name>.tsx`, `<name>.css`, `<name>.test.tsx`,
+   `index.ts`.
+3. Add the component stylesheet to `src/css/tailwind/components.css`.
+4. Use Base UI primitives for behavior when available.
+5. Keep all public types exported from the component `index.ts`.
+6. Update this guide when a component becomes part of the recommended app
+   generation surface.
+
+Focused package checks:
+
+```sh
+yarn workspace @higgsfield/quanta test
+yarn workspace @higgsfield/quanta typecheck
+```
+
+Do not run the full app build, `next build`, or `ci:build` in this workspace.
+
 ## When in doubt
 
-Check the component `index.ts` exports and `src/css/tailwind/*.css` utility
-names; ask for a token gap instead of inventing values.
+1. Check `src/components/<component>/index.ts` for public exports.
+2. Read the component JSDoc.
+3. Check `src/css/tailwind/*.css` for utility names.
+4. Read `ai/COMPONENT_STANDARD.md` before changing Quanta internals.
+5. Ask for a design-token gap instead of inventing a class or hardcoded value.

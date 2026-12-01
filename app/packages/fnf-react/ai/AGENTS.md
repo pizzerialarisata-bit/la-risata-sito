@@ -2,10 +2,8 @@
 
 Canonical AI guide for React apps that consume `@higgsfield/fnf-react`.
 This package is the React integration layer over `@higgsfield/fnf`: TanStack
-Query options for pull-shaped reads, external-store controllers for push-shaped
-lifecycles (submit runs, uploads), stable SDK clients from one provider, and no
-UI/product policy. All generation cache writes go through one door so job,
-job-set, and feed entries stay consistent and terminal statuses never regress.
+Query options for pull-shaped data, external-store controllers for push-shaped
+lifecycles, stable SDK clients from one provider, and no UI/product policy.
 
 For model contracts, routes, settings, media validation, profile types, errors,
 credits, and adapter behavior, read `../../fnf/ai/AGENTS.md` first. This guide
@@ -26,27 +24,44 @@ does not provide components, styles, layout rules, or product copy.
    `${userId}:${workspaceId}`. Pass `{ scopeKey }` to query helpers and cache
    door helpers.
 5. **Use query-option factories.** Use `generationQueryOptions`,
-   `jobSetQueryOptions`, `jobsFeedQueryOptions`, character/reference/profile
-   query options, and `costQueryOptions`. Never inline TanStack query-key
-   arrays.
+   `jobSetQueryOptions`, `jobsFeedQueryOptions`, profile query options, and
+   `costQueryOptions`. Never inline TanStack query-key arrays.
 6. **Use the cache door for generation writes.** `applyGenerations`,
    `prependGenerations`, and `removeGenerationQueries` are the only supported
    generation cache mutation helpers.
-7. **Resume live feed items.** Call `useLiveFeedGenerations` with the flattened
-   feed so queued/in-progress jobs restored after a refresh keep polling.
-8. **Use controllers for push lifecycles.** `useGenerationRun` handles submit
+7. **Use controllers for push lifecycles.** `useGenerationRun` handles submit
    to terminal state. `useAttachments` handles file upload and submit-ready
    refs.
-9. **Errors are state, not UI policy.** `run.start()` does not reject; read
+8. **Errors are state, not UI policy.** `run.start()` does not reject; read
    `run.error`, `run.failed`, and generation statuses. This package does not
    show toasts, redirect, gate plans, or write product copy.
-10. **Workspace switching is only SDK/backend context.** Host apps still update
+9. **Workspace switching is only SDK/backend context.** Host apps still update
    Clerk/session metadata, adapter header state, routing, and copy.
-11. **Observability is safe metadata-only.** Never emit prompts, raw params,
-   headers, tokens, URLs, filenames, emails, workspace names, or file bytes.
-12. **Use Quanta for the actual interface.** Build forms, feeds, profile panels,
+10. **Observability is safe metadata-only.** Never emit prompts, raw params,
+    headers, tokens, URLs, filenames, emails, workspace names, or file bytes.
+11. **Use Quanta for the actual interface.** Build forms, feeds, profile panels,
     drawers, command palettes, toasts, and status surfaces with Quanta
     components in host apps; keep this package headless.
+
+## Package philosophy
+
+Use the right state tool for each shape:
+
+- **Pull-shaped reads -> TanStack Query.** Single generations, job sets, feeds,
+  profile pieces, and costs are request-shaped data. This package ships
+  `queryOptions` factories and lets the host own the `QueryClient`.
+- **Push-shaped processes -> external stores.** Submit runs and attachment
+  uploads are lifecycles with abort/supersede/retry semantics. They are
+  controller classes with thin React hooks over `useSyncExternalStore`.
+- **Cache writes go through one door.** TanStack is a document cache, so the
+  same generation can exist under job, job-set, and feed keys. The cache door
+  folds updates consistently and protects terminal statuses from stale regress.
+- **No product policy.** No UI components, toasts, route pushes, auth redirects,
+  plan gates, billing copy, or style decisions belong here.
+
+For generated apps, a clean split is: `@higgsfield/fnf` owns domain contracts,
+`@higgsfield/fnf-react` owns React data/lifecycle wiring, and
+`@higgsfield/quanta` owns the visible interface.
 
 ## Provider setup
 
@@ -58,14 +73,11 @@ import { useMemo } from 'react'
 import {
   FnfProvider,
   useFnf,
-  useFnfCharacterClient,
   useFnfJobClient,
   useFnfJobs,
-  useFnfLlmClient,
   useFnfMediaClient,
   useFnfObservability,
   useFnfProfileClient,
-  useFnfReferenceClient,
   useFnfScopeKey,
 } from '@higgsfield/fnf-react'
 
@@ -98,21 +110,17 @@ function Root() {
 
 function App() {
   const fnf = useFnf()
-  const characters = useFnfCharacterClient()
   const jobs = useFnfJobClient()
   const media = useFnfMediaClient()
   const profile = useFnfProfileClient()
-  const references = useFnfReferenceClient()
   const registry = useFnfJobs()
   const scopeKey = useFnfScopeKey()
   const observability = useFnfObservability()
 
   void fnf
-  void characters
   void jobs
   void media
   void profile
-  void references
   void registry
   void scopeKey
   void observability
@@ -123,22 +131,15 @@ function App() {
 
 - `adapter`: required jobs backend. The fnf-web adapter also satisfies media
   and profile ports. UI hosts that submit generations must pass the adapter's
-  `confirm` option — see "Submission confirmation gate" in
-  `../../fnf/ai/AGENTS.md`.
+  `confirm` option (a confirmation modal; minimally a `window.confirm`
+  wrapper) — `submit` runs it after validation, before any request, and a
+  rejection surfaces as the typed `confirmation_rejected` error. See
+  "Submission confirmation gate" in `../../fnf/ai/AGENTS.md`.
 - `jobs`: required SDK model registry. Model/settings autocomplete flows from
   this array.
 - `mediaAdapter`, `profileAdapter`: optional overrides when jobs/media/profile
   use different ports.
-- `characterAdapter`, `referenceAdapter`: optional overrides for
-  custom-reference training and the user's Elements library.
 - `blobUploader`, `resolveJob`: optional media-client dependencies.
-- `llm`: optional browser-safe LLM chat backend. Read it with
-  `useFnfLlmClient()` — the hook throws if no `llm` was provided. Generated
-  apps keep the raw zero-token `createLlmClient` instance Worker-side on
-  `https://fnf.internal/llm`, discover current ids there with `listModels()`,
-  and proxy app-safe operations through authenticated server functions or
-  routes. Never pass the raw client or a hardcoded catalog to browser code (see
-  "LLM (chat completions)" in `../../fnf/ai/AGENTS.md`).
 - `scopeKey`: optional cache isolation key; use it for user/workspace apps.
 - `observability`: optional safe SDK observer config propagated into created
   job, media, profile clients and React controllers.
@@ -173,35 +174,23 @@ polling, stale-time, key shapes, and scope behavior.
 ```tsx
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
-  characterQueryOptions,
   costQueryOptions,
   flattenFeedPages,
   generationQueryOptions,
   jobSetQueryOptions,
   jobsFeedQueryOptions,
   profileSnapshotQueryOptions,
-  referenceQueryOptions,
-  referencesQueryOptions,
-  useLiveFeedGenerations,
 } from '@higgsfield/fnf-react'
 
 const scope = { scopeKey }
 
 const generation = useQuery(generationQueryOptions(jobClient, jobId, scope))
-const character = useQuery(characterQueryOptions(characterClient, characterId, scope))
-const element = useQuery(referenceQueryOptions(referenceClient, elementId, scope))
-const elements = useQuery(referencesQueryOptions(
-  referenceClient,
-  { category: 'character' },
-  scope,
-))
 const jobSet = useQuery(jobSetQueryOptions(jobClient, jobSetId, scope))
 
 const feed = useInfiniteQuery({
   ...jobsFeedQueryOptions(jobClient, { type: 'video', size: 20 }, scope),
   select: flattenFeedPages,
 })
-useLiveFeedGenerations(jobClient, feed.data ?? [], scope)
 
 const snapshot = useQuery(profileSnapshotQueryOptions(profileClient, scope))
 const cost = useQuery(costQueryOptions(jobClient, input, {
@@ -220,9 +209,6 @@ Defaults:
   Use `invalidateQueries` for hard refreshes or spread your own `staleTime` if
   a host wants focus refetches.
 - `flattenFeedPages` converts paginated feed data into a deduplicated list.
-- `characterQueryOptions` polls character training until `completed` or
-  `failed`; `referenceQueryOptions` polls processing Elements, while
-  `referencesQueryOptions` lists the user's Elements library.
 
 ## Query keys and scope
 
@@ -244,19 +230,11 @@ fnfKeys.job('g1', scope)
 fnfKeys.jobSet('set1', scope)
 fnfKeys.jobs({ type: 'video' }, scope)
 fnfKeys.cost(input, scope)
-fnfKeys.character('character1', scope)
-fnfKeys.reference('element1', scope)
-fnfKeys.references({ category: 'character' }, scope)
 fnfKeys.profileSnapshot(scope)
 fnfKeys.profileCredits({ ...scope, includeOnDemand: false })
 ```
 
 Do not write `['fnf', ...]` arrays by hand in app code.
-
-After character training completes, invalidate the matching
-`fnfKeys.references(...)` query so the new Character Element appears. The
-Element id and `reference.characterId` are distinct; pass `characterId` to
-Soul generation as `settings.customReferenceId`.
 
 ## Cache door rules
 
@@ -378,8 +356,7 @@ Lifecycle:
 - `settled()` waits for in-flight uploads and returns ready refs.
 - `move(from, to)` is presentational ordering.
 - Intrinsic image/video/audio meta is measured by default from local files and
-  attached to `MediaRef.meta`. Set `measure: false` to disable it. Measurement
-  is best-effort by contract: a failed measurement never fails the upload.
+  attached to `MediaRef.meta`. Set `measure: false` to disable it.
 - Use `useAttachments` only when its media client can upload in the browser
   safely. If the adapter/token must stay server-side, build a multipart upload
   route and feed the returned `MediaRef` into the same UI state shape.
@@ -506,8 +483,9 @@ Safe React event names include:
 - `fnf.react.attachments.clear`
 - `fnf.react.attachments.settled`
 
-Observers are metadata-only; see the observability privacy rule in
-`../../fnf/ai/AGENTS.md`.
+Observers are metadata-only. Do not emit prompts, raw params, request/response
+bodies, tokens, auth headers, upload URLs, result URLs, filenames, emails,
+workspace names, or file bytes.
 
 ## Realtime helpers
 
@@ -515,14 +493,82 @@ Observers are metadata-only; see the observability privacy rule in
 They are transport-agnostic and optional.
 
 - Subscribe by job set when a transport has a real-time channel.
-- Reuse one connection per job set through ref counting; the pool keeps the
-  connection open for `freeGraceMs` (default 1000 ms) after the last
-  unsubscribe so quick re-subscribes reuse it.
+- Reuse one connection per job set through ref counting.
 - Let event callbacks invalidate `fnfKeys.jobSet(jobSetId, { scopeKey })`.
 - If a transport returns `undefined` or throws, treat it as "no channel" and
   rely on polling query options.
 
+## What not to do
+
+```tsx
+// Bad: duplicates provider orchestration and may recreate clients every render.
+const client = createJobClient({ adapter, jobs })
+
+// Good: read the provider-created stable client.
+const client = useFnfJobClient()
+
+// Bad: direct backend calls in browser components bypass SDK behavior and may leak auth.
+await fetch('https://dev-fnf.higgsfield.ai/jobs/v2/seedance_2_0', { body })
+
+// Good: call the SDK client, or an app-local adapter if credentials are server-only.
+await jobClient.submit(input)
+
+// Bad: hand-built query keys drift from public cache contract.
+queryClient.invalidateQueries({ queryKey: ['fnf', 'jobs', { type: 'video' }] })
+
+// Good.
+queryClient.invalidateQueries({ queryKey: fnfKeys.jobs({ type: 'video' }, { scopeKey }) })
+
+// Bad: bypasses terminal anti-regression and multi-cache folding.
+queryClient.setQueryData(fnfKeys.job(id, { scopeKey }), generation)
+
+// Good.
+applyGenerations(queryClient, [generation], { scopeKey })
+
+// Bad: run.start does not throw for normal lifecycle failures.
+try {
+  await run.start(input)
+}
+catch {
+  showToast()
+}
+
+// Good.
+await run.start(input)
+if (run.error) renderError(run.error.code)
+
+// Bad: UI/product policy in fnf-react helpers.
+toast.error('Not enough credits')
+router.push('/pricing')
+```
+
+## Extending this package
+
+When changing `fnf-react`, keep these contracts:
+
+- Add public exports through `src/index.ts`.
+- Add key-shape compatibility tests for new `fnfKeys` factories.
+- Add scoped cache tests for new query options or cache-door helpers.
+- Add provider/client creation tests for new provider config.
+- Add controller tests for lifecycle, abort/supersede, and observability.
+- Add profile/workspace cache behavior tests for profile helpers.
+- Add request helper tests for wire preview and cost behavior.
+- Do not add UI kit components, app copy, auth redirects, billing policy, or
+  product plan gates.
+
+Focused package checks:
+
+```sh
+yarn workspace @higgsfield/fnf-react test
+yarn workspace @higgsfield/fnf-react typecheck
+```
+
+Do not run the full app build, `next build`, or `ci:build` in this workspace.
+
 ## When in doubt
 
-Read `../../fnf/ai/AGENTS.md` for SDK/domain behavior, use `src/index.ts` as
-the public API list, and keep host policy in the host app, not in `fnf-react`.
+1. Read this file.
+2. Read `../../fnf/ai/AGENTS.md` for SDK/domain behavior.
+3. Read the nearest test in `src/__tests__/`.
+4. Use `src/index.ts` as the public API list.
+5. Keep host policy in the host app, not in `fnf-react`.

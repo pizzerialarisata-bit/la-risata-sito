@@ -1,7 +1,7 @@
 import type { MediaRef } from '../types'
 import type { MediaContext, MediaListOptions, MediaListResult } from './types'
 import { observeAsync } from '../observability'
-import { normalizeMediaRefType } from './types'
+import { REF_TYPE_BY_UPLOAD } from './types'
 
 interface RawMediaItem {
   id: string
@@ -24,8 +24,8 @@ export async function listMedia(ctx: MediaContext, opts: MediaListOptions): Prom
     }
     const items: MediaRef[] = (body.items ?? body.medias ?? []).map(m => ({
       id: m.id,
-      // Preserve job discriminators, but never leak raw upload-plane labels.
-      type: normalizeMediaRefType(m.type, opts.type),
+      // Same vocabulary as get/upload: backend discriminator first, plane fallback.
+      type: m.type ?? REF_TYPE_BY_UPLOAD[opts.type],
       ...(m.url ? { url: m.url } : {}),
     }))
     const cursor = body.next_cursor ?? body.cursor ?? undefined

@@ -1,14 +1,12 @@
 import js from "@eslint/js";
+import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  // Formatting is prettier's job (`bun run format`), NOT a lint error — lint
-  // reports real code problems only. Vendored packages/ and generated files
-  // are not ours to lint.
-  { ignores: ["dist", ".output", ".vinxi", "packages", "scripts", "src/routeTree.gen.ts"] },
+  { ignores: ["dist", ".output", ".vinxi"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -34,21 +32,9 @@ export default tseslint.config(
           ],
         },
       ],
-      // Route files export `Route` and shared components export helpers/data
-      // alongside components BY DESIGN here — this rule is all noise in this
-      // codebase (HMR just full-reloads those modules).
-      "react-refresh/only-export-components": "off",
-      // `catch {}` is a deliberate ignore pattern in shipped code.
-      "no-empty": ["error", { allowEmptyCatch: true }],
+      "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
-  {
-    // The justified-gallery engine deliberately reads refs during its
-    // render-time measure pass (bespoke out-of-React layout/windowing engine).
-    // Exempt from the compiler-strict refs rule — do NOT imitate this pattern
-    // in app code.
-    files: ["src/components/gallery/**"],
-    rules: { "react-hooks/refs": "off" },
-  },
+  eslintPluginPrettier,
 );

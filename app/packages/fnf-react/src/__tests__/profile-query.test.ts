@@ -65,9 +65,7 @@ describe('workspace switch mutation options', () => {
     const qc = new QueryClient()
     qc.setQueryData(fnfKeys.job('old', { scopeKey: 'u:w1' }), gen('old', 'queued'))
     qc.setQueryData(fnfKeys.jobs({}, { scopeKey: 'u:w1' }), { pages: [{ items: [gen('old', 'queued')] }], pageParams: [undefined] })
-    qc.setQueryData(fnfKeys.realtimeCustomStyles({}, { scopeKey: 'u:w1' }), { items: [{ id: 'old-style' }] })
     qc.setQueryData(fnfKeys.job('new', { scopeKey: 'u:w2' }), gen('new', 'queued'))
-    qc.setQueryData(fnfKeys.realtimeCustomStyles({}, { scopeKey: 'u:w2' }), { items: [{ id: 'new-style' }] })
     const onWorkspaceChanged = vi.fn()
     const snapshot = {
       user: { id: 'u', workspaceId: 'w2' },
@@ -91,9 +89,7 @@ describe('workspace switch mutation options', () => {
     expect(client.switchWorkspace).toHaveBeenCalledWith({ workspaceId: 'w2' })
     expect(qc.getQueryData(fnfKeys.job('old', { scopeKey: 'u:w1' }))).toBeUndefined()
     expect(qc.getQueryData(fnfKeys.jobs({}, { scopeKey: 'u:w1' }))).toBeUndefined()
-    expect(qc.getQueryData(fnfKeys.realtimeCustomStyles({}, { scopeKey: 'u:w1' }))).toBeUndefined()
     expect(qc.getQueryData(fnfKeys.job('new', { scopeKey: 'u:w2' }))).toBeDefined()
-    expect(qc.getQueryData(fnfKeys.realtimeCustomStyles({}, { scopeKey: 'u:w2' }))).toBeDefined()
     expect(qc.getQueryData(fnfKeys.profileSnapshot({ scopeKey: 'u:w2' }))).toBe(snapshot)
     expect(onWorkspaceChanged).toHaveBeenCalledWith(snapshot)
   })

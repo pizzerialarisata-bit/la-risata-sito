@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import { VirtualGrid } from './index.ts'
 
 interface Photo { id: number, label: string }
@@ -68,43 +68,5 @@ describe('<VirtualGrid>', () => {
     )
     expect(seen.length).toBeGreaterThan(0)
     expect(seen.every(v => v === false)).toBe(true)
-  })
-
-  it('calls onEndReached from the scroll viewport once per item count', () => {
-    const onEndReached = vi.fn()
-    const renderGrid = (items: Photo[]) => (
-      <VirtualGrid
-        items={items}
-        cols={2}
-        rowHeight={100}
-        endReachedThresholdPx={100}
-        onEndReached={onEndReached}
-        renderItem={renderCell}
-      />
-    )
-    const { container, rerender } = render(renderGrid(ITEMS.slice(0, 4)))
-    const viewport = container.querySelector('.q-virtual-grid') as HTMLElement
-
-    // A short initial list fills itself once; repeated scroll events do not
-    // duplicate the same page request.
-    expect(onEndReached).toHaveBeenCalledOnce()
-    fireEvent.scroll(viewport)
-    fireEvent.scroll(viewport)
-    expect(onEndReached).toHaveBeenCalledOnce()
-
-    Object.defineProperties(viewport, {
-      clientHeight: { configurable: true, value: 200 },
-      scrollHeight: { configurable: true, value: 1000 },
-    })
-    rerender(renderGrid(ITEMS.slice(0, 6)))
-    expect(onEndReached).toHaveBeenCalledOnce()
-
-    viewport.scrollTop = 699
-    fireEvent.scroll(viewport)
-    expect(onEndReached).toHaveBeenCalledOnce()
-    viewport.scrollTop = 700
-    fireEvent.scroll(viewport)
-    fireEvent.scroll(viewport)
-    expect(onEndReached).toHaveBeenCalledTimes(2)
   })
 })

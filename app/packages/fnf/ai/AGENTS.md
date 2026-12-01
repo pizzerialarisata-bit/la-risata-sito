@@ -13,8 +13,7 @@ tests are the executable spec.
 
 
 1. **Use public subpath imports only**: `@higgsfield/fnf/client`, `/jobs`,
-   `/media`, `/profile`, `/characters`, `/references`,
-   `/observability`, `/workflow-platform`, `/errors`.
+   `/media`, `/profile`, `/observability`, `/workflow-platform`, `/errors`.
    Never deep-import `src/` paths. `@higgsfield/fnf` ships the backend
    ports/interfaces plus exactly ONE bundled adapter — the Workflow Platform
    adapter at `@higgsfield/fnf/workflow-platform` (so fnf-only hosts are
@@ -35,21 +34,17 @@ tests are the executable spec.
    in `extra`.
 5. **`count` and `batchSize` are different.** `count` is SDK fan-out into N
    separate submit calls. `batchSize` is a model setting sent inside one job.
-   Total outputs are `count * batchSize`. Because host confirmation tokens are
-   single-use, adapters with a `confirm` gate reject `count > 1`; use a model's
-   `batchSize` setting for multiple outputs from one confirmed request.
+   Total outputs are `count * batchSize`.
 6. **Upload media before submit.** `media.upload(...)` returns a `MediaRef`;
    pass it to `client.submit({ media: { role: ref } })`. Seedance media uploads
    that need IP checks must set `forceIpCheck: true`.
 7. **Job submission requires a host confirmation gate.** Every generation
    adapter factory accepts a `confirm` option (`ConfirmSubmit`); if the host
-   submits generations on behalf of a user, you must implement it. Embedded
-   apps delegate the exact `jobSetType` + wire `params` to the platform's
-   injected approval API and must not add a second dialog. Standalone UI hosts
-   own their approval modal. `submit` calls the gate once per submission after
-   validation, before any network call. Resolve to proceed — a resolved string
-   token rides the submit body as `confirmation_token` — reject/throw to abort
-   with the typed
+   submits generations on behalf of a user, you must implement it — a modal in
+   UI hosts (minimal fallback: a `window.confirm` wrapper). `submit` calls it
+   once per submission after validation, before any network call. Resolve to
+   proceed — a resolved string token rides the submit body as
+   `confirmation_token` — reject/throw to abort with the typed
    `confirmation_rejected` error. Only tests and non-interactive service flows
    may omit it. See "Submission confirmation gate" below.
 8. **Attach or resolve `MediaRef.meta` when local validation depends on size or
@@ -71,11 +66,9 @@ tests are the executable spec.
 
 ```ts
 import { createJobClient } from '@higgsfield/fnf/client'
-import { createCharacterClient } from '@higgsfield/fnf/characters'
 import { nanoBanana2, seedance2_0 } from '@higgsfield/fnf/jobs'
 import { createMediaClient } from '@higgsfield/fnf/media'
 import { createProfileClient } from '@higgsfield/fnf/profile'
-import { createReferenceClient } from '@higgsfield/fnf/references'
 import { createConsoleObserver } from '@higgsfield/fnf/observability'
 import { createWorkflowPlatformAdapter } from '@higgsfield/fnf/workflow-platform'
 import { createAppsMarketplaceAdapter, createDevFnfWebAdapter, createFnfWebAdapter } from '@higgsfield/fnf-adapters'
@@ -87,9 +80,9 @@ agents and app bundlers can pull only the domain they need.
 
 ## Adapters and auth
 
-One full adapter can satisfy jobs, media, and profile plus the optional
-Elements and character-training ports. Reuse the same adapter when a host wants
-a single auth/workspace context.
+One fnf-web adapter instance satisfies all three backend ports: jobs, media, and
+profile. Reuse the same adapter when a host wants a single auth/workspace
+context.
 
 Scope rule: the `https://fnf.internal` requirement is a Supercomputer generated
 app/template policy, not a universal SDK limitation. If the task explicitly
@@ -130,165 +123,6 @@ Generated apps must put this fnf.internal adapter server-side behind app-local
 server functions or `/api/*` routes. Other hosts may use their matching adapter
 or a custom backend-port implementation. Do not expose dev user ids, bearer
 tokens, or workspace secrets to arbitrary visitors.
-
-Apps Marketplace uses a different trusted-service header contract from the
-normal dev adapter. The backend mount is intentionally dev-only for now, and
-the service secret must never be shipped to browser code. This adapter is for
-SDK smoke tests and trusted service experiments, not generated apps:
-
-```ts
-import { createAppsMarketplaceAdapter } from '@higgsfield/fnf-adapters'
-
-const adapter = createAppsMarketplaceAdapter({
-  userId: actingUserId,
-  workspaceId,
-})
-```
-
-By default, the adapter reads `FNF_APPS_MARKETPLACE_SECRET` from the server
-environment. Pass `secret` for tests/custom secret loading, or `secretEnv` when
-the host uses a different env var name.
-
-The adapter returns the same `FnfAdapter` shape as `createFnfWebAdapter`, so pass
-it to `createJobClient`, `createMediaClient`, and `createProfileClient` exactly
-the same way. Do not duplicate route/body logic for `/apps-marketplace`; it
-mirrors the existing fnf routers behind different auth headers.
-
-For generated apps, use the Workflow Platform adapter against
-`https://fnf.internal`. It sends static, versionable routes under `/user`,
-`/workspaces/*`, `/reference-elements/*`, `/custom-references/*`, and
-`/jobs/*`; the platform behind fnf.internal resolves the final internal
-endpoints and body quirks. The SDK still handles model
-validation, camelCase settings, `z.wire` serialization, media refs, profile
-mapping, costs, polling, and typed errors.
-
-```ts
-import { createWorkflowPlatformAdapter } from '@higgsfield/fnf/workflow-platform'
-
-const adapter = createWorkflowPlatformAdapter({
-  baseUrl: 'https://fnf.internal',
-  observability,
-})
-```
-
-In generated apps, do not use env-controlled backend URL selectors, public fnf
-URLs, dev fnf URLs, apps marketplace URLs, `getToken`, `Authorization`,
-`hf-dev-user-id`, or service secrets. The platform attaches identity
-automatically to server-side `https://fnf.internal` egress. In non-generated
-hosts, follow that host's explicit adapter/auth contract instead.
-
-fnf.internal method contract:
-
-- Submit goes through `POST /jobs/submit`.
-- Cost goes through `POST /jobs/cost`.
-- Cancel goes through `POST /jobs/{job_id}/cancel`.
-- Media presign goes through `POST /jobs/media/presign`.
-- Media confirm goes through `POST /jobs/media/{media_id}/confirm`.
-- Job reads go through `GET /jobs/{job_id}`, `GET /jobs/sets/{job_set_id}`,
-  and the feed route `GET /jobs?gen_type=<image|video|...>`.
-- Media reads go through `GET /jobs/media/{media_id}` and `GET /jobs/media`.
-- Element reads go through `GET /reference-elements/{element_id}` and
-  `GET /reference-elements`.
-- Character training goes through `POST /custom-references`; lifecycle reads
-  go through `GET /custom-references/{character_id}`.
-- User/profile reads go through `GET /user`.
-- Workspace reads go through `GET /workspaces`, `GET /workspaces/current`,
-  and `GET /workspaces/wallet`.
-- Workspace switch goes through `POST /workspaces/switch`.
-
-Do not hand-write `fetch('/jobs')` with an `operation` body,
-`fetch('/jobs?operation=submit')`, or model-specific fnf routes in generated
-apps. Use `createJobClient`, `createMediaClient`, and `createProfileClient`
-with `createWorkflowPlatformAdapter`. If an app wraps SDK calls in TanStack
-server functions or `/api/*` routes, submit/cost/media routes must be `POST`,
-not `GET`. A 405 / "Method Not Allowed" on generation is usually this method or
-stale SDK snapshot mismatch.
-
-## Elements and custom-reference character recipes
-
-Elements are the user's reusable asset library; Characters are one Element
-kind. Character training is a separate multi-image operation that creates a
-processing Character Element. Do not wrap Elements in a character-only
-abstraction and do not add presets to this flow.
-
-```ts
-import { createCharacterClient } from '@higgsfield/fnf/characters'
-import { createJobClient } from '@higgsfield/fnf/client'
-import { soulV2Image } from '@higgsfield/fnf/jobs'
-import { createReferenceClient } from '@higgsfield/fnf/references'
-
-const references = createReferenceClient({ adapter })
-const characters = createCharacterClient({ adapter })
-const jobs = createJobClient({ adapter, jobs: [soulV2Image] })
-
-const existing = await references.list({ category: 'character', size: 50 })
-
-const pending = await characters.create({
-  name: 'My character',
-  type: 'soul_2',
-  images, // 1–100 MediaRef values; upload browser Files first
-})
-const character = await characters.wait(pending)
-
-if (character.status === 'completed') {
-  await jobs.submit({
-    model: 'text2image_soul_v2',
-    prompt: { instruction: 'Candid flash photo at a late-night diner' },
-    settings: { customReferenceId: character.id, batchSize: 4 },
-  })
-}
-```
-
-Rules:
-
-- Supported types are `soul`, `soul_2` (default), and
-  `soul_cinematic`; use the generic custom-reference route for all of them.
-- `soul` accepts uploaded `media_input` refs only. `soul_2` and
-  `soul_cinematic` also accept compatible image job refs ending in `_job`.
-- Poll to `completed` or `failed`, then refresh the Elements query.
-- Existing Character Elements expose `reference.characterId`; generation
-  uses that value as `settings.customReferenceId`. Element id and character
-  id are different.
-- Use `references.list/get` and `characters.create/get/wait`; never
-  hand-write the underlying routes.
-
-### LLM (chat completions) — same zero-token rail
-
-Generated apps reach the platform LLM through the SAME zero-token egress rail
-as `fnf.internal` jobs — construct the client with the `/llm` mount and NO
-`getToken`/`userId`; the platform attaches the signed-in visitor's identity on
-egress, and spend is billed to that visitor's credits:
-
-```ts
-import { createLlmClient } from '@higgsfield/fnf'
-
-// Worker-side only (server functions / `/api/*` routes) — never browser code.
-const llm = createLlmClient({ baseUrl: 'https://fnf.internal/llm' })
-
-const [model] = await llm.listModels()
-if (!model) throw new Error('No LLM models are currently available')
-
-const res = await llm.complete({
-  model,
-  messages: [{ role: 'user', content: 'One-line haiku about renders.' }],
-})
-
-for await (const chunk of llm.stream({
-  model,
-  messages: [{ role: 'user', content: 'Stream me a haiku.' }],
-})) {
-  // chunk.choices[0].delta.content — SSE deltas, OpenAI-compatible shape
-}
-```
-
-Rules: do NOT pass `getToken`, `userId`, or any secret on this rail (the README's
-external `fnf-api-gw` + `getToken` example is for NON-generated first-party hosts
-only); Worker-side only. Model availability is runtime gateway configuration:
-call `listModels()` server-side, use exact returned ids, handle an empty list,
-and never hardcode a catalog. A React model picker may receive those ids through
-an authenticated app-local server function or route. Pass only a browser-safe
-proxy backend to `FnfProvider` as `llm`; never pass the raw internal client to
-client-rendered code (see `@higgsfield/fnf-react`'s `ai/AGENTS.md`).
 
 Apps Marketplace uses a different trusted-service header contract from the
 normal dev adapter. The backend mount is intentionally dev-only for now, and
@@ -404,6 +238,46 @@ Useful client calls:
 - `list(opts)` reads the generation feed; handle typed `not_supported` for
   filters the backend route cannot support.
 
+### Generation shape and preview URLs
+
+A `Generation` (from `@higgsfield/fnf/client`) is what `submit`/`wait`/`get`/
+`list` return. The fields a UI actually reads:
+
+```ts
+interface Generation {
+  id: string
+  model: string            // == jobSetType, e.g. 'gpt_image_2'
+  type: OutputType         // 'image' | 'video'
+  status: GenerationStatus
+  input: GenerationInput   // input.prompt?.instruction is the prompt text
+  results?: GenerationResults  // present ONLY once completed with an output
+  failReason?: string
+  createdAt?: number       // epoch; may be seconds OR ms
+}
+
+// results is a single object, NOT an array:
+interface GenerationResults {
+  rawUrl: string           // full-quality image or video
+  minUrl?: string          // downscaled still (images)
+  thumbnailUrl?: string    // poster / thumb
+}
+```
+
+- `GenerationStatus`: `'pending' | 'waiting' | 'queued' | 'in_progress' |
+  'ip_detect' | 'completed' | 'failed' | 'nsfw' | 'canceled' | 'ip_detected'`.
+  Terminal = `completed | failed | nsfw | canceled | ip_detected` (`isTerminal(status)`).
+- **Picking the display URL — do NOT hand-roll it.** Use the exported selectors:
+  `getPreviewUrl(generation)` (precedence `minUrl → thumbnailUrl → rawUrl`) for
+  grids/cards, `getRawUrl(generation)` for full-quality, and
+  `getJobPhase(generation)` → `'progress' | 'completed' | 'failed'` for state UI.
+- `results` is `undefined` until `status === 'completed'` with a `result_url`.
+  A completed generation with no `rawUrl` must render an explicit
+  "preview unavailable" state with refresh — never a blank card.
+- In the generated app, `app/src/lib/higgsfield-generation-results.ts` wraps this:
+  `selectGenerationMedia(generation)` returns a discriminated union
+  (`{ kind: 'image' | 'video' | 'empty', … }`) with `previewUrl`/`rawUrl`/
+  `posterUrl` already resolved — compose result cards from it, not from raw fields.
+
 When regenerating, submit the parsed read-model input back through the same
 client and registry:
 
@@ -414,21 +288,18 @@ await client.submit(done.input as Parameters<typeof client.submit>[0])
 ### Submission confirmation gate
 
 If the host submits generations on behalf of a user, implement the `confirm`
-gate — pass it to the adapter factory (all generation adapters accept it).
-Embedded apps must call the platform's injected approval API with the exact
-`jobSetType` and final wire `params`, return its token unchanged, and must not
-open an additional browser or custom dialog. Standalone UI hosts own their
-approval modal. `submit` calls the gate after validation and wire-param
-building, before any network call. Because confirmation tokens are single-use,
-`submit` rejects `count > 1` before invoking the gate; use the model's
-`batchSize` setting when it supports multiple outputs in one request.
+gate — pass it to the adapter factory (all generation adapters accept it). In
+UI hosts this must be a confirmation modal; the minimal implementation wraps
+`window.confirm`. `submit` calls the gate once per submission (not per
+`count` fan-out job), after validation and wire-param building, before any
+network call.
 
 Contract (`ConfirmSubmit` from `@higgsfield/fnf`):
 
 - Resolve to proceed. Resolving with a string sends it as top-level
   `confirmation_token` on the create request (e.g. a token minted by the
   host's own confirm endpoint or modal flow).
-- Resolve with nothing only when the standalone host's approval flow is tokenless.
+- Resolve with nothing (`window.confirm` style) to proceed without a token.
 - Reject/throw to abort: `submit` fails with the typed
   `confirmation_rejected` error and no request is sent. Branch on
   `error.code === 'confirmation_rejected'` — user declined is not a failure.
@@ -437,9 +308,12 @@ Contract (`ConfirmSubmit` from `@higgsfield/fnf`):
 const adapter = createFnfWebAdapter({
   baseUrl,
   getToken,
-  // An embedded host owns the security UI and mints the intent token.
-  confirm: ({ jobSetType, params }) =>
-    platformApproval.requestGeneration(jobSetType, params),
+  // Minimal gate. A real UI host opens its modal here and resolves the
+  // promise with the modal's confirmation token.
+  confirm: async ({ jobSetType }) => {
+    if (!window.confirm(`Submit ${jobSetType}?`))
+      throw new Error('declined')
+  },
 })
 ```
 
@@ -614,15 +488,6 @@ Image:
 Video:
 
 - `seedance2_0` with `settings.mode: 'std' | 'fast'`
-- `seedance2_5` with `settings.model: 'default' | 'video_edit' |
-  'video_extension'` — one job set type, three shapes. `default`
-  generates from prompt + references; `video_edit` rewrites the ONE
-  attached `video` ref (its length and box come from that clip, so
-  `duration`/`aspectRatio` are ignored); `video_extension` continues a
-  clip and additionally requires `settings.extensionMode:
-  'backward' | 'forward'`. Takes up to 30 images, 10 videos and 10
-  audios (50 refs total, counting `<<<element>>>`/`@uuid` mentions in
-  the prompt); reference videos and audios are each 2-30s.
 - `kling3_0`
 - `kling3MotionControl`
 - `happyHorse`

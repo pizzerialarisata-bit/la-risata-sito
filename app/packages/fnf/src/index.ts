@@ -1,55 +1,6 @@
 // Backend ports (interfaces — every concrete adapter lives in
 // @higgsfield/fnf-adapters, EXCEPT the one bundled below)
-export type { CharacterBackend, ConfirmMediaRequest, ConfirmSubmit, ConfirmSubmitRequest, FnfAdapter, GenerationBackend, JobListQuery, MediaBackend, MediaGetQuery, MediaListQuery, ProfileBackend, RealtimeBackend, ReferenceBackend, SwitchWorkspaceRequest, UploadUrlRequest } from './backend'
-// Custom-reference character training — also available at "@higgsfield/fnf/characters".
-export { buildCharacterCreateRequest, createCharacterClient, parseCharacter } from './characters'
-export type { Character, CharacterClient, CharacterClientConfig, CharacterCreateRequest, CharacterStatus, CharacterType, CharacterWaitOptions, CreateCharacterInput } from './characters'
-// Elements library — also available at "@higgsfield/fnf/references".
-export { createReferenceClient, parseReference } from './references'
-export type { Reference, ReferenceCategory, ReferenceClient, ReferenceClientConfig, ReferenceListQuery, ReferenceListResult, ReferenceMedia, ReferenceStatus, ReferenceWaitOptions } from './references'
-// Stateful realtime image editing and saved custom styles — also available at
-// "@higgsfield/fnf/realtime".
-export {
-  buildCreateRealtimeCustomStyleRequest,
-  buildRealtimeChainCostRequest,
-  buildRealtimeChainEditRequest,
-  buildRealtimeChainFinalizeRequest,
-  buildUpdateRealtimeCustomStyleRequest,
-  createRealtimeClient,
-  parseRealtimeChainCostEstimate,
-  parseRealtimeChainEditResult,
-  parseRealtimeChainFinalizeResult,
-  parseRealtimeCustomStyle,
-  parseRealtimeCustomStyleList,
-  validateRealtimeCustomStyleListQuery,
-} from './realtime'
-export type {
-  CreateRealtimeCustomStyleInput,
-  RealtimeAspectRatio,
-  RealtimeChainCostEstimate,
-  RealtimeChainCostInput,
-  RealtimeChainEditInput,
-  RealtimeChainEditOptions,
-  RealtimeChainEditResult,
-  RealtimeChainFinalizeInput,
-  RealtimeChainFinalizeResult,
-  RealtimeClient,
-  RealtimeClientConfig,
-  RealtimeCustomStyle,
-  RealtimeCustomStyleListQuery,
-  RealtimeCustomStyleListResult,
-  RealtimeCustomStyleReference,
-  RealtimeEditParams,
-  RealtimeEditPollOptions,
-  RealtimeImageRef,
-  RealtimeImageType,
-  RealtimeMode,
-  RealtimeReferenceMode,
-  RealtimeResolution,
-  RealtimeSettings,
-  RealtimeTarget,
-  UpdateRealtimeCustomStyleInput,
-} from './realtime'
+export type { ConfirmMediaRequest, ConfirmSubmit, ConfirmSubmitRequest, FnfAdapter, GenerationBackend, JobListQuery, MediaBackend, MediaGetQuery, MediaListQuery, ProfileBackend, SwitchWorkspaceRequest, UploadUrlRequest } from './backend'
 // Client half — also available at "@higgsfield/fnf/client" (models: "@higgsfield/fnf/jobs")
 export { createContext, createJobClient, entryFor } from './client'
 export { adjust, cancelGeneration, estimateCost, generationsFromBody, getGeneration, listGenerations, pollGeneration, pollJobSetGroup, safeSubmit, submit, waitGenerations } from './client'
@@ -138,14 +89,12 @@ export { nanoBanana2Upscale, NanoBanana2UpscaleAspectRatio } from './jobs/nano-b
 export { nanoBananaFlash, NanoBananaFlashAspectRatio } from './jobs/nano-banana-flash'
 export { RecraftV41AspectRatio, recraftV41Image, RecraftV41Model, RecraftV41ModelType } from './jobs/recraft-v4-1'
 export { seedance2_0, Seedance2AspectRatio } from './jobs/seedance-2-0'
-export { getSeedance25MediaDurationIssues, getSeedance25MediaLimitIssues, seedance2_5, SEEDANCE_2_5_MAX_PROMPT_LENGTH, SEEDANCE25_MAX_AUDIO_DURATION, SEEDANCE25_MAX_AUDIOS, SEEDANCE25_MAX_IMAGES, SEEDANCE25_MAX_INPUT_MEDIA, SEEDANCE25_MAX_TOTAL_AUDIO_DURATION, SEEDANCE25_MAX_TOTAL_VIDEO_DURATION, SEEDANCE25_MAX_VIDEOS, SEEDANCE25_MIN_MEDIA_DURATION, Seedance25AspectRatio, Seedance25BitrateMode, Seedance25ExtensionMode, Seedance25Model, Seedance25Resolution } from './jobs/seedance-2-5'
-export type { Seedance25DurationRef, Seedance25MediaCounts, Seedance25MediaDurationCode, Seedance25MediaLimitCode, Seedance25ModelValue, Seedance25ValidationCode, Seedance25ValidationIssue } from './jobs/seedance-2-5'
 export { seedreamV4_5, SeedreamV4_5AspectRatio } from './jobs/seedream-v4-5'
 export { DEFAULT_SOUL_CINEMA_OLZHAS_STYLE_ID, DEFAULT_SOUL_CINEMA_STYLE_ID, DEFAULT_SOUL_V2_STYLE_ID, soulCinemaImage, SoulV2AspectRatio, soulV2Image } from './jobs/soul-v2'
 export { DEFAULT_SOUL_STYLE_ID, textToImageSoul } from './jobs/text2image-soul'
 export { topazImageGenerativeUpscale, TopazImageModel, topazImageUpscale, TopazImageUpscaleFactor } from './jobs/topaz-image-upscale'
 export { veo3_1Lite, Veo31LiteAspectRatio, Veo31LiteResolution } from './jobs/veo-3-1-lite'
-export { batch, extractAngleRefIds, extractReferenceElementIds, firstMetaDuration, firstMetaSize, integerRange, refsFor, requiredPromptOrRole } from './jobs/video-helpers'
+export { batch, extractAngleRefIds, firstMetaDuration, firstMetaSize, integerRange, refsFor, requiredPromptOrRole } from './jobs/video-helpers'
 export type { Size } from './jobs/video-helpers'
 export { bytedanceVideoUpscale, BytedanceVideoUpscalePreset, BytedanceVideoUpscaleResolution, higgsfieldVideoUpscale, soraEnhanceVideo, TopazVideoEnhancementModel, TopazVideoFocusFix, TopazVideoModel, TopazVideoParameters, TopazVideoResolution, topazVideoUpscale } from './jobs/video-upscale'
 export { wan27, Wan27AspectRatio, Wan27Quality } from './jobs/wan-2-7'
@@ -269,24 +218,6 @@ export type { Transport, TransportRequest, TransportResponse } from './transport
 export { isTerminal, TERMINAL_STATUSES } from './types'
 
 export type { Generation, GenerationInput, GenerationResults, GenerationStatus, MediaInput, MediaMeta, MediaRef, OutputType, PromptInput } from './types'
-// LLM access (spec §5.2) — Worker-side only; the platform token must never
-// reach the browser bundle.
-export type {
-  LlmBackend,
-  LlmCompleteRequest,
-  LlmCompletion,
-  LlmDelta,
-  LlmMessage,
-  LlmMessagePart,
-  LlmToolCall,
-  LlmToolCallDelta,
-  LlmToolDef,
-  LlmUsage,
-} from './llm/backend'
-export { createLlmClient } from './llm/client'
-export type { LlmClientOptions } from './llm/client'
-export { errorFromLlmResponse } from './llm/errors'
-
 // The ONE bundled adapter implementation — the Workflow Platform adapter for
 // https://fnf.internal (+ its fetch transport), so generated-app hosts that
 // vendor only this package are self-sufficient. Also at

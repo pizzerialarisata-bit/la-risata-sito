@@ -17,13 +17,6 @@ export const REF_TYPE_BY_UPLOAD: Record<UploadType, string> = {
   audio: 'audio_input',
 }
 
-/** Convert backend upload-plane labels into submit-ready ref discriminators. */
-export function normalizeMediaRefType(type: string | undefined, fallback: UploadType): string {
-  return type === 'image' || type === 'video' || type === 'audio'
-    ? REF_TYPE_BY_UPLOAD[type]
-    : (type ?? REF_TYPE_BY_UPLOAD[fallback])
-}
-
 /** A caller-facing media reference: a structured ref, or a string (URL or id). */
 export type MediaReference = string | MediaRef
 

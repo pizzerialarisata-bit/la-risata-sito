@@ -571,13 +571,6 @@
   min-height: calc(var(--hf-space-600) + var(--hf-space-300));
   padding: var(--hf-space-150);
   border-radius: var(--hf-radius-300);
-
-  & > .q-sidebar-icon,
-  & > .q-sidebar-icon > svg,
-  & > .q-sidebar-icon > img {
-    width: var(--hf-icon-md);
-    height: var(--hf-icon-md);
-  }
 }
 
 @utility q-sidebar-footeritem-promo {

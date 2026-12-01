@@ -47,19 +47,6 @@ describe('GenerationRun', () => {
     expect(run.error?.code).toBe('unknown_model')
   })
 
-  it('a rejected confirmation becomes an aborted run, not an error', async () => {
-    const run = new GenerationRun({
-      submit: async () => { throw new ApiJobError('confirmation_rejected', 'Generation cancelled') },
-      wait: async generations => generations,
-    })
-
-    const done = await run.start({} as never)
-
-    expect(done).toEqual([])
-    expect(run.status).toBe('aborted')
-    expect(run.error).toBeUndefined()
-  })
-
   it('abort mid-poll lands on status aborted (no error)', async () => {
     let release: (() => void) | undefined
     const pending: Generation = { id: 'g1', model: 'demo', type: 'image', status: 'queued', input: { model: 'demo', settings: {} } }

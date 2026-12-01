@@ -1,4 +1,4 @@
-import type { FnfAdapter, RealtimeBackend } from '../../backend'
+import type { FnfAdapter } from '../../backend'
 import type { Transport, TransportRequest } from '../../transport'
 import { describe, expect, it, vi } from 'vitest'
 import { createJobClient, getPreviewUrl, getRawUrl } from '../../client'
@@ -6,13 +6,9 @@ import { nanoBanana2, seedance2_0 } from '../../jobs'
 import { createWorkflowPlatformAdapter } from '../workflow-platform-adapter'
 
 const okTransport: Transport = async () => ({ status: 200, body: {} })
-const characterImages = Array.from({ length: 5 }, (_, index) => ({
-  id: `media-${index + 1}`,
-  type: 'media_input' as const,
-}))
 
 function createRecordingAdapter(bodyFor?: (req: TransportRequest) => unknown): {
-  adapter: FnfAdapter & RealtimeBackend
+  adapter: FnfAdapter
   calls: TransportRequest[]
 } {
   const calls: TransportRequest[] = []
@@ -24,37 +20,6 @@ function createRecordingAdapter(bodyFor?: (req: TransportRequest) => unknown): {
   })
   return { adapter, calls }
 }
-
-describe('createWorkflowPlatformAdapter realtime operations', () => {
-  it('uses static realtime routes and preserves wire bodies', async () => {
-    const { adapter, calls } = createRecordingAdapter()
-    const params = {
-      prompt: 'Make this cinematic',
-      mode: 'advanced' as const,
-      resolution: '2k' as const,
-      aspect_ratio: '16:9' as const,
-      medias: [{ role: 'image' as const, data: { id: 'media-1', type: 'media_input' as const } }],
-    }
-
-    await adapter.editRealtimeChain({ chain_id: 'chain-1', params, confirmation_token: 'approved' })
-    await adapter.estimateRealtimeChainCost({ mode: 'advanced', resolution: '2k', aspect_ratio: '16:9' })
-    await adapter.finalizeRealtimeChain({ chain_id: 'chain-1' })
-    await adapter.listRealtimeCustomStyles({ cursor: 123.5, size: 20 })
-    await adapter.createRealtimeCustomStyle({ prompt: 'soft flash' })
-    await adapter.updateRealtimeCustomStyle('style/1', { prompt: 'hard flash', clear_reference: true })
-    await adapter.deleteRealtimeCustomStyle('style/1')
-
-    expect(calls.map(call => ({ method: call.method, path: call.path, body: call.body }))).toEqual([
-      { method: 'POST', path: '/realtime/chain/edit', body: { chain_id: 'chain-1', params, confirmation_token: 'approved' } },
-      { method: 'POST', path: '/realtime/chain/cost', body: { mode: 'advanced', resolution: '2k', aspect_ratio: '16:9' } },
-      { method: 'POST', path: '/realtime/chain/finalize', body: { chain_id: 'chain-1' } },
-      { method: 'GET', path: '/realtime/custom-styles?cursor=123.5&size=20', body: undefined },
-      { method: 'POST', path: '/realtime/custom-styles', body: { prompt: 'soft flash' } },
-      { method: 'PATCH', path: '/realtime/custom-styles/style%2F1', body: { prompt: 'hard flash', clear_reference: true } },
-      { method: 'DELETE', path: '/realtime/custom-styles/style%2F1', body: undefined },
-    ])
-  })
-})
 
 describe('createWorkflowPlatformAdapter construction', () => {
   it('requires a baseUrl or injected transport', () => {
@@ -114,11 +79,7 @@ describe('createWorkflowPlatformAdapter job operations', () => {
   it('serializes submit, cost, reads, list, and cancel through static /jobs routes', async () => {
     const { adapter, calls } = createRecordingAdapter()
 
-    await adapter.createJobs({
-      jobSetType: 'seedance_2_0',
-      params: { prompt: 'x', duration: 5 },
-      confirmationToken: 'intent-1',
-    })
+    await adapter.createJobs({ jobSetType: 'seedance_2_0', params: { prompt: 'x', duration: 5 } })
     await adapter.estimateCost({ jobSetType: 'seedance_2_0', params: { duration: 5 } })
     await adapter.getJob('job-1')
     await adapter.getJobSet?.('set-1')
@@ -130,14 +91,6 @@ describe('createWorkflowPlatformAdapter job operations', () => {
       model: ['seedance_2_0', 'kling3_0'],
     })
     await adapter.cancelJob?.('job-1')
-    await adapter.createCharacter?.({
-      name: 'Ada',
-      type: 'soul_cinematic',
-      input_images: characterImages,
-    })
-    await adapter.getCharacter?.('character-1')
-    await adapter.getReferenceElement?.('element-1')
-    await adapter.listReferenceElements?.({ cursor: 123.5, size: 20, category: 'character' })
 
     expect(calls.map(call => ({ method: call.method, path: call.path, body: call.body }))).toEqual([
       {
@@ -146,7 +99,6 @@ describe('createWorkflowPlatformAdapter job operations', () => {
         body: {
           job_set_type: 'seedance_2_0',
           params: { prompt: 'x', duration: 5 },
-          confirmation_token: 'intent-1',
         },
       },
       {
@@ -169,18 +121,6 @@ describe('createWorkflowPlatformAdapter job operations', () => {
         path: '/jobs/job-1/cancel',
         body: undefined,
       },
-      {
-        method: 'POST',
-        path: '/custom-references',
-        body: {
-          name: 'Ada',
-          type: 'soul_cinematic',
-          input_images: characterImages,
-        },
-      },
-      { method: 'GET', path: '/custom-references/character-1', body: undefined },
-      { method: 'GET', path: '/reference-elements/element-1', body: undefined },
-      { method: 'GET', path: '/reference-elements?cursor=123.5&size=20&category=character', body: undefined },
     ])
   })
 

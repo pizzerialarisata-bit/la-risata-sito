@@ -38,13 +38,6 @@ export const fnfKeys = {
   /** One feed (a page list) for this query. */
   jobs: (query: JobsQuery = {}, opts?: FnfScopeOptions) => opts?.scopeKey ? [...scoped(opts.scopeKey, 'jobs'), query] as const : ['fnf', 'jobs', query] as const,
   cost: (input: unknown, opts?: FnfScopeOptions) => opts?.scopeKey ? [...scoped(opts.scopeKey, 'cost'), input] as const : ['fnf', 'cost', input] as const,
-  character: (id: string, opts?: FnfScopeOptions) => opts?.scopeKey ? [...scoped(opts.scopeKey, 'character'), id] as const : ['fnf', 'character', id] as const,
-  reference: (id: string, opts?: FnfScopeOptions) => opts?.scopeKey ? [...scoped(opts.scopeKey, 'reference'), id] as const : ['fnf', 'reference', id] as const,
-  references: (query: unknown = {}, opts?: FnfScopeOptions) => opts?.scopeKey ? [...scoped(opts.scopeKey, 'references'), query] as const : ['fnf', 'references', query] as const,
-  realtimeRoot: ['fnf', 'realtime'] as const,
-  realtime: (opts?: FnfScopeOptions) => opts?.scopeKey ? scoped(opts.scopeKey, 'realtime') : ['fnf', 'realtime'] as const,
-  realtimeChainCost: (input: unknown, opts?: FnfScopeOptions) => [...fnfKeys.realtime(opts), 'chain-cost', input] as const,
-  realtimeCustomStyles: (query: unknown = {}, opts?: FnfScopeOptions) => [...fnfKeys.realtime(opts), 'custom-styles', query] as const,
   profileRoot: ['fnf', 'profile'] as const,
   profile: (opts?: FnfScopeOptions) => opts?.scopeKey ? scoped(opts.scopeKey, 'profile') : ['fnf', 'profile'] as const,
   profileSnapshot: (opts?: FnfCreditsKeyOptions) => opts?.includeOnDemand === undefined

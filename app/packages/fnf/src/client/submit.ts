@@ -3,7 +3,7 @@ import type { ApiJobErrorJSON } from '../errors'
 import type { JobResponse } from '../spec'
 import type { Generation, GenerationInput } from '../types'
 import type { GenerationContext } from './context'
-import { ApiJobError, ConfirmationRejectedError, UnknownSubmitResponseError, ValidationError } from '../errors'
+import { ApiJobError, ConfirmationRejectedError, UnknownSubmitResponseError } from '../errors'
 import { observeAsync } from '../observability'
 import { buildWireParams, parseGeneration } from '../spec'
 import { entryFor } from './context'
@@ -32,18 +32,10 @@ export async function submit(ctx: GenerationContext, input: GenerationInput): Pr
     const params = buildWireParams(input, entry)
     const count = Math.max(1, input.count ?? 1)
 
-    // Confirmation tokens are single-use. Reusing one across the client-side
-    // fan-out would let only the first request pass, so reject before opening
-    // the host's approval UI. Model batchSize remains one confirmed request.
-    if (ctx.adapter.confirm && count > 1) {
-      throw new ValidationError(
-        'Confirmed submissions cannot use count greater than 1 because confirmation tokens are single-use. Use the model settings.batchSize option instead.',
-      )
-    }
-
-    // The host's confirmation gate runs after validation/wire-building and
-    // before any network call. A rejection aborts the whole submit with the
-    // typed `confirmation_rejected` error.
+    // The host's confirmation gate runs ONCE per submit (not per fan-out job),
+    // after validation/wire-building and before any network call. Its resolved
+    // token rides every create request; a rejection aborts the whole submit
+    // with the typed `confirmation_rejected` error.
     const confirmationToken = await confirmSubmission(ctx, entry.jobSetType, params)
 
     // `count` is a client-side fan-out: N independent job submissions, orthogonal

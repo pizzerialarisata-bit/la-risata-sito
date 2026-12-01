@@ -61,13 +61,6 @@
 @utility q-media-card-caption-accent {
   padding: var(--hf-space-400);
   text-transform: uppercase;
-  /* Smooth darkening that hugs the left, right, and bottom edges of the cover
-   * (fading toward the top-center) so the accent title stays legible without a
-   * hard band. Overrides q-media-overlay-bottom's bottom-only scrim. */
-  background-image:
-    linear-gradient(to top, var(--hf-color-transparent-dark-50), transparent),
-    linear-gradient(to right, var(--hf-color-transparent-dark-50), transparent 50%),
-    linear-gradient(to left, var(--hf-color-transparent-dark-50), transparent 50%);
 }
 
 /* Covers drop the gradient scrim (the artwork carries the contrast). */
@@ -115,10 +108,7 @@
   @apply q-focus-ring;
 
   &:hover {
-    background-image: linear-gradient(
-      var(--hf-color-transparent-light-20),
-      var(--hf-color-transparent-light-20)
-    );
+    background-image: linear-gradient(var(--hf-color-transparent-light-20), var(--hf-color-transparent-light-20));
   }
 
   &:disabled {

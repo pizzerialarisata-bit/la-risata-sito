@@ -27,7 +27,6 @@ export function switchWorkspaceMutationOptions(
     mutationFn: (input: SwitchWorkspaceInput) => client.switchWorkspace(input),
     onSuccess: async (snapshot: ProfileSnapshot) => {
       removeGenerationQueries(queryClient, opts)
-      queryClient.removeQueries({ queryKey: fnfKeys.realtime(opts) })
       const nextScopeKey = opts.nextScopeKey?.(snapshot) ?? opts.scopeKey
       if (opts.scopeKey && opts.scopeKey !== nextScopeKey)
         queryClient.removeQueries({ queryKey: fnfKeys.profile({ scopeKey: opts.scopeKey }) })

@@ -3,14 +3,8 @@ export { AttachmentsController } from './attachments'
 export type { Attachment, AttachmentsMediaClient, AttachmentsOptions, AttachmentStatus, AttachmentUploadOptions } from './attachments'
 export { useAttachments } from './attachments-hook'
 
-export { characterQueryOptions } from './character-query'
-export type { CharacterQueryClient, CharacterQueryOptions } from './character-query'
 export { costQueryOptions } from './cost-query'
 export type { CostQueryClient, CostQueryOptions } from './cost-query'
-export { referenceQueryOptions, referencesQueryOptions } from './reference-query'
-export type { ReferenceQueryClient, ReferenceQueryOptions, ReferencesQueryClient, ReferencesQueryOptions } from './reference-query'
-export { realtimeChainCostQueryOptions, realtimeCustomStylesQueryOptions } from './realtime-query'
-export type { RealtimeQueryClient, RealtimeQueryOptions } from './realtime-query'
 // The base the controllers share — extend it for your own presenters
 export { ExternalStore } from './external-store'
 export { useStore } from './external-store-hook'
@@ -21,8 +15,6 @@ export { foldGeneration } from './generation-fold'
 export { DEFAULT_POLL_INTERVAL_MS, generationQueryOptions } from './generation-query'
 
 export type { GenerationQueryClient, LiveQueryOptions } from './generation-query'
-// Feed bridge — resume polling jobs restored from history after a remount.
-export { useLiveFeedGenerations } from './live-feed-generations-hook'
 // Submit — one submit-to-terminal lifecycle as observable state
 export { GenerationRun } from './generation-run'
 export type { GenerationRunClient, GenerationRunOptions, GenerationRunStatus } from './generation-run'
@@ -51,7 +43,7 @@ export {
 
 export type { ProfileCreditsQueryOptions, ProfileQueryClient, ProfileQueryOptions } from './profile-query'
 // Provider — stable SDK clients from one React context
-export { createFnfReactClients, FnfProvider, useFnf, useFnfCharacterClient, useFnfJobClient, useFnfJobs, useFnfLlmClient, useFnfMediaClient, useFnfObservability, useFnfProfileClient, useFnfRealtimeClient, useFnfReferenceClient, useFnfScopeKey } from './provider'
+export { createFnfReactClients, FnfProvider, useFnf, useFnfJobClient, useFnfJobs, useFnfMediaClient, useFnfObservability, useFnfProfileClient, useFnfScopeKey } from './provider'
 export type { FnfProviderProps, FnfReactClients, FnfReactClientsConfig } from './provider'
 
 export { Realtime } from './realtime'
