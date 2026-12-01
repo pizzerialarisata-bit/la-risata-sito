@@ -1,7 +1,8 @@
 {
-  "og_title": "La Risata | Pizza, Burger & Fries",
-  "og_description": "Pizza, burger, fries e dolci. Street food artigianale a Pescara, dal 2011.",
-  "og_image_url": "/assets/hero-food.svg",
-  "favicon_url": null,
-  "og_video_url": null
+  "og_title": "La Risata | Pizza, Burger & Fries a Pescara",
+  "og_description": "Street food artigianale a Pescara dal 2011. Pizza, burger, fries e dessert. Via Ortona 8.",
+  "og_image_url": "/assets/og-la-risata.jpg",
+  "favicon_url": "/favicon.svg",
+  "og_video_url": null,
+  "marketplace_cover_url": "/assets/og-la-risata.jpg"
 }

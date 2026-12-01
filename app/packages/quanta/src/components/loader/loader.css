@@ -82,7 +82,7 @@
   height: var(--q-loader-size);
   animation: q-loader-spin var(--hf-duration-800) var(--hf-ease-linear) infinite;
 }
-.q-loader-spinner-track { stroke: var(--hf-color-background-tertiary); }
+.q-loader-spinner-track { stroke: var(--hf-color-transparent-light-10); }
 .q-loader-spinner-arc { stroke: var(--q-tint); }
 @keyframes q-loader-spin {
   to { transform: rotate(360deg); }

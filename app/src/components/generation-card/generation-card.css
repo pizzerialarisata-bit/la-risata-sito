@@ -34,9 +34,9 @@
   height: 100%;
 }
 
-/* Dark generating canvas — the empty box the glow sits over. */
+/* Generating canvas — the empty box the glow sits over (5% white surface). */
 @utility q-generation-card-canvas {
-  background-color: var(--hf-color-background-secondary);
+  background-color: var(--hf-color-transparent-light-05);
 }
 
 /* Bottom title row — tighter than the gallery caption (Figma feed: px-12/py-10). */
@@ -71,17 +71,23 @@
   height: 45%;
   background-image: radial-gradient(
     120% 100% at 50% 0%,
-    color-mix(in oklab, var(--hf-color-brand-primary) 60%, transparent) 0%,
-    color-mix(in oklab, var(--hf-color-brand-primary) 22%, transparent) 38%,
-    transparent 72%
+    color-mix(in oklab, var(--hf-color-brand-primary) 42%, transparent) 0%,
+    color-mix(in oklab, var(--hf-color-brand-primary) 14%, transparent) 45%,
+    transparent 82%
   );
-  /* no token: pulse easing keyword (ease-in-out), matches loader twinkle style. */
-  animation: q-generation-pulse var(--hf-duration-1400) ease-in-out infinite;
+  /* no token: pulse easing keyword (ease-in-out) + duration > 1400ms scale max —
+   * a softer, weaker, slower twinkle. */
+  animation: q-generation-pulse 2600ms ease-in-out infinite;
 }
 
 @keyframes q-generation-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.95; }
+  0%,
+  100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.6;
+  }
 }
 
 /* The "Generating" pill — glass overlay chip pinned top-left (Figma 21759:51482). */

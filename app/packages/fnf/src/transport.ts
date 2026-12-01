@@ -4,7 +4,7 @@
  * boundaries. Non-HTTP adapters (websocket, in-process) need not use it.
  */
 export interface TransportRequest {
-  method: 'GET' | 'POST' | 'PUT'
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   path: string
   body?: unknown
   headers?: Record<string, string>

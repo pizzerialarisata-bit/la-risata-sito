@@ -52,7 +52,11 @@ export function extractAngleRefIds(text: string): string[] {
   const ids = new Set<string>()
   for (const match of text.matchAll(/<<<([^>]+)>>>/g)) {
     const value = match[1]?.trim()
-    if (!value || /^(image|video|audio|cast)_/.test(value))
+    // `movement:<uuid>` are camera-movement tokens the backend expands itself —
+    // not reference elements, so they must not eat a model's media budget
+    // (parity with fnf-web's isInternalNonElementMention). `movement--` is the
+    // pre-rename namespace still found in old prompt strings.
+    if (!value || /^(image|video|audio|cast)_/.test(value) || value.startsWith('movement:') || value.startsWith('movement--'))
       continue
     if (value.startsWith('element_')) {
       const id = value.slice('element_'.length)
@@ -62,6 +66,19 @@ export function extractAngleRefIds(text: string): string[] {
     }
     ids.add(value)
   }
+  return [...ids]
+}
+
+/**
+ * Every reference element a prompt mentions: the `<<<...>>>` angle form plus
+ * the bare `@<uuid>` mention the product's prompt editor also emits. Models
+ * that count elements against a media budget (seedance 2.5) must use this,
+ * not `extractAngleRefIds` alone, or an @-mentioned element slips the cap.
+ */
+export function extractReferenceElementIds(text: string): string[] {
+  const ids = new Set(extractAngleRefIds(text))
+  for (const match of text.matchAll(/(^|[^\w-])@([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?=$|[^\w-])/gi))
+    ids.add(match[2])
   return [...ids]
 }
 

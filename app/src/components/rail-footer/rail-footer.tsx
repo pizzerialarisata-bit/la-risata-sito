@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
-import type { ComponentPropsWithRef, ReactNode } from 'react'
-import { cn } from '@/lib/utils'
+import type { ComponentPropsWithRef, ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * RailFooter — the pinned Generate CTA footer for a creation rail / input panel
@@ -27,9 +27,9 @@ import { cn } from '@/lib/utils'
  *     </RailFooter>
  *   </aside>
  */
-export interface RailFooterProps extends ComponentPropsWithRef<'div'> {
+export interface RailFooterProps extends ComponentPropsWithRef<"div"> {
   /** The Generate CTA (a Quanta `marketingPrimary` Button, full-width). */
-  children: ReactNode
+  children: ReactNode;
 }
 
 export function RailFooter({ children, className, ...props }: RailFooterProps) {
@@ -37,14 +37,17 @@ export function RailFooter({ children, className, ...props }: RailFooterProps) {
     <div
       className={cn(
         // Pinned to the bottom of the scrolling rail; `mt-auto` drops it to the
-        // bottom when content is short. The gradient scrim (rail surface →
-        // transparent) fades the scrolling fields under the CTA.
-        'sticky bottom-0 z-10 mt-auto flex flex-col bg-gradient-to-t from-q-background-secondary from-70% to-transparent pt-8 pb-2',
+        // bottom when content is short. `-mb-3` bleeds past the rail's `p-3`
+        // bottom padding so the scrim + CTA sit flush against the card's bottom
+        // border instead of floating above it (`pb-3` restores the CTA inset).
+        // The gradient scrim (rail surface → transparent) fades the scrolling
+        // fields under the CTA.
+        "sticky bottom-0 z-10 -mb-3 mt-auto flex flex-col bg-gradient-to-t from-q-background-secondary from-70% to-transparent pt-8 pb-3",
         className,
       )}
       {...props}
     >
       {children}
     </div>
-  )
+  );
 }

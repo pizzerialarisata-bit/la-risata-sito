@@ -2,8 +2,8 @@
 
 import type { ComponentProps, ReactNode, Ref } from 'react'
 import { createContext, useContext } from 'react'
-import CheckIcon from '@material-symbols/svg-400/outlined/check.svg?react'
-import ChevronIcon from '@material-symbols/svg-400/outlined/keyboard_arrow_down.svg?react'
+import { IconCheckmark2MediumOutlined as CheckIcon } from '@higgsfield-ai/icons/IconCheckmark2MediumOutlined'
+import { IconChevronDownMediumOutlined as ChevronIcon } from '@higgsfield-ai/icons/IconChevronDownMediumOutlined'
 import { Select as Primitive } from '@base-ui/react/select'
 import { cx } from '../utils/cx.ts'
 
