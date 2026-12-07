@@ -22,17 +22,20 @@ function Index() {
           <a href="#chi-siamo">CHI SIAMO</a>
           <a href="#contatti">CONTATTI</a>
         </nav>
-        <span className="header-location">PESCARA · DAL 2011</span>
+        <a className="street-header-cta" href={menuUrl}>MENU <b>↗</b></a>
       </header>
 
       <section className="street-hero">
         <video className="hero-video" autoPlay muted loop playsInline poster="/assets/world/la-risata-poster.jpg">
+          <source src="/assets/world/la-risata-film-mobile.mp4" type="video/mp4" media="(max-width: 760px)" />
           <source src="/assets/world/la-risata-film.mp4" type="video/mp4" />
         </video>
         <div className="hero-shade" />
         <div className="hero-content">
           <p className="hero-kicker">PESCARA · DAL 2011</p>
           <h1>GOOD FOOD.<br /><span>GOOD</span><br />MOOD.</h1>
+          <p className="hero-description">Pizza, burger e street food artigianale.<br />Il tuo posto a Pescara, dal 2011.</p>
+          <a className="hero-cta" href={menuUrl}>SCOPRI IL MENU <b>↗</b></a>
         </div>
         <span className="hero-side-note">LA RISATA · PIZZA & BURGER</span>
       </section>
@@ -113,7 +116,8 @@ function Index() {
         <div className="contact-bottom">
           <div><span>TELEFONO</span><a href="tel:+390852195262">085 219 5262</a><a href="tel:+390852909539">085 290 9539</a></div>
           <div><span>SEGUICI</span><a href={instagramUrl} target="_blank" rel="noreferrer">INSTAGRAM ↗</a><a href={facebookUrl} target="_blank" rel="noreferrer">FACEBOOK ↗</a></div>
-          <div><span>CI TROVI QUI</span><p>Via Ortona 8<br />Pescara · Abruzzo</p><a href={mapsUrl}>APRI MAPPA ↗</a></div>
+          <div><span>CI TROVI QUI</span><p>Via Ortona 8<br />Pescara · Abruzzo</p><a href={mapsUrl} target="_blank" rel="noreferrer">APRI MAPPA ↗</a></div>
+          <div><span>ORARI</span><p>Mar – Ven · 19:00 – 22:30<br />Sab – Dom · 18:00 – 22:30</p><small>Lunedì chiuso</small></div>
         </div>
       </section>
 
@@ -125,7 +129,7 @@ function Index() {
         </div>
         <div className="footer-bottom">
           <span>© LA RISATA · DAL 2011</span>
-          <span>DAL MARTEDÌ ALLA DOMENICA<br />19:00–22:30</span>
+          <span>MAR – VEN · 19:00–22:30<br />SAB – DOM · 18:00–22:30</span>
         </div>
       </footer>
     </main>

@@ -574,3 +574,32 @@ html,body { background:#f6ead7; color:#30231d; }
   .hero-content { padding-bottom:92px; }
   .hero-side-note { bottom:22px; }
 }
+
+
+/* Final polish — La Risata, responsive American street-food edition */
+.street-header { grid-template-columns:1fr auto 1fr; }
+.street-header-cta { justify-self:end; display:inline-flex; align-items:center; gap:18px; padding:14px 18px; background:#b94732; color:#fff; font:900 10px 'Courier New',monospace; letter-spacing:.12em; text-decoration:none; }
+.street-header-cta b { margin:0; }
+.hero-description { margin:26px 0 0; color:#5b4538; font-size:clamp(14px,1.3vw,17px); font-weight:600; line-height:1.55; }
+.hero-cta { display:inline-flex; align-items:center; gap:28px; margin-top:24px; padding:16px 19px; background:#b94732; color:#fff; font:900 10px 'Courier New',monospace; letter-spacing:.12em; text-decoration:none; transition:background .2s,transform .2s; }
+.hero-cta:hover { background:#963a2a; transform:translateY(-2px); }
+.contact-bottom { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.contact-bottom small { color:#725b4d; font-size:12px; }
+.action-whatsapp { background:#30231d; }
+@media(max-width:760px) {
+  .street-header { display:flex; justify-content:space-between; gap:12px; min-height:82px; padding:9px 14px; }
+  .street-brand img { width:82px; height:56px; }
+  .american-nav { display:flex; align-items:center; justify-content:flex-end; gap:clamp(8px,2.2vw,15px); margin-left:auto; }
+  .american-nav a { font-size:clamp(7px,1.8vw,9px); letter-spacing:.04em; white-space:nowrap; }
+  .street-header-cta { display:none; }
+  .street-hero { min-height:88svh; }
+  .hero-content { padding:0 22px 82px; }
+  .hero-description { color:#fff3df; font-size:14px; }
+  .hero-cta { margin-top:19px; padding:15px 17px; }
+  .contact-bottom { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:370px) {
+  .street-brand img { width:66px; }
+  .american-nav { gap:7px; }
+  .american-nav a { font-size:7px; }
+}

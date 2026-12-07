@@ -85,7 +85,7 @@ function buildHead(meta: AppMeta) {
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: ogImage ? "summary_large_image" : "summary" },
-      { name: "twitter:site", content: "@Higgsfield" },
+      { name: "twitter:site", content: "@larisatapescara" },
       ...(ogImage
         ? [
             { property: "og:image", content: ogImage },
