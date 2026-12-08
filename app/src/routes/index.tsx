@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({ component: Index });
 
+const menuUrl = "https://menu.larisatapescara.it";
 const theForkUrl = "https://widget.thefork.com/538cdd1f-db59-45cd-b712-4ec420a26652/homepage/7a8b2796-f1e6-4e4a-835b-56302a37ecc2";
 const justEatUrl = "https://www.justeat.it/restaurants-la-risata-slice-pizza-burger--villa-raspa/menu";
 const whatsappUrl = "https://wa.me/390852195262?text=Ciao%20La%20Risata%2C%20vorrei%20ordinare.";
@@ -13,56 +14,120 @@ function Index() {
   return (
     <main className="street-site" id="inizio">
       <header className="street-header">
-        <a className="street-brand" href="#inizio" aria-label="La Risata home"><img src="/assets/la-risata-logo-cream.png" alt="La Risata" /></a>
-        <nav className="street-nav" aria-label="Navigazione"><a href="#menu">MENU</a><a href="#chi-siamo">CHI SIAMO</a><a href="#contatti">CONTATTI</a></nav>
+        <a className="street-brand" href="#inizio" aria-label="La Risata home">
+          <img src="/assets/la-risata-logo-cream.png" alt="La Risata" />
+        </a>
+        <nav className="american-nav" aria-label="Navigazione">
+          <a href="#menu">IL MENU</a>
+          <a href="#chi-siamo">CHI SIAMO</a>
+          <a href="#contatti">CONTATTI</a>
+        </nav>
+        <span className="header-location">PESCARA · DAL 2011</span>
       </header>
 
-      <section className="street-film-wrap retro-hero" aria-label="La Risata, pizza e street food a Pescara">
-        <video className="retro-hero-video" autoPlay muted loop playsInline preload="auto" poster="/assets/world/la-risata-poster.jpg" aria-label="Video promozionale La Risata">
-          <source src="/assets/world/la-risata-film-mobile.mp4" media="(max-width: 760px)" type="video/mp4" />
+      <section className="street-hero">
+        <video className="hero-video" autoPlay muted loop playsInline poster="/assets/world/la-risata-poster.jpg">
           <source src="/assets/world/la-risata-film.mp4" type="video/mp4" />
         </video>
-        <div className="retro-hero-shade" />
-        <div className="retro-hero-copy"><span className="retro-sticker">PESCARA · DAL 2011</span><h1>GOOD FOOD.<br /><em>GOOD MOOD.</em></h1><p>PIZZA · BURGER · FRIES</p></div>
-        <div className="street-film-bottom"><span>LA RISATA · PESCARA</span><span>STREET FOOD / SINCE 2011</span><span>EST. 2011 <b>®</b></span></div>
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <p className="hero-kicker">PESCARA · DAL 2011</p>
+          <h1>GOOD FOOD.<br /><span>GOOD</span><br />MOOD.</h1>
+        </div>
+        <span className="hero-side-note">LA RISATA · PIZZA & BURGER</span>
       </section>
 
-      <section className="street-menu section-shell" id="menu">
-        <div className="section-topline"><span>DAL FORNO ALLA GRIGLIA</span><span>IL MENU LA RISATA</span></div>
-        <div className="street-menu-heading"><h2>IL NOSTRO<br /><em>MENU.</em></h2><p>Pizza, burger, fritti e dessert. La parte difficile è scegliere da dove cominciare.</p></div>
-        <div className="food-grid">
-          <a className="food-card" href="https://menu.larisatapescara.it/#rosse" aria-label="Apri il menu alla sezione Pizze"><img src="/assets/generated/food-02.webp" alt="Pizza artigianale La Risata" loading="lazy" /><span className="food-index">01 / DAL FORNO</span><strong>PIZZA</strong><b>SCOPRI</b></a>
-          <a className="food-card" href="https://menu.larisatapescara.it/#smash" aria-label="Apri il menu alla sezione Burger"><img src="/assets/burgers/burger-01.png" alt="Burger La Risata" loading="lazy" /><span className="food-index">02 / DALLA GRIGLIA</span><strong>BURGER</strong><b>SCOPRI</b></a>
-          <a className="food-card" href="https://menu.larisatapescara.it/#fritti" aria-label="Apri il menu alla sezione Fritti"><img src="/assets/fries/fries.webp" alt="Patatine fritte La Risata" loading="lazy" /><span className="food-index">03 / CROCCANTI</span><strong>FRIES</strong><b>SCOPRI</b></a>
+      <section className="sound-section" aria-label="Ascolta lo spot de La Risata">
+        <div className="sound-copy"><span>LA RISATA SOUND</span><strong>ASCOLTA IL NOSTRO SPOT.</strong><small>Il nostro modo di raccontarci, anche in cuffia.</small></div>
+        <audio controls preload="none" aria-label="Spot audio La Risata">
+          <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3L1VPC1OfuQ0Br7fzp3PiVmmGmM/42aa2e2f-4992-4e04-a627-64401b97b0c0.mp3" type="audio/mpeg" />
+          Il tuo browser non supporta la riproduzione audio.
+        </audio>
+      </section>
+
+      <section className="products-section" id="menu" aria-label="I prodotti La Risata">
+        <div className="products-heading">
+          <span className="eyebrow">FRESH FROM OUR KITCHEN</span>
+          <h2>IL NOSTRO MENU.</h2>
+          <p>Quattro buoni motivi per sedersi a tavola.</p>
+        </div>
+        <div className="products-grid">
+          <article className="product-card">
+            <img src="/assets/pizzas/pizza-01.png" alt="Pizza La Risata" loading="lazy" />
+            <span>01 / DAL FORNO</span><strong>PIZZA</strong>
+          </article>
+          <article className="product-card">
+            <img src="/assets/burgers/burger-01.png" alt="Burger La Risata" loading="lazy" />
+            <span>02 / DALLA GRIGLIA</span><strong>BURGER</strong>
+          </article>
+          <article className="product-card">
+            <img src="/assets/fries/fries.webp" alt="Patatine fritte La Risata" loading="lazy" />
+            <span>03 / CROCCANTI</span><strong>FRIES</strong>
+          </article>
+          <article className="product-card">
+            <img src="/assets/desserts/tiramisu.png" alt="Dessert La Risata" loading="lazy" />
+            <span>04 / IL FINALE</span><strong>DESSERT</strong>
+          </article>
+        </div>
+        <div className="menu-action">
+          <p>HAI GIÀ L'ACQUOLINA?</p>
+          <a href={menuUrl}>SCOPRI IL MENU COMPLETO <b>↗</b></a>
         </div>
       </section>
 
-      <section className="about-section section-shell" id="chi-siamo">
-        <div className="section-topline"><span>LA RISATA · PESCARA</span><span>DAL 2011 · FATTO CON PASSIONE</span></div>
+      <section className="about-section" id="chi-siamo">
         <div className="about-heading">
-          <div><p className="red-kicker">LA NOSTRA STORIA, LA NOSTRA CUCINA</p><h2>PASSIONE<br /><em>IN OGNI</em><br />DETTAGLIO.</h2></div>
-          <p>Da oltre 15 anni portiamo avanti la nostra idea di pizza e street food: impasti curati, ingredienti scelti e preparazioni fatte con passione. Le mani in pasta, il forno acceso e una cucina sempre al lavoro: questa è La Risata.</p>
+          <span className="eyebrow">MORE THAN GOOD FOOD</span>
+          <h2>QUESTA È<br /><em>LA RISATA.</em></h2>
+          <p>La Risata nasce a Pescara nel 2011 dalla passione per la pizza e dalla voglia di creare qualcosa di diverso. Da oltre 15 anni portiamo avanti un’idea semplice: qualità, passione e gusto, al giusto prezzo. Impasti curati, ingredienti selezionati e voglia di sperimentare: dalla pizza agli smash burger, dai fritti artigianali ai dolci. La Risata: più di una pizza, una bella abitudine.</p>
         </div>
-        <div className="about-gallery">
-          <figure className="about-photo about-photo-main"><img src="/assets/people/lavorazione-impasto.png" alt="Lavorazione artigianale dell'impasto" loading="lazy" /><figcaption>MANI IN PASTA</figcaption></figure>
-          <figure className="about-photo"><img src="/assets/people/pizzaiolo-forno.jpg" alt="Il lavoro davanti al forno" loading="lazy" /><figcaption>IL FORNO ACCESO</figcaption></figure>
-          <figure className="about-photo"><img src="/assets/people/pizzaiolo-preparazione.png" alt="Preparazioni nella cucina La Risata" loading="lazy" /><figcaption>PREPARAZIONE</figcaption></figure>
-          <figure className="about-photo about-photo-wide"><img src="/assets/locale/sala-bancone.png" alt="La sala e il bancone de La Risata a Pescara" loading="lazy" /><figcaption>IL NOSTRO LOCALE · PESCARA</figcaption></figure>
+        <div className="about-people">
+          <h3>IL TEAM · DIETRO LE QUINTE</h3>
+          <div className="people-photos">
+            <img src="/assets/people/pizzaiolo-preparazione.png" alt="Preparazione in cucina" loading="lazy" />
+            <img src="/assets/people/lavorazione-impasto.png" alt="Lavorazione dell'impasto" loading="lazy" />
+            <img src="/assets/people/pizzaiolo-forno.jpg" alt="Al lavoro davanti al forno" loading="lazy" />
+          </div>
+        </div>
+        <div className="about-place">
+          <h3>IL LOCALE · PESCARA</h3>
+          <div className="place-photos">
+            <img src="/assets/locale/sala-1.png" alt="La sala de La Risata" loading="lazy" />
+            <img src="/assets/locale/sala-bancone.png" alt="Il bancone de La Risata" loading="lazy" />
+            <img src="/assets/locale/esterno-1.png" alt="L'esterno de La Risata" loading="lazy" />
+          </div>
         </div>
       </section>
 
-      <section className="street-contact" id="contatti">
-        <div className="contact-left"><span>LA RISATA · PESCARA</span><h2>CI VEDIAMO<br /><em>DA NOI.</em></h2><p>Un tavolo, un ordine da portare a casa o un messaggio. Scegli come vivere La Risata.</p><a className="contact-primary" href={theForkUrl} target="_blank" rel="noreferrer">PRENOTA UN TAVOLO <b>↗</b></a></div>
-        <div className="contact-details">
-          <div><span>ORDINA A DOMICILIO</span><p><a href={justEatUrl} target="_blank" rel="noreferrer">JUST EAT ↗</a></p><p><a href={whatsappUrl}>WHATSAPP ↗</a></p></div>
-          <div><span>TELEFONO</span><p><a href="tel:+390852195262">085 219 5262</a><br /><a href="tel:+390852909539">085 290 9539</a></p></div>
-          <div><span>INDIRIZZO</span><p>Via Ortona 8<br />Pescara, Abruzzo</p><a href={mapsUrl} target="_blank" rel="noreferrer">APRI MAPPA ↗</a></div>
-          <div><span>ORARI</span><p>Martedì - Domenica<br />19:00 - 22:30</p><small>Lunedì chiuso</small></div>
-          <div><span>SEGUICI</span><p><a href={instagramUrl} target="_blank" rel="noreferrer">INSTAGRAM ↗</a></p><p><a href={facebookUrl} target="_blank" rel="noreferrer">FACEBOOK ↗</a></p></div>
+      <section className="contact-section" id="contatti">
+        <div className="contact-heading">
+          <span className="eyebrow">LET'S GET TOGETHER</span>
+          <h2>CI VEDIAMO<br /><em>DA NOI.</em></h2>
+          <p>Un tavolo, un ordine da portare a casa o un messaggio: scegli come vivere La Risata.</p>
+        </div>
+        <div className="contact-actions">
+          <a className="action-card action-book" href={theForkUrl} target="_blank" rel="noreferrer"><span>PER MANGIARE QUI</span><strong>PRENOTA UN TAVOLO</strong><b>THEFORK ↗</b></a>
+          <a className="action-card action-delivery" href={justEatUrl} target="_blank" rel="noreferrer"><span>TE LO PORTIAMO NOI</span><strong>ORDINA A DOMICILIO</strong><b>JUST EAT ↗</b></a>
+          <a className="action-card action-whatsapp" href={whatsappUrl}><span>ORDINA DIRETTAMENTE</span><strong>SCRIVICI SU WHATSAPP</strong><b>WHATSAPP ↗</b></a>
+        </div>
+        <div className="contact-bottom">
+          <div><span>TELEFONO</span><a href="tel:+390852195262">085 219 5262</a><a href="tel:+390852909539">085 290 9539</a></div>
+          <div><span>SEGUICI</span><a href={instagramUrl} target="_blank" rel="noreferrer">INSTAGRAM ↗</a><a href={facebookUrl} target="_blank" rel="noreferrer">FACEBOOK ↗</a></div>
+          <div><span>CI TROVI QUI</span><p>Via Ortona 8<br />Pescara · Abruzzo</p><a href={mapsUrl}>APRI MAPPA ↗</a></div>
         </div>
       </section>
 
-      <footer className="street-footer"><div className="footer-top"><img src="/assets/la-risata-logo-cream.png" alt="La Risata" /><p>GOOD FOOD.<br />GOOD MOOD.</p><span className="footer-map">VIA ORTONA 8 · PESCARA</span></div><div className="footer-bottom"><span>© LA RISATA · DAL 2011</span><span>PIZZA · BURGER · FRIES</span><div><span>CI VEDIAMO A PESCARA</span></div><small>La Risata Slice Pizza Burger & Fries</small></div></footer>
+      <footer className="street-footer">
+        <div className="footer-top">
+          <img src="/assets/la-risata-logo-cream.png" alt="La Risata" />
+          <p>GOOD FOOD.<br />GOOD MOOD.</p>
+          <span className="footer-map">VIA ORTONA 8 · PESCARA</span>
+        </div>
+        <div className="footer-bottom">
+          <span>© LA RISATA · DAL 2011</span>
+          <span>DAL MARTEDÌ ALLA DOMENICA<br />19:00–22:30</span>
+        </div>
+      </footer>
     </main>
   );
 }
