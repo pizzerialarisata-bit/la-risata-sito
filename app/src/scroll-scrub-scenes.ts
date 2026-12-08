@@ -1,8 +1,5 @@
 import { createElement } from "react";
-import type {
-  ScrollScrubScene,
-  ScrollScrubTheme,
-} from "@/components/scroll-scrub/scroll-scrub";
+import type { ScrollScrubScene, ScrollScrubTheme } from "@/components/scroll-scrub/scroll-scrub";
 
 export const scrollScrubTheme: ScrollScrubTheme = {
   accent: "#D83A32",
@@ -13,7 +10,7 @@ export const scrollScrubTheme: ScrollScrubTheme = {
 
 export const scrollScrubScenes: ScrollScrubScene[] = [
   {
-    id: "la-risata-film",
+    id: "la-risata-night-shift",
     label: "LA RISATA",
     poster: "/assets/world/la-risata-poster.jpg",
     mobilePoster: "/assets/world/la-risata-mobile-poster.jpg",
@@ -24,7 +21,7 @@ export const scrollScrubScenes: ScrollScrubScene[] = [
     kicker: "PESCARA · STREET FOOD ARTIGIANALE",
     tags: ["PIZZA", "BURGER", "FRIES"],
     actions: createElement("a", { className: "hero-menu-link", href: "https://menu.larisatapescara.it" }, "SFOGLIA IL MENU ↗"),
-    scroll: 2.1,
+    scroll: 2.2,
     objectPosition: "50% 50%",
     mobileObjectPosition: "50% 50%",
   },
