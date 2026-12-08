@@ -574,3 +574,462 @@ html,body { background:#f6ead7; color:#30231d; }
   .hero-content { padding-bottom:92px; }
   .hero-side-note { bottom:22px; }
 }
+
+
+/* Final polish — La Risata, responsive American street-food edition */
+.street-header { grid-template-columns:1fr auto 1fr; }
+.street-header-cta { justify-self:end; display:inline-flex; align-items:center; gap:18px; padding:14px 18px; background:#b94732; color:#fff; font:900 10px 'Courier New',monospace; letter-spacing:.12em; text-decoration:none; }
+.street-header-cta b { margin:0; }
+.hero-description { margin:26px 0 0; color:#5b4538; font-size:clamp(14px,1.3vw,17px); font-weight:600; line-height:1.55; }
+.hero-cta { display:inline-flex; align-items:center; gap:28px; margin-top:24px; padding:16px 19px; background:#b94732; color:#fff; font:900 10px 'Courier New',monospace; letter-spacing:.12em; text-decoration:none; transition:background .2s,transform .2s; }
+.hero-cta:hover { background:#963a2a; transform:translateY(-2px); }
+.contact-bottom { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.contact-bottom small { color:#725b4d; font-size:12px; }
+.action-whatsapp { background:#30231d; }
+@media(max-width:760px) {
+  .street-header { display:flex; justify-content:space-between; gap:12px; min-height:82px; padding:9px 14px; }
+  .street-brand img { width:82px; height:56px; }
+  .american-nav { display:flex; align-items:center; justify-content:flex-end; gap:clamp(8px,2.2vw,15px); margin-left:auto; }
+  .american-nav a { font-size:clamp(7px,1.8vw,9px); letter-spacing:.04em; white-space:nowrap; }
+  .street-header-cta { display:none; }
+  .street-hero { min-height:88svh; }
+  .hero-content { padding:0 22px 82px; }
+  .hero-description { color:#fff3df; font-size:14px; }
+  .hero-cta { margin-top:19px; padding:15px 17px; }
+  .contact-bottom { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:370px) {
+  .street-brand img { width:66px; }
+  .american-nav { gap:7px; }
+  .american-nav a { font-size:7px; }
+}
+
+/* 2026 refinement: clearer type, cleaner navigation, consistent photography */
+.street-site { font-size:16px; line-height:1.6; }
+.street-header { min-height:76px; }
+.street-brand img { width:104px; height:62px; }
+.street-nav { display:flex; align-items:center; gap:clamp(18px,3vw,42px); }
+.street-nav a { color:#f3eee5; font:700 12px/1.2 Arial,Helvetica,sans-serif; letter-spacing:.12em; text-decoration:none; padding:12px 0; border-bottom:1px solid transparent; }
+.street-nav a:hover,.street-nav a:focus-visible { border-color:#ed3028; color:#fff; }
+.hero-content h1 { text-shadow:0 3px 24px rgba(0,0,0,.24); }
+.hero-kicker,.hero-bottom p,.hero-bottom a,.hero-side-note,.eyebrow,.food-index,.food-card>b,.footer-bottom { letter-spacing:.08em; }
+.manifesto { grid-template-columns:.7fr 1.25fr 1fr; gap:clamp(22px,4vw,56px); }
+.manifesto p { max-width:32ch; font-size:clamp(16px,1.35vw,19px); line-height:1.5; }
+.food-grid { gap:10px; padding:10px; }
+.food-card { min-height:clamp(390px,40vw,560px); padding:clamp(20px,3vw,34px); }
+.food-card img { object-position:center; filter:brightness(.88) contrast(1.04) saturate(.9); }
+.food-card::after { background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.05) 72%); }
+.food-card strong { font-size:clamp(3.4rem,6.3vw,6.6rem); text-shadow:0 2px 12px rgba(0,0,0,.3); }
+.food-card>b { font-size:12px; }
+.street-menu-heading p,.street-story-body,.kitchen-intro p,.room-heading p,.contact-left p { max-width:48ch; font-size:clamp(16px,1.25vw,19px); line-height:1.7; color:inherit; }
+.street-menu-footer { align-items:center; flex-wrap:wrap; }
+.menu-note { color:#aaa49a; font:700 11px/1.5 Arial,Helvetica,sans-serif; letter-spacing:.08em; }
+.story-main-photo,.story-inset-photo,.kitchen-gallery img,.room-gallery img { filter:none; object-fit:cover; }
+.story-main-photo { object-position:center 55%; }
+.story-inset-photo { object-position:center; }
+.kitchen-gallery img,.room-gallery img { border:1px solid rgba(243,238,229,.12); }
+.kitchen-gallery figcaption { font-size:12px; font-weight:700; letter-spacing:.1em; color:#d0cbc2; }
+.room-gallery { gap:16px; }
+.room-gallery img { height:clamp(230px,25vw,360px); }
+.street-contact { color:#111; }
+.contact-left>span,.contact-details>div>span { font-size:12px; font-weight:800; letter-spacing:.12em; }
+.contact-details p { font-size:17px; line-height:1.7; }
+.contact-details a { text-decoration:underline; text-decoration-color:rgba(17,17,17,.4); text-underline-offset:4px; }
+.footer-map { display:inline-flex; align-items:center; padding:13px 16px; border:1px solid rgba(243,238,229,.65); color:#f3eee5; font:700 11px/1.3 Arial,Helvetica,sans-serif; letter-spacing:.08em; }
+.footer-bottom { grid-template-columns:1fr 1fr 1fr; font-size:11px; }
+.footer-bottom>div { color:#f3eee5; }
+@media(max-width:760px) {
+ .street-header { min-height:68px; }
+ .street-nav { gap:15px; }
+ .street-nav a { font-size:10px; letter-spacing:.05em; }
+ .street-brand img { width:68px; height:44px; }
+ .manifesto { grid-template-columns:1fr; }
+ .food-card { min-height:390px; }
+ .food-card strong { font-size:clamp(4rem,16vw,5.5rem); }
+ .menu-note { font-size:10px; }
+ .footer-bottom { grid-template-columns:1fr 1fr; }
+}
+@media(max-width:420px) {
+ .street-nav { gap:10px; }
+ .street-nav a { font-size:9px; }
+ .food-card { min-height:340px; }
+}
+
+/* LA RISATA — 90s American diner / street-food direction */
+:root { --retro-ink:#111a31; --retro-blue:#2456c8; --retro-red:#e33c32; --retro-yellow:#f6c94a; --retro-cream:#f4ead5; }
+.street-site { background:var(--retro-cream); color:var(--retro-ink); }
+.street-header { position:absolute; z-index:30; display:flex; justify-content:space-between; min-height:86px; background:linear-gradient(180deg,rgba(8,15,32,.88),transparent); border:0; }
+.street-brand img { width:100px; height:66px; object-fit:contain; }
+.street-nav a { color:#fff; font-family:Impact,'Arial Narrow',sans-serif; font-size:14px; letter-spacing:.09em; }
+.street-nav a:hover { color:var(--retro-yellow); }
+.retro-hero { position:relative; height:min(850px,100svh); min-height:620px; overflow:hidden; background:var(--retro-ink); }
+.retro-hero-video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; }
+.retro-hero-shade { position:absolute; inset:0; background:linear-gradient(90deg,rgba(7,13,28,.78),rgba(7,13,28,.2) 68%),linear-gradient(0deg,rgba(7,13,28,.62),transparent 40%); pointer-events:none; }
+.retro-hero-copy { position:absolute; z-index:3; top:50%; left:clamp(24px,8vw,120px); width:min(780px,80vw); transform:translateY(-42%); color:var(--retro-cream); }
+.retro-sticker { display:inline-block; padding:9px 13px; transform:rotate(-2deg); background:var(--retro-yellow); color:var(--retro-ink); font:900 12px/1 'Courier New',monospace; letter-spacing:.12em; }
+.retro-hero-copy h1 { margin:28px 0 16px; font-family:Impact,'Arial Black',sans-serif; font-size:clamp(4.5rem,11vw,10rem); line-height:.78; letter-spacing:-.025em; text-transform:uppercase; text-shadow:5px 5px 0 var(--retro-blue); }
+.retro-hero-copy h1 em { color:var(--retro-yellow); font-style:normal; }
+.retro-hero-copy p { margin:26px 0; color:#fff; font:900 14px/1.3 'Courier New',monospace; letter-spacing:.2em; }
+.retro-menu-button { display:inline-flex; align-items:center; gap:35px; padding:17px 22px; background:var(--retro-red); color:#fff; border:3px solid var(--retro-cream); box-shadow:6px 6px 0 var(--retro-yellow); text-decoration:none; font:900 12px/1 'Courier New',monospace; letter-spacing:.1em; transition:transform .2s,box-shadow .2s; }
+.retro-menu-button:hover { transform:translate(3px,3px); box-shadow:3px 3px 0 var(--retro-yellow); }
+.street-film-bottom { z-index:4; color:#fff; font-size:10px; }
+.manifesto { background:var(--retro-blue); color:var(--retro-cream); border-top:8px solid var(--retro-yellow); border-bottom:8px solid var(--retro-red); }
+.manifesto h2 { font-family:Impact,'Arial Black',sans-serif; text-shadow:4px 4px 0 var(--retro-ink); }
+.manifesto h2 em { color:var(--retro-yellow); }
+.manifesto p { color:#fff; }
+.street-menu { background:var(--retro-cream); color:var(--retro-ink); }
+.street-menu::before,.street-kitchen::before { opacity:.09; background-image:repeating-linear-gradient(45deg,transparent 0 7px,var(--retro-blue) 7px 9px); }
+.section-topline,.street-menu-footer span,.eyebrow,.retro-gallery-heading>span { color:var(--retro-red); }
+.street-menu-heading h2,.street-story h2,.kitchen-intro h2,.room-heading h2,.contact-left h2,.retro-gallery-heading h2 { font-family:Impact,'Arial Black',sans-serif; letter-spacing:-.015em; }
+.street-menu-heading h2 em,.street-story h2 em,.kitchen-intro h2 em,.room-heading h2 em,.contact-left h2 em,.retro-gallery-heading h2 em { color:var(--retro-red); }
+.street-menu-heading p,.street-story-body,.room-heading p { color:#35405a; }
+.food-grid { background:var(--retro-yellow); border:5px solid var(--retro-ink); gap:8px; padding:8px; }
+.food-card { min-height:clamp(370px,40vw,540px); border:3px solid var(--retro-ink); background:var(--retro-blue); }
+.food-card img { filter:contrast(1.06) saturate(1.12); }
+.food-card::after { background:linear-gradient(0deg,rgba(9,17,37,.9),rgba(9,17,37,.04) 70%); }
+.food-card strong { color:var(--retro-yellow); text-shadow:4px 4px 0 var(--retro-red); }
+.food-card>b { border:0; padding:9px 11px; background:var(--retro-red); color:#fff; }
+.street-menu-footer { border-top:2px solid var(--retro-ink); margin-top:20px; padding:20px 0; }
+.menu-note { color:var(--retro-ink); }
+.retro-food-gallery { padding-top:clamp(65px,8vw,110px); padding-bottom:clamp(65px,8vw,110px); background:var(--retro-yellow); }
+.retro-gallery-heading { display:grid; grid-template-columns:1fr 1.3fr 1fr; align-items:end; gap:28px; margin-bottom:35px; }
+.retro-gallery-heading>span { font:900 12px/1.3 'Courier New',monospace; letter-spacing:.12em; }
+.retro-gallery-heading h2 { margin:0; font-size:clamp(3.2rem,7vw,7rem); line-height:.82; color:var(--retro-ink); }
+.retro-gallery-heading p { max-width:27ch; margin:0 0 5px; font-size:16px; line-height:1.55; color:#35405a; }
+.retro-photo-grid { display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:clamp(150px,17vw,250px); gap:12px; }
+.retro-photo { position:relative; margin:0; overflow:hidden; border:4px solid var(--retro-ink); background:var(--retro-cream); box-shadow:5px 5px 0 var(--retro-red); }
+.retro-photo img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .45s; }
+.retro-photo:hover img { transform:scale(1.06); }
+.retro-photo-1,.retro-photo-6 { grid-column:span 2; grid-row:span 2; }
+.retro-photo-4 { grid-column:span 2; }
+.street-story { background:var(--retro-cream); color:var(--retro-ink); }
+.street-story-visual img { border:4px solid var(--retro-ink); box-shadow:6px 6px 0 var(--retro-yellow); }
+.street-kitchen { background:var(--retro-ink); color:var(--retro-cream); }
+.kitchen-intro p { color:#e4ddce; }
+.kitchen-gallery img { border:3px solid var(--retro-yellow); }
+.street-rooms { background:var(--retro-blue); color:var(--retro-cream); }
+.street-rooms .section-topline,.street-rooms .room-heading p { color:#fff; }
+.street-rooms .room-heading h2 em { color:var(--retro-yellow); }
+.room-gallery img { border:4px solid var(--retro-yellow); }
+.street-contact { background:var(--retro-red); color:#fff; border-top:8px solid var(--retro-yellow); }
+.street-contact .contact-primary { background:var(--retro-ink); border:2px solid var(--retro-yellow); color:#fff; }
+.contact-details { color:#fff; }
+.contact-details a { color:#fff; }
+.street-footer { background:var(--retro-ink); color:var(--retro-cream); }
+.footer-map { border-color:var(--retro-yellow); color:var(--retro-yellow); }
+@media(max-width:760px) {
+ .street-header { min-height:72px; }
+ .street-nav { gap:14px; }
+ .street-nav a { font-size:11px; }
+ .retro-hero { min-height:640px; height:88svh; }
+ .retro-hero-copy { left:22px; width:calc(100% - 44px); }
+ .retro-hero-copy h1 { font-size:clamp(4.2rem,17vw,7rem); }
+ .retro-hero-copy p { font-size:11px; }
+ .retro-gallery-heading { grid-template-columns:1fr; gap:14px; }
+ .retro-gallery-heading h2 { font-size:clamp(3.8rem,16vw,6rem); }
+ .retro-photo-grid { grid-template-columns:repeat(2,1fr); grid-auto-rows:170px; gap:9px; }
+ .retro-photo-1,.retro-photo-6 { grid-column:span 2; grid-row:span 1; }
+ .retro-photo-4 { grid-column:span 2; }
+}
+@media(prefers-reduced-motion:reduce) { .retro-photo img,.retro-menu-button { transition:none; } }
+
+/* Final art direction: warm 90s American diner, muted cream / brick red / burnt orange. */
+:root {
+  --retro-ink:#302521;
+  --retro-blue:#302521;
+  --retro-red:#984438;
+  --retro-yellow:#bd7048;
+  --retro-cream:#eee3d1;
+}
+html,body { background:#eee3d1; }
+.street-site { background:#eee3d1; color:#302521; }
+.street-header { background:linear-gradient(180deg,rgba(37,27,23,.82),rgba(37,27,23,0)); }
+.street-nav a { color:#f3e8d8; }
+.street-nav a:hover { color:#d89a70; }
+.retro-hero { background:#302521; }
+.retro-hero-video { filter:saturate(.78) contrast(1.04) sepia(.08); }
+.retro-hero-shade { background:linear-gradient(90deg,rgba(35,25,21,.78),rgba(35,25,21,.18) 72%),linear-gradient(0deg,rgba(35,25,21,.58),transparent 42%); }
+.retro-hero-copy { max-width:790px; }
+.retro-hero-copy h1 { text-shadow:4px 4px 0 rgba(152,68,56,.85); }
+.retro-hero-copy h1 em { color:#d99a70; }
+.retro-sticker { background:#bd7048; color:#302521; }
+.retro-menu-button { background:#984438; border-color:#eee3d1; box-shadow:6px 6px 0 #bd7048; }
+.street-film-bottom b { color:#d99a70; }
+.manifesto { background:#984438; color:#f3e8d8; border-color:#bd7048; }
+.manifesto h2 { text-shadow:3px 3px 0 #65342e; }
+.manifesto h2 em { color:#e4b38e; }
+.manifesto p { color:#f3e8d8; }
+.street-menu,.street-story { background:#eee3d1; color:#302521; }
+.section-topline,.street-menu-footer span,.eyebrow,.retro-gallery-heading>span,.red-kicker { color:#984438; }
+.street-menu-heading h2 em,.street-story h2 em,.kitchen-intro h2 em,.room-heading h2 em,.contact-left h2 em,.retro-gallery-heading h2 em { color:#984438; }
+.street-menu-heading p,.street-story-body,.room-heading p { color:#5f4b40; }
+.food-grid { background:#bd7048; border-color:#302521; }
+.food-card { border-color:#302521; background:#302521; }
+.food-card strong { color:#f0d7b8; text-shadow:3px 3px 0 #984438; }
+.food-card>b { background:#984438; color:#fff3e5; }
+.food-index { color:#e4b38e; }
+.street-menu-footer { border-color:rgba(48,37,33,.3); }
+.menu-note { color:#5f4b40; }
+.retro-food-gallery { background:#e4d3bb; color:#302521; }
+.retro-gallery-heading h2 { color:#302521; }
+.retro-gallery-heading p { color:#5f4b40; }
+.retro-photo { border-color:#302521; box-shadow:4px 4px 0 #984438; }
+.street-kitchen { background:#302521; color:#f3e8d8; }
+.kitchen-gallery img { border-color:#bd7048; }
+.street-rooms { background:#bd7048; color:#302521; }
+.street-rooms .section-topline,.street-rooms .room-heading p { color:#302521; }
+.street-rooms .room-heading h2 em { color:#984438; }
+.room-gallery img { border-color:#eee3d1; }
+.street-contact { background:#984438; color:#f3e8d8; border-color:#bd7048; }
+.street-contact .contact-primary { background:#302521; border-color:#d99a70; color:#fff3e5; }
+.contact-details,.contact-details a { color:#fff3e5; }
+.contact-details a { text-decoration-color:rgba(255,243,229,.5); }
+.street-footer { background:#302521; color:#eee3d1; }
+.footer-map { border-color:#d99a70; color:#e4b38e; }
+.footer-top p { color:#d99a70; }
+
+/* Desktop: balanced editorial width, consistent rhythm and an intentional photo mosaic. */
+@media (min-width: 1100px) {
+  .street-site { overflow:hidden; }
+  .street-header { min-height:104px; padding:18px clamp(36px,6vw,104px); }
+  .street-brand img { width:122px; height:76px; }
+  .street-nav { gap:clamp(28px,3.2vw,54px); }
+  .street-nav a { font-size:13px; }
+  .retro-hero { height:min(900px,92svh); min-height:700px; }
+  .retro-hero-copy { left:max(calc((100vw - 1320px)/2),7vw); width:min(820px,62vw); }
+  .retro-hero-copy h1 { font-size:clamp(7rem,10vw,11rem); }
+  .street-film-bottom { right:max(calc((100vw - 1320px)/2),7vw); left:max(calc((100vw - 1320px)/2),7vw); bottom:32px; }
+  .manifesto { grid-template-columns:.75fr 1.35fr .9fr; gap:clamp(36px,5vw,76px); padding:clamp(86px,8vw,126px) max(calc((100vw - 1320px)/2),7vw); }
+  .manifesto h2 { font-size:clamp(6rem,8vw,9rem); }
+  .street-menu,.street-story,.street-rooms,.retro-food-gallery { padding-left:max(calc((100vw - 1320px)/2),7vw); padding-right:max(calc((100vw - 1320px)/2),7vw); }
+  .street-menu { padding-top:80px; padding-bottom:88px; }
+  .street-menu-heading { grid-template-columns:1fr .65fr; gap:70px; padding:62px 0 46px; }
+  .street-menu-heading h2 { font-size:clamp(5rem,7vw,8rem); }
+  .food-grid { grid-template-columns:1.15fr 1fr .9fr; gap:12px; padding:12px; }
+  .food-card { min-height:clamp(430px,35vw,540px); padding:30px; }
+  .food-card strong { font-size:clamp(4rem,5vw,6.2rem); }
+  .retro-food-gallery { padding-top:90px; padding-bottom:100px; }
+  .retro-gallery-heading { grid-template-columns:.85fr 1.3fr .8fr; gap:42px; margin-bottom:44px; }
+  .retro-gallery-heading h2 { font-size:clamp(5rem,7vw,7.8rem); }
+  .retro-photo-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:clamp(180px,16vw,250px); gap:16px; }
+  .retro-photo-1,.retro-photo-6 { grid-column:span 2; grid-row:span 2; }
+  .retro-photo-4 { grid-column:span 2; }
+  .street-story { padding-top:100px; padding-bottom:110px; }
+  .street-story-grid { grid-template-columns:1fr 1.05fr; gap:clamp(60px,8vw,120px); align-items:center; }
+  .street-story h2 { font-size:clamp(5.5rem,7vw,8rem); }
+  .street-kitchen { display:grid; grid-template-columns:.75fr 1.25fr; gap:5vw; padding:100px max(calc((100vw - 1320px)/2),7vw); align-items:center; }
+  .kitchen-intro h2 { font-size:clamp(5rem,6.5vw,7.5rem); }
+  .kitchen-gallery { grid-template-columns:1fr 1fr; gap:14px; }
+  .kitchen-wide { grid-column:1/-1; }
+  .street-rooms { padding-top:90px; padding-bottom:100px; }
+  .room-heading { grid-template-columns:1.2fr .8fr; align-items:end; gap:70px; }
+  .room-heading h2 { font-size:clamp(5rem,7vw,8rem); }
+  .room-gallery { grid-template-columns:1.1fr 1fr .9fr; gap:16px; margin-top:42px; }
+  .room-gallery img { height:clamp(240px,24vw,340px); }
+  .street-contact { grid-template-columns:1fr 1fr; gap:8vw; padding:100px max(calc((100vw - 1320px)/2),7vw); }
+  .contact-left h2 { font-size:clamp(5.5rem,7vw,8rem); }
+  .contact-details { grid-template-columns:1fr 1fr; gap:34px 52px; }
+  .street-footer { padding:55px max(calc((100vw - 1320px)/2),7vw) 28px; }
+}
+@media (min-width:761px) and (max-width:1099px) {
+  .retro-hero { min-height:660px; height:82svh; }
+  .retro-hero-copy { left:5vw; width:78vw; }
+  .retro-hero-copy h1 { font-size:clamp(6rem,12vw,8rem); }
+  .street-menu,.street-story,.street-rooms,.retro-food-gallery { padding-left:5vw; padding-right:5vw; }
+  .street-kitchen { padding-left:5vw; padding-right:5vw; }
+  .retro-photo-grid { grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:190px; }
+  .retro-photo-1,.retro-photo-6 { grid-column:span 2; grid-row:span 1; }
+  .street-contact { padding-left:5vw; padding-right:5vw; }
+}
+
+/* Compact homepage: one story / kitchen section, no repeated manifesto or photo galleries. */
+.about-section { padding:clamp(64px,7vw,100px) clamp(22px,7vw,100px); background:#eee3d1; color:#302521; }
+.about-heading { display:grid; grid-template-columns:1.05fr .75fr; align-items:end; gap:clamp(35px,8vw,120px); padding:55px 0 42px; }
+.about-heading h2 { margin:0; font-family:Impact,'Arial Black',sans-serif; font-size:clamp(4.5rem,8vw,8.5rem); line-height:.82; letter-spacing:-.025em; }
+.about-heading h2 em { color:#984438; font-style:normal; }
+.about-heading>p { max-width:42ch; margin:0 0 6px; color:#5f4b40; font-size:clamp(16px,1.3vw,19px); line-height:1.7; }
+.about-gallery { display:grid; grid-template-columns:1.15fr .85fr .85fr; grid-template-rows:clamp(190px,22vw,300px) clamp(150px,17vw,220px); gap:14px; }
+.about-photo { position:relative; min-width:0; min-height:0; margin:0; overflow:hidden; border:3px solid #302521; background:#d9c7ad; box-shadow:4px 4px 0 #984438; }
+.about-photo img { display:block; width:100%; height:100%; object-fit:cover; }
+.about-photo figcaption { position:absolute; right:0; bottom:0; left:0; padding:24px 14px 12px; background:linear-gradient(transparent,rgba(35,25,21,.78)); color:#fff3e5; font:700 10px/1.3 'Courier New',monospace; letter-spacing:.12em; }
+.about-photo-main { grid-row:span 2; }
+.about-photo-wide { grid-column:span 2; }
+@media(min-width:1100px) {
+ .about-section { padding-left:max(calc((100vw - 1320px)/2),7vw); padding-right:max(calc((100vw - 1320px)/2),7vw); }
+ .about-heading { grid-template-columns:1.1fr .65fr; }
+ .about-gallery { grid-template-columns:1.1fr .8fr .8fr; }
+}
+@media(max-width:760px) {
+ .about-section { padding:64px 22px 72px; }
+ .about-heading { grid-template-columns:1fr; gap:22px; padding:36px 0 28px; }
+ .about-heading h2 { font-size:clamp(4.3rem,17vw,6.2rem); }
+ .about-heading>p { font-size:15px; }
+ .about-gallery { grid-template-columns:1fr 1fr; grid-template-rows:220px 155px 175px; gap:9px; }
+ .about-photo-main { grid-column:span 2; grid-row:auto; }
+ .about-photo-wide { grid-column:span 2; }
+ .about-photo figcaption { font-size:9px; }
+}
+
+/* Editorial cut-paper collage direction inspired by the approved reference. */
+:root { --paper:#f0e7d8; --paper-light:#f7f1e7; --ink:#2e2722; --brick:#984438; --burnt:#bd7048; --pencil:#6c5548; }
+html,body,.street-site { background-color:var(--paper); color:var(--ink); }
+.street-site { background-image:repeating-linear-gradient(2deg,rgba(83,61,44,.025) 0,rgba(83,61,44,.025) 1px,transparent 1px,transparent 7px),radial-gradient(ellipse at 18% 20%,rgba(255,255,255,.55),transparent 42%); }
+.street-header { background:linear-gradient(180deg,rgba(46,39,34,.88),rgba(46,39,34,.08)); }
+.street-nav a { font-family:'Courier New',monospace; text-transform:uppercase; }
+.retro-hero { background:var(--ink); }
+.retro-hero-video { filter:saturate(.7) sepia(.17) contrast(1.05); }
+.retro-hero-shade { background:linear-gradient(90deg,rgba(36,28,24,.76),rgba(36,28,24,.16) 75%),linear-gradient(0deg,rgba(36,28,24,.62),transparent 45%); }
+.retro-sticker { background:var(--paper-light); color:var(--brick); border:1px dashed var(--brick); transform:rotate(-3deg); }
+.retro-hero-copy h1 { color:var(--paper-light); text-shadow:4px 4px 0 var(--brick); }
+.retro-hero-copy h1 em { color:#d49a70; }
+.retro-menu-button { background:var(--brick); color:var(--paper-light); border:2px solid var(--paper-light); box-shadow:6px 6px 0 var(--burnt); }
+.street-film-bottom { color:var(--paper-light); }
+.street-menu { position:relative; isolation:isolate; background:transparent; }
+.street-menu::before { z-index:-1; opacity:1; background:repeating-linear-gradient(0deg,rgba(84,62,43,.035) 0 1px,transparent 1px 6px),linear-gradient(135deg,rgba(255,255,255,.55),transparent 70%); }
+.section-topline { color:var(--brick); border-bottom:1px solid rgba(46,39,34,.28); padding-bottom:12px; }
+.street-menu-heading { align-items:end; }
+.street-menu-heading h2 { color:var(--ink); text-shadow:2px 2px 0 rgba(189,112,72,.25); }
+.street-menu-heading h2 em { color:var(--brick); }
+.street-menu-heading p { color:var(--pencil); }
+.food-grid { background:transparent; border:0; padding:0; gap:clamp(18px,2.4vw,34px); }
+.food-card { position:relative; isolation:isolate; overflow:visible; min-height:clamp(350px,37vw,510px); padding:0 0 24px; border:0; background:transparent; color:var(--ink); }
+.food-card::before { content:""; position:absolute; z-index:-2; inset:12px 8px 0; background:var(--paper-light); border:1px solid rgba(46,39,34,.2); box-shadow:5px 7px 0 rgba(152,68,56,.2); transform:rotate(-1.4deg); }
+.food-card:nth-child(2)::before { transform:rotate(1.2deg); }
+.food-card:nth-child(3)::before { transform:rotate(-.7deg); }
+.food-card::after { display:none; }
+.food-card img { position:relative; display:block; width:calc(100% - 34px); height:clamp(220px,25vw,340px); margin:0 auto 18px; object-fit:cover; border:7px solid var(--paper-light); box-shadow:0 2px 9px rgba(46,39,34,.18); clip-path:polygon(2% 1%,98% 0,100% 96%,96% 99%,4% 100%,0 5%); filter:saturate(.82) sepia(.1) contrast(1.04); transform:rotate(-1.2deg); }
+.food-card:nth-child(2) img { transform:rotate(1.5deg); clip-path:polygon(1% 3%,96% 0,100% 94%,97% 100%,0 97%); }
+.food-card:nth-child(3) img { transform:rotate(-.5deg); }
+.food-card .food-index { display:block; padding:0 25px; color:var(--brick); font:700 10px/1.3 'Courier New',monospace; letter-spacing:.14em; }
+.food-card strong { display:block; padding:7px 22px 0; color:var(--ink); font-family:Impact,'Arial Narrow',sans-serif; font-size:clamp(3.4rem,5vw,5.5rem); line-height:.9; text-shadow:2px 2px 0 rgba(189,112,72,.3); }
+.food-card>b { display:inline-block; margin:14px 22px 0; padding:8px 12px; background:var(--brick); color:var(--paper-light); font:700 10px/1 'Courier New',monospace; letter-spacing:.1em; }
+.food-card:nth-child(2)>b { background:var(--burnt); }
+.food-card:nth-child(3)>b { background:var(--ink); }
+.about-section { position:relative; background:transparent; background-image:repeating-linear-gradient(1deg,rgba(83,61,44,.025) 0,rgba(83,61,44,.025) 1px,transparent 1px,transparent 8px); }
+.about-heading h2 { color:var(--ink); text-shadow:2px 2px 0 rgba(189,112,72,.2); }
+.about-heading h2 em { color:var(--brick); }
+.about-heading>p { color:var(--pencil); }
+.about-gallery { align-items:stretch; gap:clamp(12px,1.6vw,22px); }
+.about-photo { padding:8px; overflow:visible; border:0; background:var(--paper-light); box-shadow:4px 5px 0 rgba(152,68,56,.24); }
+.about-photo:nth-child(1) { transform:rotate(-1.1deg); }
+.about-photo:nth-child(2) { transform:rotate(1.4deg); }
+.about-photo:nth-child(3) { transform:rotate(-.8deg); }
+.about-photo:nth-child(4) { transform:rotate(.7deg); }
+.about-photo img { clip-path:polygon(1% 0,99% 1%,100% 97%,97% 100%,0 98%); filter:saturate(.8) sepia(.1) contrast(1.04); }
+.about-photo figcaption { right:8px; bottom:8px; left:8px; padding:26px 12px 10px; background:linear-gradient(transparent,rgba(46,39,34,.72)); color:var(--paper-light); }
+.street-contact { background:var(--brick); border-top:7px solid var(--burnt); color:var(--paper-light); }
+.street-contact .contact-primary { background:var(--ink); border-color:var(--paper); color:var(--paper-light); box-shadow:4px 4px 0 var(--burnt); }
+.contact-details,.contact-details a { color:var(--paper-light); }
+.street-footer { background:var(--ink); color:var(--paper-light); border-top:7px solid var(--burnt); }
+.footer-map { border-color:#d49a70; color:#e4c6a8; }
+.footer-top p { color:#d49a70; }
+@media(min-width:1100px) {
+ .street-menu { padding-top:86px; padding-bottom:96px; }
+ .food-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .food-card { min-height:500px; }
+ .food-card img { height:320px; }
+ .about-gallery { grid-template-rows:clamp(230px,22vw,320px) clamp(170px,16vw,230px); }
+}
+@media(max-width:760px) {
+ .food-grid { grid-template-columns:1fr; gap:22px; }
+ .food-card { min-height:0; padding-bottom:20px; }
+ .food-card img { height:235px; width:calc(100% - 28px); }
+ .food-card strong { font-size:3.8rem; }
+ .food-card::before { inset:8px 5px 0; }
+ .about-photo { padding:5px; }
+}
+
+/* DESKTOP ART DIRECTION — balanced editorial layout for La Risata */
+@media (min-width: 1100px) {
+  .street-site { width:100%; overflow:clip; }
+  .street-header {
+    position:absolute; inset:0 0 auto; z-index:20;
+    display:flex; align-items:center; justify-content:space-between;
+    min-height:104px; padding:14px max(calc((100vw - 1320px)/2),6vw);
+    background:linear-gradient(180deg,rgba(38,29,24,.88),rgba(38,29,24,.12));
+  }
+  .street-brand { display:flex; align-items:center; flex:0 0 auto; }
+  .street-brand img { display:block; width:136px; height:76px; object-fit:contain; }
+  .street-nav { display:flex; align-items:center; justify-content:center; gap:clamp(28px,3.4vw,54px); margin-left:auto; }
+  .street-nav a { padding:12px 0; color:#f6ead7; font:800 12px/1 'Courier New',monospace; letter-spacing:.14em; text-decoration:none; border-bottom:1px solid transparent; transition:border-color .2s,color .2s; }
+  .street-nav a:hover { color:#e4b78d; border-color:#b94732; }
+
+  .retro-hero { height:min(850px,90vh); min-height:690px; }
+  .retro-hero-video { object-position:center 48%; }
+  .retro-hero-shade { background:linear-gradient(90deg,rgba(38,29,24,.78) 0%,rgba(38,29,24,.48) 42%,rgba(38,29,24,.08) 100%),linear-gradient(0deg,rgba(38,29,24,.48),transparent 36%); }
+  .retro-hero-copy { top:51%; left:max(calc((100vw - 1240px)/2),9vw); width:min(760px,58vw); transform:translateY(-38%); }
+  .retro-hero-copy h1 { margin:30px 0 20px; font-size:clamp(7rem,9.5vw,9.5rem); line-height:.82; letter-spacing:-.035em; }
+  .retro-hero-copy p { margin:24px 0 28px; font-size:13px; letter-spacing:.24em; }
+  .retro-menu-button { padding:18px 24px; font-size:11px; }
+  .street-film-bottom { right:max(calc((100vw - 1320px)/2),6vw); bottom:30px; left:max(calc((100vw - 1320px)/2),6vw); font-size:11px; }
+
+  .street-menu { padding:86px max(calc((100vw - 1240px)/2),8vw) 104px; }
+  .street-menu .section-topline,.about-section .section-topline { display:flex; justify-content:space-between; align-items:center; gap:30px; font-size:11px; letter-spacing:.16em; }
+  .street-menu-heading { display:grid; grid-template-columns:1.05fr .65fr; align-items:end; gap:90px; padding:60px 0 52px; }
+  .street-menu-heading h2 { margin:0; font-size:clamp(6rem,7.3vw,8rem); line-height:.82; }
+  .street-menu-heading p { max-width:32ch; margin:0 0 8px; font-size:18px; line-height:1.65; }
+  .food-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:28px; }
+  .food-card { min-width:0; min-height:510px; }
+  .food-card img { height:330px; }
+  .food-card strong { font-size:clamp(4rem,4.7vw,5.5rem); }
+  .food-card>b { font-size:11px; }
+
+  .about-section { padding:94px max(calc((100vw - 1240px)/2),8vw) 112px; }
+  .about-heading { display:grid; grid-template-columns:1.1fr .72fr; align-items:end; gap:clamp(70px,10vw,150px); padding:58px 0 48px; }
+  .about-heading>div { min-width:0; }
+  .about-heading .red-kicker { margin:0 0 24px; font:800 11px/1.4 'Courier New',monospace; letter-spacing:.15em; }
+  .about-heading h2 { margin:0; font-size:clamp(6rem,7.6vw,8.2rem); line-height:.82; }
+  .about-heading>p { max-width:38ch; margin:0 0 8px; font-size:17px; line-height:1.75; }
+  .about-gallery { display:grid; grid-template-columns:1.12fr .88fr .88fr; grid-template-rows:270px 205px; gap:20px; align-items:stretch; }
+  .about-photo { min-width:0; min-height:0; }
+  .about-photo-main { grid-column:1; grid-row:1 / span 2; }
+  .about-photo-wide { grid-column:2 / span 2; grid-row:2; }
+  .about-photo img { width:100%; height:100%; object-fit:cover; }
+
+  .street-contact { display:grid; grid-template-columns:.82fr 1.18fr; align-items:center; gap:clamp(70px,9vw,130px); padding:100px max(calc((100vw - 1240px)/2),8vw) 108px; }
+  .contact-left { max-width:500px; }
+  .contact-left>span { display:block; margin-bottom:25px; font:800 11px/1.3 'Courier New',monospace; letter-spacing:.16em; }
+  .contact-left h2 { margin:0 0 24px; font-size:clamp(5.5rem,6.6vw,7.4rem); line-height:.84; }
+  .contact-left p { max-width:34ch; margin:0 0 30px; font-size:17px; line-height:1.7; }
+  .contact-primary { display:inline-flex; align-items:center; justify-content:space-between; gap:32px; padding:18px 22px; font:800 11px/1 'Courier New',monospace; letter-spacing:.1em; text-decoration:none; }
+  .contact-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:34px 52px; align-content:center; }
+  .contact-details>div { min-width:0; padding-top:16px; border-top:1px solid rgba(246,234,215,.35); }
+  .contact-details>div>span { display:block; margin-bottom:13px; font:800 10px/1.3 'Courier New',monospace; letter-spacing:.14em; }
+  .contact-details p { margin:0 0 8px; font-size:16px; line-height:1.6; }
+  .contact-details a { text-decoration:none; text-underline-offset:4px; }
+  .contact-details a:hover { text-decoration:underline; }
+  .contact-details small { font-size:12px; opacity:.8; }
+
+  .street-footer { padding:48px max(calc((100vw - 1240px)/2),8vw) 26px; }
+  .footer-top { display:flex; align-items:center; justify-content:space-between; gap:40px; padding-bottom:34px; }
+  .footer-top img { width:132px; height:76px; object-fit:contain; }
+  .footer-top p { margin:0; font:900 32px/.9 Impact,'Arial Narrow',sans-serif; letter-spacing:.01em; }
+  .footer-map { padding:14px 18px; font-size:10px; }
+  .footer-bottom { display:grid; grid-template-columns:1fr 1fr 1fr auto; align-items:center; gap:24px; padding-top:20px; border-top:1px solid rgba(246,234,215,.22); font:700 10px/1.4 'Courier New',monospace; letter-spacing:.08em; }
+  .footer-bottom small { font:400 10px/1.4 Arial,sans-serif; letter-spacing:0; }
+}
+
+@media (min-width:761px) and (max-width:1099px) {
+  .street-header { min-height:88px; padding:12px 5vw; }
+  .street-brand img { width:110px; height:66px; }
+  .street-nav { gap:22px; }
+  .street-nav a { font-size:10px; }
+  .retro-hero { height:760px; min-height:620px; }
+  .retro-hero-copy { left:6vw; width:70vw; }
+  .retro-hero-copy h1 { font-size:clamp(6rem,10vw,8rem); }
+  .street-menu { padding:70px 5vw 78px; }
+  .street-menu-heading { gap:45px; }
+  .food-grid { gap:16px; }
+  .food-card { min-height:410px; }
+  .food-card img { height:240px; }
+  .about-section { padding:72px 5vw 82px; }
+  .about-heading { gap:45px; }
+  .about-gallery { grid-template-rows:230px 170px; gap:13px; }
+  .street-contact { padding:75px 5vw 80px; gap:42px; }
+  .contact-details { gap:25px 28px; }
+  .street-footer { padding:42px 5vw 24px; }
+}
+.food-card { display:block; color:inherit; text-decoration:none; cursor:pointer; }
+.food-card:focus-visible { outline:3px solid var(--brick); outline-offset:8px; }
+.food-card:hover img { filter:saturate(1) sepia(.04) contrast(1.06); transform:rotate(0) scale(1.025); }
+.food-card img { transition:transform .25s ease,filter .25s ease; }
