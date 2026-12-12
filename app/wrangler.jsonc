@@ -22,6 +22,7 @@
   "main": "dist/server/server.js",
   "compatibility_date": "2025-05-01",
   "compatibility_flags": ["nodejs_compat"],
+  "previews": {},
   "observability": { "enabled": true },
 
   // SSR asset routing: static files in dist/client serve directly (asset-first);
