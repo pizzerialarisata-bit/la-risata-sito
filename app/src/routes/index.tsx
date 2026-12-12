@@ -62,6 +62,13 @@ function Index() {
         </div>
       </section>
 
+      <section className="comic-universe-strip" aria-label="La Risata Comic Universe 2027">
+        <div className="comic-universe-inner">
+          <img className="comic-universe-logo" src="/assets/comic-universe/comic-universe-logo.png" alt="La Risata Comic Universe" loading="lazy" />
+          <a className="comic-universe-button" href="https://comicuniverse.larisatapescara.it/" aria-label="Scopri le novità 2027 di Comic Universe">SCOPRI LE NOVITÀ PER IL 2027 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
       <footer className="street-footer"><div className="footer-top"><img src="/assets/la-risata-logo-cream.png" alt="La Risata" /><p>GOOD FOOD.<br />GOOD MOOD.</p><span className="footer-map">VIA ORTONA 8 · PESCARA</span></div><div className="footer-bottom"><span>© LA RISATA · DAL 2011</span><span>PIZZA · BURGER · FRIES</span><div><span>CI VEDIAMO A PESCARA</span></div><small>La Risata Slice Pizza Burger & Fries</small></div></footer>
     </main>
   );
