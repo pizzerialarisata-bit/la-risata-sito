@@ -10,18 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SalaRouteImport } from './routes/sala'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as BookingRouteImport } from './routes/booking'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BookingAdminRouteImport } from './routes/booking.admin'
+import { Route as ApiRoomRouteImport } from './routes/api.room'
+import { Route as ApiBookingRouteImport } from './routes/api.booking'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SalaRoute = SalaRouteImport.update({
+  id: '/sala',
+  path: '/sala',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingRoute = BookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -34,39 +49,101 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingAdminRoute = BookingAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => BookingRoute,
+} as any)
+const ApiRoomRoute = ApiRoomRouteImport.update({
+  id: '/api/room',
+  path: '/api/room',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiBookingRoute = ApiBookingRouteImport.update({
+  id: '/api/booking',
+  path: '/api/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/booking': typeof BookingRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sala': typeof SalaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/booking': typeof ApiBookingRoute
+  '/api/room': typeof ApiRoomRoute
+  '/booking/admin': typeof BookingAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/booking': typeof BookingRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sala': typeof SalaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/booking': typeof ApiBookingRoute
+  '/api/room': typeof ApiRoomRoute
+  '/booking/admin': typeof BookingAdminRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/booking': typeof BookingRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
+  '/sala': typeof SalaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/booking': typeof ApiBookingRoute
+  '/api/room': typeof ApiRoomRoute
+  '/booking/admin': typeof BookingAdminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/app' | '/robots.txt' | '/sitemap.xml'
+  fullPaths:
+    | '/'
+    | '/app'
+    | '/booking'
+    | '/robots.txt'
+    | '/sala'
+    | '/sitemap.xml'
+    | '/api/booking'
+    | '/api/room'
+    | '/booking/admin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/app' | '/robots.txt' | '/sitemap.xml'
-  id: '__root__' | '/' | '/app' | '/robots.txt' | '/sitemap.xml'
+  to:
+    | '/'
+    | '/app'
+    | '/booking'
+    | '/robots.txt'
+    | '/sala'
+    | '/sitemap.xml'
+    | '/api/booking'
+    | '/api/room'
+    | '/booking/admin'
+  id:
+    | '__root__'
+    | '/'
+    | '/app'
+    | '/booking'
+    | '/robots.txt'
+    | '/sala'
+    | '/sitemap.xml'
+    | '/api/booking'
+    | '/api/room'
+    | '/booking/admin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRoute
+  BookingRoute: typeof BookingRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SalaRoute: typeof SalaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ApiBookingRoute: typeof ApiBookingRoute
+  ApiRoomRoute: typeof ApiRoomRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,11 +155,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sala': {
+      id: '/sala'
+      path: '/sala'
+      fullPath: '/sala'
+      preLoaderRoute: typeof SalaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
       fullPath: '/robots.txt'
       preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking': {
+      id: '/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof BookingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -99,14 +190,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/booking/admin': {
+      id: '/booking/admin'
+      path: '/admin'
+      fullPath: '/booking/admin'
+      preLoaderRoute: typeof BookingAdminRouteImport
+      parentRoute: typeof BookingRoute
+    }
+    '/api/room': {
+      id: '/api/room'
+      path: '/api/room'
+      fullPath: '/api/room'
+      preLoaderRoute: typeof ApiRoomRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/booking': {
+      id: '/api/booking'
+      path: '/api/booking'
+      fullPath: '/api/booking'
+      preLoaderRoute: typeof ApiBookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface BookingRouteChildren {
+  BookingAdminRoute: typeof BookingAdminRoute
+}
+
+const BookingRouteChildren: BookingRouteChildren = {
+  BookingAdminRoute: BookingAdminRoute,
+}
+
+const BookingRouteWithChildren =
+  BookingRoute._addFileChildren(BookingRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRoute,
+  BookingRoute: BookingRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SalaRoute: SalaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ApiBookingRoute: ApiBookingRoute,
+  ApiRoomRoute: ApiRoomRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

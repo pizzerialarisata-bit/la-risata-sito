@@ -1,0 +1,75 @@
+import { useState, type FormEvent } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/booking")({
+  head: () => ({ meta: [
+    { title: "Prenota un tavolo | La Risata" },
+    { name: "description", content: "Invia la tua richiesta per prenotare un tavolo da La Risata a Pescara." },
+  ] }),
+  component: BookingPage,
+});
+
+const slots = [{ value: "19:30", label: "19:30 – 21:00 · Primo turno" }, { value: "21:00", label: "21:00 – 22:30 · Secondo turno" }];
+
+function localToday() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  return `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}-${parts.find((part) => part.type === "day")?.value}`;
+}
+
+function BookingPage() {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("19:30");
+  const [guests, setGuests] = useState("1");
+  const [notes, setNotes] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const minDate = localToday();
+  const selectedDay = date ? new Date(`${date}T12:00:00Z`).getUTCDay() : -1;
+  const availableSlots = selectedDay === 1 ? [] : slots;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/booking", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "create", name, phone, email, date, time, guests: Number(guests), notes }),
+      });
+      const result = await response.json() as { ok?: boolean; message?: string; error?: string };
+      if (!response.ok) {
+        const errors: Record<string, string> = { slot_full: "Questo orario non ha più posti disponibili. Scegli un altro orario.", rate_limited: "Hai inviato troppe richieste. Riprova tra qualche minuto.", booking_unavailable: "Il servizio prenotazioni non è ancora attivo. Contattaci telefonicamente.", invalid_booking: "Controlla i dati inseriti e riprova." };
+        throw new Error(errors[result.error ?? ""] ?? "Non è stato possibile inviare la richiesta. Riprova.");
+      }
+      setMessage(result.message ?? "Richiesta inviata.");
+      setName(""); setPhone(""); setEmail(""); setNotes("");
+    } catch (err) { setError(err instanceof Error ? err.message : "Errore durante l'invio."); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <main className="booking-page">
+      <header className="booking-top"><Link to="/" className="booking-back">← LA RISATA</Link><span>PESCARA · DAL 2011</span></header>
+      <section className="booking-layout">
+        <div className="booking-intro"><span className="booking-kicker">IL TUO POSTO TI ASPETTA</span><h1>PRENOTA<br /><em>UN TAVOLO.</em></h1><p>Compila la richiesta e scegli uno dei due turni disponibili. Ti ricontatteremo per confermare la disponibilità.</p><div className="booking-note"><strong>IMPORTANTE</strong><span>La richiesta non è una conferma automatica. Il tavolo sarà riservato solo dopo la nostra approvazione.</span></div><div className="booking-contact"><span>HAI BISOGNO DI AIUTO?</span><a href="tel:+390852195262">085 219 5262</a><small>Via Ortona 8 · Pescara</small></div></div>
+        <form className="booking-form" onSubmit={submit}>
+          <div className="booking-form-heading"><span>LA RISATA · TABLE BOOKING</span><h2>Richiedi il tuo tavolo</h2></div>
+          <label>Nome e cognome<input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Come ti chiami?" /></label>
+          <div className="booking-fields-two"><label>Telefono<input required type="tel" autoComplete="tel" maxLength={24} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Il tuo numero" /></label><label>Email <small>(facoltativa)</small><input type="email" autoComplete="email" maxLength={120} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@email.it" /></label></div>
+          <div className="booking-fields-two"><label>Data<input required type="date" min={minDate} value={date} onChange={(event) => { setDate(event.target.value); setTime("19:30"); }} /></label><label>Orario<select required disabled={selectedDay === 1} value={time} onChange={(event) => setTime(event.target.value)}>{availableSlots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select>{selectedDay === 1 && <small>Il lunedì siamo chiusi. Scegli un altro giorno.</small>}</label></div>
+          <label>Numero di persone<select value={guests} onChange={(event) => setGuests(event.target.value)}>{Array.from({ length: 8 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "persona" : "persone"}</option>)}</select></label>
+          <p className="booking-privacy">Per gruppi superiori a 8 persone, <a href="tel:+390852195262" className="booking-contact-link">contattaci</a>.</p>
+          <label>Note <small>(facoltative)</small><textarea maxLength={500} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Seggiolone, intolleranze, richieste particolari…" /></label>
+          {message && <p className="booking-success" role="status">{message}</p>}
+          {error && <p className="booking-error" role="alert">{error}</p>}
+          <button className="booking-submit" type="submit" disabled={busy}>{busy ? "INVIO IN CORSO…" : "INVIA RICHIESTA"}<span>↗</span></button>
+          <p className="booking-privacy">I dati inseriti saranno utilizzati esclusivamente per gestire la tua richiesta di prenotazione.</p>
+        </form>
+      </section>
+      <footer className="booking-footer"><span>© LA RISATA · PIZZA · BURGER · FRIES</span><Link to="/booking/admin">AREA RISERVATA</Link></footer>
+    </main>
+  );
+}

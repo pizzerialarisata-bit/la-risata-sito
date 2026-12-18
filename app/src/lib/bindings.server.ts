@@ -24,6 +24,8 @@ type AppEnv = {
   CONTAINER?: DurableObjectNamespace;
   HF_ENV?: string;
   APP_SLUG?: string;
+  BOOKING_ADMIN_PASSWORD?: string;
+  BOOKING_SESSION_SECRET?: string;
 };
 
 export function bindings(): AppEnv {

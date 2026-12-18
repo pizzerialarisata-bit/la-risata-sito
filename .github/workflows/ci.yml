@@ -8,8 +8,8 @@ on:
 
 jobs:
   validate:
-    runs-on: arc-runners-frontend
-    name: Validate template
+    runs-on: ubuntu-latest
+    name: Validate La Risata site
     # The app project lives in app/ (ci/ holds the deploy config, AGENTS.md +
     # skills/ stay at root). Every build step runs there.
     defaults:

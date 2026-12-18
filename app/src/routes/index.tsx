@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({ component: Index });
 
-const theForkUrl = "https://widget.thefork.com/538cdd1f-db59-45cd-b712-4ec420a26652/homepage/7a8b2796-f1e6-4e4a-835b-56302a37ecc2";
 const justEatUrl = "https://www.justeat.it/restaurants-la-risata-slice-pizza-burger--villa-raspa/menu";
 const whatsappUrl = "https://wa.me/390852195262?text=Ciao%20La%20Risata%2C%20vorrei%20ordinare.";
 const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Via+Ortona+8%2C+Pescara%2C+Italy";
@@ -52,7 +51,7 @@ function Index() {
       </section>
 
       <section className="street-contact" id="contatti">
-        <div className="contact-left"><span>LA RISATA · PESCARA</span><h2>CI VEDIAMO<br /><em>DA NOI.</em></h2><p>Un tavolo, un ordine da portare a casa o un messaggio. Scegli come vivere La Risata.</p><a className="contact-primary" href={theForkUrl} target="_blank" rel="noreferrer">PRENOTA UN TAVOLO <b>↗</b></a></div>
+        <div className="contact-left"><span>LA RISATA · PESCARA</span><h2>CI VEDIAMO<br /><em>DA NOI.</em></h2><p>Un tavolo, un ordine da portare a casa o un messaggio. Scegli come vivere La Risata.</p><a className="contact-primary" href="/booking">PRENOTA UN TAVOLO <b>↗</b></a></div>
         <div className="contact-details">
           <div><span>ORDINA A DOMICILIO</span><p><a href={justEatUrl} target="_blank" rel="noreferrer">JUST EAT ↗</a></p><p><a href={whatsappUrl}>WHATSAPP ↗</a></p></div>
           <div><span>TELEFONO</span><p><a href="tel:+390852195262">085 219 5262</a><br /><a href="tel:+390852909539">085 290 9539</a></p></div>
