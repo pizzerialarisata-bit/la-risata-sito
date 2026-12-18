@@ -16,53 +16,212 @@
 @theme { --spacing: 0.25rem; }
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--hf-color-background-primary); --color-foreground: var(--hf-color-text-primary); --color-card: var(--hf-color-background-secondary); --color-card-foreground: var(--hf-color-text-primary); --color-popover: var(--hf-color-background-secondary); --color-popover-foreground: var(--hf-color-text-primary); --color-primary: var(--hf-color-button-brand); --color-primary-foreground: var(--hf-color-button-label-brand); --color-secondary: var(--hf-color-background-secondary); --color-secondary-foreground: var(--hf-color-text-primary); --color-muted: var(--hf-color-background-tertiary); --color-muteÕÈZ®Ëkºwµçkz»§Â+aæþ
-Þ§ûZWè­û¥­¦ëLNØJÌKM
-HN\[Ü\[Î
-NÂBÛÛZXË][]\ÙKZ[\È\Ü^N^È^Y\XÝ[ÛÛÛ[[È[YÛZ][\ÎÙ[\ÈØ\MÈX^]ÚYÈX\Ú[]]ÎÈBÛÛZXË][]\ÙKZÚXÚÙ\ÈÛÛÜÙXMÌÈÛÌLÌKÈ	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[Î[NÈBÛÛZXË][]\ÙK[ÙÛÈÈ\Ü^NØÚÎÈÚYZ[ÊNÈX^ZZYÚNLÈØXÝY]ÛÛZ[ÈBÛÛZXË][]\ÙKZ[\ÈX\Ú[ÈÛÛÜÙMÍNÈÛÌL\ÌKH	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎL[NÈBÛÛZXË][]\ÙKX]ÛÈ\Ü^N[[KY^È[YÛZ][\ÎÙ[\È\ÝYKXÛÛ[Ù[\ÈØ\NÈX\Ú[]ÜÈY[ÎMÈÛÛÜÙÙYMÎÈXÚÙÜÝ[ÎNÎÈÜ\\ÛÛYÙXMÌÈÞ\ÚYÝÎ\\ØÌÈÛL\ÌH	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈ^YXÛÜ][ÛÛNÈ[Ú][Û[ÙÜHÈX\ÙKÞ\ÚYÝÈÈX\ÙKXÚÙÜÝ[ÈX\ÙNÈBÛÛZXË][]\ÙKX]ÛÝ\È[ÙÜN[Û]J
-NÈÞ\ÚYÝÎÜÜØÌÈXÚÙÜÝ[ØYLMÎÈBÛÛZXË][]\ÙKX]ÛØÝ\Ë]\ÚXHÈÝ][NÜÛÛYÙMÙÈÝ][K[ÙÙ]\ÈBYYXJX^]ÚY
-HÂÛÛZXË][]\ÙK\Ý\ÈY[ÎNÈBÛÛZXË][]\ÙK[ÙÛÈÈÚYZ[ÍÊNÈX^ZZYÚMLÈBÛÛZXË][]\ÙKZ[\ÈX^]ÚYÌÚÈÛ\Ú^NLÈBÛÛZXË][]\ÙKX]ÛÈÚYL	NÈX^]ÚYÌÌÈY[ÎMLÈÛ\Ú^NLÈBBÊH\Ø]HXHÛÚÚ[È
-ÂÛÚÚ[Ë\YÙKÛÚÚ[ËXYZ[\YÙHÈZ[ZZYÚLÈXÚÙÜÝ[ÌMÌNLNÈÛÛÜÙYMÈÛY[Z[N\X[Ø[Ë\Ù\YÈBÛÚÚ[Ë]ÜÛÚÚ[ËXYZ[]ÜÈ\Ü^N^È\ÝYKXÛÛ[ÜXÙKX]ÙY[È[YÛZ][\ÎÙ[\ÈØ\ÈY[ÎÛ[\
-]ËÍ
-NÈÜ\XÝÛN\ÛÛYØJÍËMNÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎM[NÈBÛÚÚ[ËXXÚËÛÚÚ[ËXYZ[]ÜHÈÛÛÜÙYMÈ^YXÛÜ][ÛÛNÈBÛÚÚ[Ë[^[Ý]È\Ü^NÜYÈÜY][\]KXÛÛ[[ÎZ[X^
-YHZ[X^
-ÌM
-NÈØ\Û[\
-ËLÌ
-NÈX^]ÚYLÈX\Ú[]]ÎÈY[ÎÛ[\
-ËLL
-HLÈBÛÚÚ[ËZ[ÈÈY[Ë]ÜNÈBÛÚÚ[ËZÚXÚÙ\ÈÛÛÜÙLÍÙÈÛÌL\	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎMY[NÈBÛÚÚ[ËZ[ÈKÛÚÚ[Ë[ÙÚ[XØ\HÈX\Ú[ÈÛY[Z[N[\XÝ	Ð\X[\ÝÉËØ[Ë\Ù\YÈÛ\Ú^NÛ[\
-[K]Ë\[JNÈ[KZZYÚÈ]\\ÜXÚ[ÎKY[NÈBÛÚÚ[ËZ[ÈH[KÛÚÚ[Ë[ÙÚ[XØ\H[HÈÛÛÜÙLÍÙÈÛ\Ý[NÜX[ÈBÛÚÚ[ËZ[ÏÛÚÚ[Ë[ÙÚ[XØ\ÈX^]ÚYÚÈÛÛÜØXÈÛ\Ú^NMÜÈ[KZZYÚKNÈBÛÚÚ[Ë[ÝHÈ\Ü^NÜYÈØ\ÈX^]ÚYÈX\Ú[]ÜÈY[ÎNÈÜ\[YÜÛÛYÙLÍÙÈXÚÙÜÝ[ÌÌNÈBÛÚÚ[Ë[ÝHÝÛËÛÚÚ[ËXÛÛXÝÜ[ÈÛÛÜÙLÍÙÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎLÙ[NÈBÛÚÚ[Ë[ÝHÜ[ÈÛÛÜÙÙXÍÈÛ\Ú^NLÜÈ[KZZYÚKNÈBÛÚÚ[ËXÛÛXÝÈ\Ü^NÜYÈØ\ÈX\Ú[]ÜLÈBÛÚÚ[ËXÛÛXÝHÈÚYX^XÛÛ[ÈÛÛÜÙYMÈÛ\Ú^NÈ^YXÛÜ][ÛÛNÈBÛÚÚ[ËXÛÛXÝÛX[ÈÛÛÜÎLLÎÎÈBÛÚÚ[ËYÜKÛÚÚ[Ë[ÙÚ[XØ\È\Ü^NÜYÈØ\NÈY[ÎÛ[\
-ËÎ
-NÈXÚÙÜÝ[ÙYMÈÛÛÜÌXYXÈBÛÚÚ[ËYÜKZXY[ÈÈX\Ú[XÝÛNÈY[ËXÝÛNNÈÜ\XÝÛN\ÛÛYØÎXÍÎÈBÛÚÚ[ËYÜKZXY[ÏÜ[ÈÛÛÜØNÌÎÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎLÙ[NÈBÛÚÚ[ËYÜKZXY[ÈÈX\Ú[LÈÛY[Z[N[\XÝ	Ð\X[\ÝÉËØ[Ë\Ù\YÈÛ\Ú^NÍÈÛ]ÙZYÚÈBÛÚÚ[ËYÜHX[ÛÚÚ[Ë[ÙÚ[XØ\X[È\Ü^NÜYÈØ\ÈÛÛÜÌLÌNÈÛÌL\	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÛÚÚ[ËYÜHX[ÛX[È\Ü^N[[NÈÛÛÜÍÍÍÎÈÛ]ÙZYÚÈBÛÚÚ[ËYÜH[]ÛÚÚ[ËYÜHÙ[XÝÛÚÚ[ËYÜH^\XKÛÚÚ[Ë[ÙÚ[XØ\[]ÈÚYL	NÈZ[ZZYÚÈY[ÎLLÜÈÜ\\ÛÛYØÍØÍNÈÜ\\Y]\ÎÈXÚÙÜÝ[ÙYNÈÛÛÜÌÈÛM\\X[Ø[Ë\Ù\YÈ]\\ÜXÚ[ÎÜX[ÈBÛÚÚ[ËYÜH^\XHÈ\Ú^N\XØ[ÈBÛÚÚ[ËYY[Ë]ÛÈÈ\Ü^NÜYÈÜY][\]KXÛÛ[[ÎYYÈØ\MÈBÛÚÚ[Ë\ÝXZ]È\Ü^N^È\ÝYKXÛÛ[ÜXÙKX]ÙY[È[YÛZ][\ÎÙ[\ÈZ[ZZYÚMÈY[ÎNÈÜ\ÈXÚÙÜÝ[ÙØLÌÈÛÛÜÚ]NÈÝ\ÛÜÚ[\ÈÛÌL\	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎM[NÈBÛÚÚ[Ë\ÝXZ]\ØXYÈÜXÚ]NÈÝ\ÛÜØZ]ÈBÛÚÚ[Ë\ÝXZ]Ü[ÈÛ\Ú^NÈBÛÚÚ[Ë\]XÞHÈX\Ú[ÈÛÛÜÍÍÍÍÈÛ\Ú^NL\È[KZZYÚKNÈBÛÚÚ[Ë\ÝXØÙ\ÜËÛÚÚ[ËY\ÜÈX\Ú[ÈY[ÎLMÈÛ\Ú^NLÜÈ[KZZYÚKNÈBÛÚÚ[Ë\ÝXØÙ\ÜÈÈXÚÙÜÝ[ÙLYXYÎÈÛÛÜÌÍLNÈBÛÚÚ[ËY\ÜÈXÚÙÜÝ[ÙYYÈÛÛÜÎÌYNÈBÛÚÚ[ËYÛÝ\È\Ü^N^È\ÝYKXÛÛ[ÜXÙKX]ÙY[ÈØ\ÈY[ÎÛ[\
-]ËÍ
-NÈÜ\]Ü\ÛÛYØJÍËMNÈÛÛÜÎLNNÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÛÚÚ[ËYÛÝ\HÈÛÛÜÙYMÈ^YXÛÜ][ÛÛNÈBÛÚÚ[Ë[ÙÚ[]Ü\È\Ü^NÜYÈXÙKZ][\ÎÙ[\ÈZ[ZZYÚØ[ÊLHÌ
-NÈY[ÎÈBÛÚÚ[Ë[ÙÚ[XØ\ÈÚYZ[L	K
-NÈBÛÚÚ[Ë[ÙÚ[XØ\HÈÛ\Ú^NÛ[\
-Ë[KLËK[JNÈBÛÚÚ[Ë[ÙÚ[XØ\ÜHÈ\Ü^NÜYÈØ\MÈBÛÚÚ[ËXYZ[XÛÛ[ÈX^]ÚYLLÈX\Ú[]]ÎÈY[ÎLÈBÛÚÚ[ËXYZ[ZXY[ÈÈ\Ü^N^È\ÝYKXÛÛ[ÜXÙKX]ÙY[È[YÛZ][\Î[ÈØ\ÈBÛÚÚ[ËXYZ[ZXY[ÈHÈ\Ü^N^È^]Ü\Ü\È[YÛZ][\ÎÙ[\ÈØ\MÈX\Ú[MÌÈÛY[Z[N[\XÝ	Ð\X[\ÝÉËØ[Ë\Ù\YÈÛ\Ú^NÛ[\
-[KË\[JNÈÛ]ÙZYÚÈBÛÚÚ[Ë\[[ËXÛÝ[ÈY[ÎLÈXÚÙÜÝ[ÙLÍÙÈÛÛÜÚ]NÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[Î[NÈBÛÚÚ[Ë[ÙÛÝ]ÛÚÚ[ËXYZ[Y[\È]ÛÈY[ÎLM\ÈÜ\\ÛÛYÍMMXMMNÈXÚÙÜÝ[[Ü\[ÈÛÛÜÙYMÈÝ\ÛÜÚ[\ÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÛÚÚ[ËXYZ[Y[\ÈÈ\Ü^N^È^]Ü\Ü\ÈØ\ÈX\Ú[XÝÛNÈBÛÚÚ[ËXYZ[Y[\È]ÛXÝ]HÈÜ\XÛÛÜÙLÍÙÈXÚÙÜÝ[ÙLÍÙÈBÛÚÚ[ËXYZ[[\ÝÈ\Ü^NÜYÈØ\LÈBÛÚÚ[ËXYZ[XØ\ÈY[ÎÈÜ\\ÛÛYÌØÍLØÎÈXÚÙÜÝ[ÌLÈBÛÚÚ[ËXYZ[XØ\]ÜÛÚÚ[ËXYZ[YXÝËÛÚÚ[ËXYZ[XÛÛXÝÛÚÚ[ËXYZ[XXÝ[ÛÈÈ\Ü^N^È^]Ü\Ü\È\ÝYKXÛÛ[ÜXÙKX]ÙY[È[YÛZ][\ÎÙ[\ÈØ\LÈBÛÚÚ[ËXYZ[XØ\]ÜÝÛÈÈÛ\Ú^NN\ÈBÛÚÚ[Ë\Ý]\ÈÈY[ÎÈÛÌ\	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÝ]\Ë\[[ÈÈXÚÙÜÝ[ÍXMÌÈÛÛÜÙNÈBÝ]\ËX\ÝYÈXÚÙÜÝ[ÌÍÌÈÛÛÜØMÙMÎÈBÝ]\Ë\ZXÝYÈXÚÙÜÝ[ÍMÌLNÈÛÛÜÙXXMNÈBÛÚÚ[ËXYZ[YXÝÈÈ\ÝYKXÛÛ[^\Ý\ÈX\Ú[NLÈÛÛÜØÍÍÈÛ\Ú^NLÜÈBÛÚÚ[ËXYZ[XÛÛXÝÈ\ÝYKXÛÛ[^\Ý\ÈBÛÚÚ[ËXYZ[XÛÛXÝHÈÛÛÜÙYMÈÛ\Ú^NLÜÈBÛÚÚ[ËXYZ[[Ý\ÈÈY[ÎLLÈXÚÙÜÝ[ÌÌÍLÌÈÛÛÜÙØØÎÈÛ\Ú^NLÜÈBÛÚÚ[ËXYZ[XXÝ[ÛÈÈ\ÝYKXÛÛ[^\Ý\ÈX\Ú[]ÜNÈBÛÚÚ[ËXYZ[XXÝ[ÛÈ]ÛÈZ[]ÚYLLÈY[ÎLMÈÜ\ÈXÚÙÜÝ[ÙØLÌÈÛÛÜÚ]NÈÝ\ÛÜÚ[\ÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÛÚÚ[ËXYZ[XXÝ[ÛÈ]ÛØ]ÛÈÜ\\ÛÛYÍÍÍÎÈXÚÙÜÝ[[Ü\[ÈBÛÚÚ[ËXYZ[XXÝ[ÛÈ]Û\ØXYÈÜXÚ]NNÈÝ\ÛÜØZ]ÈBÛÚÚ[ËXYZ[Y[\HÈY[ÎÍÈÜ\\\ÚYÍMMXMMNÈÛÛÜØXÈ^X[YÛÙ[\ÈBYYXH
-X^]ÚYÍ
-HÈÛÚÚ[Ë[^[Ý]ÈÜY][\]KXÛÛ[[ÎYÈY[ÎNÈHÛÚÚ[ËZ[ÈHÈÛ\Ú^NÛ[\
-[KMÝË\[JNÈHÛÚÚ[ËYY[Ë]ÛÈÈÜY][\]KXÛÛ[[ÎYÈHÛÚÚ[Ë]ÜÛÚÚ[ËXYZ[]ÜÈY[ÎNÈHÛÚÚ[ËYÛÝ\È^Y\XÝ[ÛÛÛ[[ÈY[ÎNÈHÛÚÚ[ËXYZ[ZXY[ÈÈ[YÛZ][\Î^\Ý\ÈHÛÚÚ[ËXYZ[XÛÛ[ÈY[ÎÎMÌÈHBÛÚÚ[ËXÛÛXÝ[[ÈÈÛÛÜ\K\Y
-NÈÛ]ÙZYÚÌÈBÊH\Ø]H8 %X\Ë[ÛHÛÛHX[YÙ[Y[
-ÂÛÛKXYZ[\YÙHÈZ[ZZYÚLÈXÚÙÜÝ[ÌNXLXÈÛÛÜÙMÙLÙNÈBÛÛKXYZ[]ÜÈ\Ü^N^È\ÝYKXÛÛ[ÜXÙKX]ÙY[È[YÛZ][\ÎÙ[\ÈØ\MÈY[ÎÛ[\
-N]ËÌ
-NÈÜ\XÝÛN\ÛÛYØJÌKËNN
-NÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÛÛKXYZ[]ÜHÈ^YXÛÜ][ÛÛNÈBÛÛK[ÙÚ[]Ü\È\Ü^NÜYÈZ[ZZYÚØ[ÊLH\
-NÈXÙKZ][\ÎÙ[\ÈY[ÎÌNÈBÛÛK[ÙÚ[XØ\ÈÚYZ[L	K
-NÈY[ÎÛ[\
-ËL
-NÈÜ\\ÛÛYØJÌKËNNÈXÚÙÜÝ[ÌÌÈBÛÛKZÚXÚÙ\ÈÛÛÜÙØLÌÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎMY[NÈBÛÛK[ÙÚ[XØ\KÛÛKZXY[ÈHÈX\Ú[MÈÛÜX[Û[\
-Ë[K]Ë\[JKËH[\XÝ	Ð\X[\ÝÉËØ[Ë\Ù\YÈ]\\ÜXÚ[ÎK[NÈBÛÛK[ÙÚ[XØ\H[KÛÛKZXY[ÈH[HÈÛÛÜÙØLÌÈÛ\Ý[NÜX[ÈBÛÛK[ÙÚ[XØ\ÛÛKZXY[ÈÛÛKXÛÛÛÈÈÛÛÜØXXNXLÈ[KZZYÚKMNÈBÛÛK[ÙÚ[XØ\ÜHÈ\Ü^NÜYÈØ\MÈX\Ú[]ÜÈBÛÛK[ÙÚ[XØ\X[ÛÛKYY]ÜX[È\Ü^NÜYÈØ\ÈÛÛÜØXXNXLÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈBÛÛK[ÙÚ[XØ\[]ÛÛKYY]ÜÙ[XÝÈÚYL	NÈZ[ZZYÚÈY[ÎLÈÜ\\ÛÛYØJÌKËNJNÈXÚÙÜÝ[ÌNXLXÈÛÛÜÙMÙLÙNÈÛM\\X[Ø[Ë\Ù\YÈBÛÛK\[X\KÛÛK[ÙÛÝ]ÛÛKXÛÛÛX]ÛÈ]ÛÈZ[ZZYÚÈY[ÎLNÈÜ\\ÛÛYÙØLÌÈXÚÙÜÝ[ÙØLÌÈÛÛÜÙÈÛÌL	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[ÎY[NÈÝ\ÛÜÚ[\ÈBÛÛK\[X\N\ØXYÛÛKXÛÛÛX]ÛÈ]Û\ØXYÈÜXÚ]NNÈÝ\ÛÜÝX[ÝÙYÈBÛÛKXÛÛ[ÈÚYZ[LLL	JNÈX\Ú[]]ÎÈY[ÎÛ[\
-]ËN
-HÌÈBÛÛKZXY[ÈÈ\Ü^N^È\ÝYKXÛÛ[ÜXÙKX]ÙY[È[YÛZ][\ÎÝ\ÈØ\ÈBÛÛKZXY[ÈHÈX\Ú[LÈBÛÛKZXY[ÈÈX\Ú[ÈBÛÛK[ÙÛÝ]ÈÜ\XÛÛÜØJÌKËNÍJNÈXÚÙÜÝ[[Ü\[ÈBÛÛK\Ý]ÈÈ\Ü^NÜYÈÜY][\]KXÛÛ[[Î\X]
-YNÈØ\LÈX\Ú[ÍÈBÛÛK\Ý]È]È\Ü^NÜYÈØ\ÜÈY[ÎMÜÈÜ\\ÛÛYØJÌKËNMNÈXÚÙÜÝ[ÌÌÈBÛÛK\Ý]ÈÝÛÈÈÛÜX[Í[\XÝ	Ð\X[\ÝÉËØ[Ë\Ù\YÈBÛÛK\Ý]ÈÜ[ÛÛK[YÙ[ÛÛKY[[ÙKÛÛK]XKXØ\ÝÛËÛÛK]XKXØ\ÛX[ÛÛKYY]ÜYY[ÈX[ÈÛÌ\	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈ]\\ÜXÚ[Î[NÈBÛÛK\Ý]ÈÜ[ÈÛÛÜØXXNXLÈBÛÛK[YÙ[È\Ü^N^È^]Ü\Ü\ÈØ\MÈX\Ú[ÈÛÛÜØXXNXLÈBÛÛK[YÙ[Ü[È\Ü^N^È[YÛZ][\ÎÙ[\ÈØ\ÜÈBÝÈÚY\ÈZYÚ\ÈÜ\\Y]\ÎL	NÈBÝYYHÈXÚÙÜÝ[ÍXMNÈKÝ[ØØÝ\YYÈXÚÙÜÝ[ÙØLÌÈKÝ\\Ù\YÈXÚÙÜÝ[ÙNXÍÎÈKÝXÛX[[ÈÈXÚÙÜÝ[ÍNÈBÛÛKYÛÜÈX^]ÚYÍÈX\Ú[Ì]]ÎÈY[ÎÛ[\
-MËÍ
-NÈÜ\\ÛÛYØJÌKËNN
-NÈXÚÙÜÝ[ÌÌÈBÛÛKY[[ÙHÈX\Ú[]]ÈÈÚYX^XÛÛ[ÈX^]ÚYL	NÈY[ÎL\ÈÜ\\\ÚYØJÌKËNÍJNÈÛÛÜØXXNXLÈ^X[YÛÙ[\ÈBÛÛK\Z\ÈÈ\Ü^NÜYÈØ\LÈBÛÛK\Z\È\Ü^NÜYÈÜY][\]KXÛÛ[[ÎYYÈØ\LÈBÛÛK]XKXØ\È\Ü^NÜYÈ\ÝYKZ][\ÎÙ[\È[YÛXÛÛ[Ù[\ÈØ\ÜÈZ[ZZYÚLLÈY[ÎLÈÜ\\ÛÛYØJÌKËNNÈXÚÙÜÝ[ÌNXLXÈÛÛÜÙMÙLÙNÈÝ\ÛÜÚ[\È[Ú][ÛÜ\XÛÛÜM\Ë[ÙÜHM\ÎÈBÛÛK]XKXØ\Ý\È[ÙÜN[Û]VJL
-NÈÜ\XÛÛÜÙMÙLÙNÈBÛÛK]XK[[X\ÈÛÜX[Ü[\XÝ	Ð\X[\ÝÉËØ[Ë\Ù\YÈBÛÛK]XKXØ\ÛX[ÈÛÛÜØXXNXLÈ^X[YÛÙ[\ÈBÛÛKYYHÈÜ\]ÜÜÛÛYÍXMNÈKÛÛK[ØØÝ\YYÈÜ\]ÜÜÛÛYÙØLÌÈKÛÛK\\Ù\YÈÜ\]ÜÜÛÛYÙNXÍÎÈKÛÛKXÛX[[ÈÈÜ\]ÜÜÛÛYÍNÈBÛÛK\Ù[XÝYÈÝ][NÛÛYÙMÙLÙNÈÝ][K[ÙÙ]ÈBÛÛKZÚ[YÈÞ\ÚYÝÎ[Ù]\ØJMNLJNÈBÛÛK\Ú[ÛHÈÚYØ[ÊL	HH
-NÈX\Ú[M]]ÈÈBÛÛKXÛÛÛËÛÛKYY]ÜÈX^]ÚYÍÈX\Ú[]]ÎÈY[ÎÈÜ\\ÛÛYØJÌKËNN
-NÈXÚÙÜÝ[ÌÌÈBÛÛKXÛÛÛÈÈX\Ú[MÈBÛÛKXÛÛÛX]ÛÈÈ\Ü^N^È^]Ü\Ü\ÈØ\ÈBÛÛKXÛÛÛX]ÛÈÛÛK\ÙXÛÛ\HÈÜ\XÛÛÜØJÌKËNÊNÈXÚÙÜÝ[[Ü\[ÈBÛÛKYY]ÜYY[ÈÈ\Ü^NÜYÈÜY][\]KXÛÛ[[ÎYYÈØ\MÈX\Ú[NÈBÛÛKYY]ÜÛÛK\[X\HÈÚYL	NÈBÛÛKY\ÜÈÛÛÜÙMØNÈBÛÛKYÜÝ\[ÝHÈX^]ÚYÍÈX\Ú[M]]ÎÈÛÛÜØXXNXLÈÛL\	ÐÛÝ\Y\]ÉË[ÛÜÜXÙNÈBYYXJX^]ÚY
-HÈÛÛKXYZ[]ÜÈY[ÎMÜMÈÛ\Ú^NÈKÛÛKXYZ[]ÜÜ[È\Ü^NÛNÈKÛÛKXÛÛ[ÈY[ËZ[[NMÈKÛÛK\Ý]ÈÈÜY][\]KXÛÛ[[Î\X]
-YNÈKÛÛKZXY[ÈHÈÛ\Ú^NÛ[\
-Ë[KM]Ë\[JNÈKÛÛK]XKXØ\ÈZ[ZZYÚMÈKÛÛKYY]ÜYY[ÈÈÜY][\]KXÛÛ[[ÎYYÈKÛÛKXÛÛÛX]ÛÈ]ÛÈ^HHL	NÈHB
+  --color-background: var(--hf-color-background-primary); --color-foreground: var(--hf-color-text-primary); --color-card: var(--hf-color-background-secondary); --color-card-foreground: var(--hf-color-text-primary); --color-popover: var(--hf-color-background-secondary); --color-popover-foreground: var(--hf-color-text-primary); --color-primary: var(--hf-color-button-brand); --color-primary-foreground: var(--hf-color-button-label-brand); --color-secondary: var(--hf-color-background-secondary); --color-secondary-foreground: var(--hf-color-text-primary); --color-muted: var(--hf-color-background-tertiary); --color-muted-foreground: var(--hf-color-text-secondary); --color-accent: var(--hf-color-overlay-hover); --color-accent-foreground: var(--hf-color-text-primary); --color-destructive: var(--hf-color-button-destructive); --color-destructive-foreground: var(--hf-color-button-label-destructive); --color-border: var(--hf-color-border-default); --color-input: var(--hf-color-border-default); --color-ring: var(--hf-color-border-focus); --color-ring-offset-background: var(--hf-color-background-primary); --color-char
+…[1 chars truncated — re-run with head/grep/tail for full output]…
+ut-heading .red-kicker { margin:0 0 24px; font:800 11px/1.4 'Courier New',monospace; letter-spacing:.15em; }
+  .about-heading h2 { margin:0; font-size:clamp(6rem,7.6vw,8.2rem); line-height:.82; }
+  .about-heading>p { max-width:38ch; margin:0 0 8px; font-size:17px; line-height:1.75; }
+  .about-gallery { display:grid; grid-template-columns:1.12fr .88fr .88fr; grid-template-rows:270px 205px; gap:20px; align-items:stretch; }
+  .about-photo { min-width:0; min-height:0; }
+  .about-photo-main { grid-column:1; grid-row:1 / span 2; }
+  .about-photo-wide { grid-column:2 / span 2; grid-row:2; }
+  .about-photo img { width:100%; height:100%; object-fit:cover; }
+
+  .street-contact { display:grid; grid-template-columns:.82fr 1.18fr; align-items:center; gap:clamp(70px,9vw,130px); padding:100px max(calc((100vw - 1240px)/2),8vw) 108px; }
+  .contact-left { max-width:500px; }
+  .contact-left>span { display:block; margin-bottom:25px; font:800 11px/1.3 'Courier New',monospace; letter-spacing:.16em; }
+  .contact-left h2 { margin:0 0 24px; font-size:clamp(5.5rem,6.6vw,7.4rem); line-height:.84; }
+  .contact-left p { max-width:34ch; margin:0 0 30px; font-size:17px; line-height:1.7; }
+  .contact-primary { display:inline-flex; align-items:center; justify-content:space-between; gap:32px; padding:18px 22px; font:800 11px/1 'Courier New',monospace; letter-spacing:.1em; text-decoration:none; }
+  .contact-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:34px 52px; align-content:center; }
+  .contact-details>div { min-width:0; padding-top:16px; border-top:1px solid rgba(246,234,215,.35); }
+  .contact-details>div>span { display:block; margin-bottom:13px; font:800 10px/1.3 'Courier New',monospace; letter-spacing:.14em; }
+  .contact-details p { margin:0 0 8px; font-size:16px; line-height:1.6; }
+  .contact-details a { text-decoration:none; text-underline-offset:4px; }
+  .contact-details a:hover { text-decoration:underline; }
+  .contact-details small { font-size:12px; opacity:.8; }
+
+  .street-footer { padding:48px max(calc((100vw - 1240px)/2),8vw) 26px; }
+  .footer-top { display:flex; align-items:center; justify-content:space-between; gap:40px; padding-bottom:34px; }
+  .footer-top img { width:132px; height:76px; object-fit:contain; }
+  .footer-top p { margin:0; font:900 32px/.9 Impact,'Arial Narrow',sans-serif; letter-spacing:.01em; }
+  .footer-map { padding:14px 18px; font-size:10px; }
+  .footer-bottom { display:grid; grid-template-columns:1fr 1fr 1fr auto; align-items:center; gap:24px; padding-top:20px; border-top:1px solid rgba(246,234,215,.22); font:700 10px/1.4 'Courier New',monospace; letter-spacing:.08em; }
+  .footer-bottom small { font:400 10px/1.4 Arial,sans-serif; letter-spacing:0; }
+}
+
+@media (min-width:761px) and (max-width:1099px) {
+  .street-header { min-height:88px; padding:12px 5vw; }
+  .street-brand img { width:110px; height:66px; }
+  .street-nav { gap:22px; }
+  .street-nav a { font-size:10px; }
+  .retro-hero { height:760px; min-height:620px; }
+  .retro-hero-copy { left:6vw; width:70vw; }
+  .retro-hero-copy h1 { font-size:clamp(6rem,10vw,8rem); }
+  .street-menu { padding:70px 5vw 78px; }
+  .street-menu-heading { gap:45px; }
+  .food-grid { gap:16px; }
+  .food-card { min-height:410px; }
+  .food-card img { height:240px; }
+  .about-section { padding:72px 5vw 82px; }
+  .about-heading { gap:45px; }
+  .about-gallery { grid-template-rows:230px 170px; gap:13px; }
+  .street-contact { padding:75px 5vw 80px; gap:42px; }
+  .contact-details { gap:25px 28px; }
+  .street-footer { padding:42px 5vw 24px; }
+}
+.food-card { display:block; color:inherit; text-decoration:none; cursor:pointer; }
+.food-card:focus-visible { outline:3px solid var(--brick); outline-offset:8px; }
+.food-card:hover img { filter:saturate(1) sepia(.04) contrast(1.06); transform:rotate(0) scale(1.025); }
+.food-card img { transition:transform .25s ease,filter .25s ease; }
+
+/* Comic Universe launch strip — one compact bridge before the La Risata footer. */
+.comic-universe-strip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(42px, 6vw, 76px) 22px;
+  color: #f0e7d8;
+  text-align: center;
+  background: #211b19;
+  border-top: 1px solid rgba(240,231,216,.18);
+  border-bottom: 7px solid #bd7048;
+}
+.comic-universe-strip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: .18;
+  background: radial-gradient(ellipse at 50% 45%, rgba(152,68,56,.6), transparent 62%), repeating-linear-gradient(135deg, transparent 0 18px, rgba(240,231,216,.08) 19px, transparent 20px 38px);
+}
+.comic-universe-inner { display:flex; flex-direction:column; align-items:center; gap:16px; max-width:860px; margin:0 auto; }
+.comic-universe-kicker { color:#d49a70; font:700 10px/1.3 'Courier New',monospace; letter-spacing:.24em; }
+.comic-universe-logo { display:block; width:min(440px,82vw); max-height:190px; object-fit:contain; }
+.comic-universe-inner p { margin:0; color:#e4c6a8; font:700 11px/1.5 'Courier New',monospace; letter-spacing:.12em; }
+.comic-universe-button { display:inline-flex; align-items:center; justify-content:center; gap:18px; margin-top:8px; padding:16px 22px; color:#f7f1e7; background:#984438; border:1px solid #d49a70; box-shadow:5px 5px 0 #bd7048; font:800 11px/1 'Courier New',monospace; letter-spacing:.1em; text-decoration:none; transition:transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.comic-universe-button:hover { transform:translate(2px,2px); box-shadow:3px 3px 0 #bd7048; background:#ad5143; }
+.comic-universe-button:focus-visible { outline:3px solid #f0e7d8; outline-offset:5px; }
+@media(max-width:600px) {
+  .comic-universe-strip { padding:42px 18px 48px; }
+  .comic-universe-logo { width:min(340px,88vw); max-height:150px; }
+  .comic-universe-inner p { max-width:30ch; font-size:10px; }
+  .comic-universe-button { width:100%; max-width:330px; padding:16px 12px; font-size:10px; }
+}
+
+/* La Risata table booking */
+.booking-page,.booking-admin-page { min-height:100vh; background:#171918; color:#f0ede4; font-family:Arial,sans-serif; }
+.booking-top,.booking-admin-top { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:24px clamp(20px,5vw,76px); border-bottom:1px solid rgba(240,237,228,.16); font:700 10px 'Courier New',monospace; letter-spacing:.14em; }
+.booking-back,.booking-admin-top a { color:#f0ede4; text-decoration:none; }
+.booking-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,540px); gap:clamp(40px,8vw,130px); max-width:1240px; margin:auto; padding:clamp(48px,8vw,112px) 28px 90px; }
+.booking-intro { padding-top:18px; }
+.booking-kicker { color:#e34b3f; font:700 11px 'Courier New',monospace; letter-spacing:.15em; }
+.booking-intro h1,.booking-login-card h1 { margin:24px 0; font-family:Impact,'Arial Narrow',sans-serif; font-size:clamp(4rem,9vw,8.5rem); line-height:.82; letter-spacing:-.025em; }
+.booking-intro h1 em,.booking-login-card h1 em { color:#e34b3f; font-style:normal; }
+.booking-intro>p,.booking-login-card>p { max-width:42ch; color:#b9b8b2; font-size:17px; line-height:1.65; }
+.booking-note { display:grid; gap:8px; max-width:420px; margin-top:42px; padding:18px; border-left:3px solid #e34b3f; background:#242725; }
+.booking-note strong,.booking-contact>span { color:#e34b3f; font:700 10px 'Courier New',monospace; letter-spacing:.13em; }
+.booking-note span { color:#d0cec6; font-size:13px; line-height:1.5; }
+.booking-contact { display:grid; gap:8px; margin-top:50px; }
+.booking-contact a { width:max-content; color:#f0ede4; font-size:22px; text-decoration:none; }
+.booking-contact small { color:#92938c; }
+.booking-form,.booking-login-card { display:grid; gap:18px; padding:clamp(22px,4vw,38px); background:#f0ede4; color:#1b1d1b; }
+.booking-form-heading { margin-bottom:8px; padding-bottom:18px; border-bottom:1px solid #c9c6bc; }
+.booking-form-heading>span { color:#a8322c; font:700 10px 'Courier New',monospace; letter-spacing:.13em; }
+.booking-form-heading h2 { margin:10px 0 0; font-family:Impact,'Arial Narrow',sans-serif; font-size:36px; font-weight:400; }
+.booking-form label,.booking-login-card label { display:grid; gap:8px; color:#252725; font:700 11px 'Courier New',monospace; letter-spacing:.05em; }
+.booking-form label small { display:inline; color:#777; font-weight:400; }
+.booking-form input,.booking-form select,.booking-form textarea,.booking-login-card input { width:100%; min-height:48px; padding:12px 13px; border:1px solid #c7c4ba; border-radius:0; background:#fffefa; color:#202220; font:15px Arial,sans-serif; letter-spacing:normal; }
+.booking-form textarea { resize:vertical; }
+.booking-fields-two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.booking-submit { display:flex; justify-content:space-between; align-items:center; min-height:56px; padding:0 18px; border:0; background:#d83a32; color:white; cursor:pointer; font:700 11px 'Courier New',monospace; letter-spacing:.14em; }
+.booking-submit:disabled { opacity:.6; cursor:wait; }
+.booking-submit span { font-size:20px; }
+.booking-privacy { margin:0; color:#77766f; font-size:11px; line-height:1.5; }
+.booking-success,.booking-error { margin:0; padding:12px 14px; font-size:13px; line-height:1.5; }
+.booking-success { background:#e1eadc; color:#27502a; }
+.booking-error { background:#f5dedb; color:#8c241e; }
+.booking-footer { display:flex; justify-content:space-between; gap:20px; padding:22px clamp(20px,5vw,76px); border-top:1px solid rgba(240,237,228,.16); color:#8f9189; font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.booking-footer a { color:#f0ede4; text-decoration:none; }
+.booking-login-wrap { display:grid; place-items:center; min-height:calc(100vh - 70px); padding:40px 20px; }
+.booking-login-card { width:min(100%,460px); }
+.booking-login-card h1 { font-size:clamp(3.2rem,10vw,5.2rem); }
+.booking-login-card form { display:grid; gap:16px; }
+.booking-admin-content { max-width:1100px; margin:auto; padding:60px 24px 90px; }
+.booking-admin-heading { display:flex; justify-content:space-between; align-items:end; gap:20px; }
+.booking-admin-heading h1 { display:flex; flex-wrap:wrap; align-items:center; gap:16px; margin:14px 0 30px; font-family:Impact,'Arial Narrow',sans-serif; font-size:clamp(2.6rem,6vw,5rem); font-weight:400; }
+.booking-pending-count { padding:8px 10px; background:#e34b3f; color:white; font:700 10px 'Courier New',monospace; letter-spacing:.08em; }
+.booking-logout,.booking-admin-filters button { padding:12px 15px; border:1px solid #555a55; background:transparent; color:#f0ede4; cursor:pointer; font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.booking-admin-filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+.booking-admin-filters button.active { border-color:#e34b3f; background:#e34b3f; }
+.booking-admin-list { display:grid; gap:12px; }
+.booking-admin-card { padding:22px; border:1px solid #3c413c; background:#222522; }
+.booking-admin-card-top,.booking-admin-facts,.booking-admin-contact,.booking-admin-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+.booking-admin-card-top strong { font-size:19px; }
+.booking-status { padding:6px 8px; font:700 9px 'Courier New',monospace; letter-spacing:.1em; }
+.status-pending { background:#5a4722; color:#f6d58b; }
+.status-approved { background:#234b32; color:#a7e4b7; }
+.status-rejected { background:#572a29; color:#f2aaa5; }
+.booking-admin-facts { justify-content:flex-start; margin:18px 0 12px; color:#c4c6bf; font-size:13px; }
+.booking-admin-contact { justify-content:flex-start; }
+.booking-admin-contact a { color:#f0ede4; font-size:13px; }
+.booking-admin-notes { padding:10px 12px; background:#303530; color:#d2d3cc; font-size:13px; }
+.booking-admin-actions { justify-content:flex-start; margin-top:18px; }
+.booking-admin-actions button { min-width:110px; padding:12px 16px; border:0; background:#d83a32; color:white; cursor:pointer; font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.booking-admin-actions button+button { border:1px solid #777; background:transparent; }
+.booking-admin-actions button:disabled { opacity:.5; cursor:wait; }
+.booking-admin-empty { padding:36px 20px; border:1px dashed #555a55; color:#b9b8b2; text-align:center; }
+@media (max-width:760px) { .booking-layout { grid-template-columns:1fr; padding:42px 18px 60px; } .booking-intro h1 { font-size:clamp(4rem,17vw,6.5rem); } .booking-fields-two { grid-template-columns:1fr; } .booking-top,.booking-admin-top { padding:18px; } .booking-footer { flex-direction:column; padding:18px; } .booking-admin-heading { align-items:flex-start; } .booking-admin-content { padding:38px 16px 70px; } }
+
+.booking-contact-link { color: var(--red); font-weight: 700; }
+
+/* La Risata — tables-only room management */
+.room-admin-page { min-height:100vh; background:#181a1b; color:#e7e3da; }
+.room-admin-top { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:22px clamp(18px,5vw,70px); border-bottom:1px solid rgba(231,227,218,.18); font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.room-admin-top a { text-decoration:none; }
+.room-login-wrap { display:grid; min-height:calc(100vh - 65px); place-items:center; padding:30px 18px; }
+.room-login-card { width:min(100%,480px); padding:clamp(28px,6vw,52px); border:1px solid rgba(231,227,218,.2); background:#202324; }
+.room-kicker { color:#d83a32; font:700 10px 'Courier New',monospace; letter-spacing:.15em; }
+.room-login-card h1,.room-heading h1 { margin:22px 0 16px; font:normal clamp(3.4rem,9vw,6.5rem)/.85 Impact,'Arial Narrow',sans-serif; letter-spacing:-.02em; }
+.room-login-card h1 em,.room-heading h1 em { color:#d83a32; font-style:normal; }
+.room-login-card p,.room-heading p,.room-controls p { color:#aaa9a2; line-height:1.55; }
+.room-login-card form { display:grid; gap:16px; margin-top:28px; }
+.room-login-card label,.room-editor label { display:grid; gap:8px; color:#aaa9a2; font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.room-login-card input,.room-editor select { width:100%; min-height:48px; padding:12px; border:1px solid rgba(231,227,218,.25); background:#181a1b; color:#e7e3da; font:15px Arial,sans-serif; }
+.room-primary,.room-logout,.room-control-buttons button { min-height:46px; padding:12px 18px; border:1px solid #d83a32; background:#d83a32; color:#fff; font:700 10px 'Courier New',monospace; letter-spacing:.1em; cursor:pointer; }
+.room-primary:disabled,.room-control-buttons button:disabled { opacity:.45; cursor:not-allowed; }
+.room-content { width:min(1100px,100%); margin:auto; padding:clamp(26px,5vw,58px) 20px 70px; }
+.room-heading { display:flex; justify-content:space-between; align-items:start; gap:20px; }
+.room-heading h1 { margin:20px 0 10px; }
+.room-heading p { margin:0; }
+.room-logout { border-color:rgba(231,227,218,.35); background:transparent; }
+.room-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:34px 0 22px; }
+.room-stats div { display:grid; gap:7px; padding:17px; border:1px solid rgba(231,227,218,.16); background:#202324; }
+.room-stats strong { font:normal 34px Impact,'Arial Narrow',sans-serif; }
+.room-stats span,.room-legend,.room-entrance,.room-table-card strong,.room-table-card small,.room-editor-fields label { font:700 9px 'Courier New',monospace; letter-spacing:.08em; }
+.room-stats span { color:#aaa9a2; }
+.room-legend { display:flex; flex-wrap:wrap; gap:16px; margin:22px 0; color:#aaa9a2; }
+.room-legend span { display:flex; align-items:center; gap:7px; }
+.dot { width:9px; height:9px; border-radius:50%; }
+.dot-free { background:#4d9a69; }.dot-occupied { background:#d83a32; }.dot-reserved { background:#d59b37; }.dot-cleaning { background:#668da8; }
+.room-floor { max-width:760px; margin:30px auto; padding:clamp(16px,4vw,34px); border:1px solid rgba(231,227,218,.18); background:#202324; }
+.room-entrance { margin:0 auto 24px; width:max-content; max-width:100%; padding:11px 20px; border:1px dashed rgba(231,227,218,.35); color:#aaa9a2; text-align:center; }
+.room-pairs { display:grid; gap:12px; }
+.room-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.room-table-card { display:grid; justify-items:center; align-content:center; gap:7px; min-height:112px; padding:12px; border:1px solid rgba(231,227,218,.2); background:#181a1b; color:#e7e3da; cursor:pointer; transition:border-color .15s,transform .15s; }
+.room-table-card:hover { transform:translateY(-2px); border-color:#e7e3da; }
+.room-table-number { font:normal 27px Impact,'Arial Narrow',sans-serif; }
+.room-table-card small { color:#aaa9a2; text-align:center; }
+.room-free { border-top:3px solid #4d9a69; }.room-occupied { border-top:3px solid #d83a32; }.room-reserved { border-top:3px solid #d59b37; }.room-cleaning { border-top:3px solid #668da8; }
+.room-selected { outline:2px solid #e7e3da; outline-offset:2px; }
+.room-joined { box-shadow:inset 0 0 0 1px rgba(216,58,50,.45); }
+.room-single { width:calc(50% - 6px); margin:14px auto 0; }
+.room-controls,.room-editor { max-width:760px; margin:20px auto; padding:22px; border:1px solid rgba(231,227,218,.18); background:#202324; }
+.room-controls p { margin:8px 0 16px; }
+.room-control-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.room-control-buttons .room-secondary { border-color:rgba(231,227,218,.3); background:transparent; }
+.room-editor-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0; }
+.room-editor .room-primary { width:100%; }
+.room-error { color:#ff817a; }
+.room-group-note { max-width:760px; margin:14px auto; color:#aaa9a2; font:11px 'Courier New',monospace; }
+@media(max-width:600px) { .room-admin-top { padding:17px 14px; font-size:8px; }.room-admin-top span { display:none; }.room-content { padding-inline:14px; }.room-stats { grid-template-columns:repeat(2,1fr); }.room-heading h1 { font-size:clamp(3.2rem,15vw,5rem); }.room-table-card { min-height:96px; }.room-editor-fields { grid-template-columns:1fr 1fr; }.room-control-buttons button { flex:1 1 100%; } }
