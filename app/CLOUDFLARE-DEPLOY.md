@@ -1,6 +1,6 @@
-# La Risata â GitHub e Cloudflare
+# La Risata — GitHub e Cloudflare
 
-Questo progetto Ã¨ una app TanStack Start con rendering server-side su Cloudflare Workers e asset statici su Workers Assets.
+Questo progetto è una app TanStack Start con rendering server-side su Cloudflare Workers e asset statici su Workers Assets.
 
 ## Requisiti
 - Bun (versione compatibile con `bun.lock`)
@@ -53,7 +53,7 @@ npx wrangler deploy
 Prima di associare il dominio principale, verificare il Worker sul suo indirizzo `workers.dev` e provare homepage, asset, API prenotazioni e pannello `/booking/admin`.
 
 ## Importante
-- Non associare o spostare il dominio di produzione finchÃ© il collaudo non Ã¨ superato.
-- Il pannello prenotazioni non funziona finchÃ© D1 e i due segreti non sono configurati.
-- Il progetto include le API di prenotazione e le migrazioni SQL, ma l'invio di una conferma WhatsApp automatica non Ã¨ implementato.
+- Non associare o spostare il dominio di produzione finché il collaudo non è superato.
+- Il pannello prenotazioni non funziona finché D1 e i due segreti non sono configurati.
+- Il progetto include le API di prenotazione e le migrazioni SQL, ma l'invio di una conferma WhatsApp automatica non è implementato.
 - Il file `wrangler.jsonc` contiene un segnaposto per il database ID: va sostituito con quello del tuo account Cloudflare.
