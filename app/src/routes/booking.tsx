@@ -9,7 +9,7 @@ export const Route = createFileRoute("/booking")({
   component: BookingPage,
 });
 
-const slots = [{ value: "19:30", label: "19:30 â 21:00 Â· Primo turno" }, { value: "21:00", label: "21:00 â 22:30 Â· Secondo turno" }];
+const slots = [{ value: "19:30", label: "19:30 – 21:00 · Primo turno" }, { value: "21:00", label: "21:00 – 22:30 · Secondo turno" }];
 
 function localToday() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -41,8 +41,8 @@ function BookingPage() {
       });
       const result = await response.json() as { ok?: boolean; message?: string; error?: string };
       if (!response.ok) {
-        const errors: Record<string, string> = { slot_full: "Questo orario non ha piÃ¹ posti disponibili. Scegli un altro orario.", rate_limited: "Hai inviato troppe richieste. Riprova tra qualche minuto.", booking_unavailable: "Il servizio prenotazioni non Ã¨ ancora attivo. Contattaci telefonicamente.", invalid_booking: "Controlla i dati inseriti e riprova." };
-        throw new Error(errors[result.error ?? ""] ?? "Non Ã¨ stato possibile inviare la richiesta. Riprova.");
+        const errors: Record<string, string> = { slot_full: "Questo orario non ha più posti disponibili. Scegli un altro orario.", rate_limited: "Hai inviato troppe richieste. Riprova tra qualche minuto.", booking_unavailable: "Il servizio prenotazioni non è ancora attivo. Contattaci telefonicamente.", invalid_booking: "Controlla i dati inseriti e riprova." };
+        throw new Error(errors[result.error ?? ""] ?? "Non è stato possibile inviare la richiesta. Riprova.");
       }
       setMessage(result.message ?? "Richiesta inviata.");
       setName(""); setPhone(""); setEmail(""); setNotes("");
@@ -52,24 +52,24 @@ function BookingPage() {
 
   return (
     <main className="booking-page">
-      <header className="booking-top"><Link to="/" className="booking-back">â LA RISATA</Link><span>PESCARA Â· DAL 2011</span></header>
+      <header className="booking-top"><Link to="/" className="booking-back">← LA RISATA</Link><span>PESCARA · DAL 2011</span></header>
       <section className="booking-layout">
-        <div className="booking-intro"><span className="booking-kicker">IL TUO POSTO TI ASPETTA</span><h1>PRENOTA<br /><em>UN TAVOLO.</em></h1><p>Compila la richiesta e scegli uno dei due turni disponibili. Ti ricontatteremo per confermare la disponibilitÃ .</p><div className="booking-note"><strong>IMPORTANTE</strong><span>La richiesta non Ã¨ una conferma automatica. Il tavolo sarÃ  riservato solo dopo la nostra approvazione.</span></div><div className="booking-contact"><span>HAI BISOGNO DI AIUTO?</span><a href="tel:+390852195262">085 219 5262</a><small>Via Ortona 8 Â· Pescara</small></div></div>
+        <div className="booking-intro"><span className="booking-kicker">IL TUO POSTO TI ASPETTA</span><h1>PRENOTA<br /><em>UN TAVOLO.</em></h1><p>Compila la richiesta e scegli uno dei due turni disponibili. Ti ricontatteremo per confermare la disponibilità.</p><div className="booking-note"><strong>IMPORTANTE</strong><span>La richiesta non è una conferma automatica. Il tavolo sarà riservato solo dopo la nostra approvazione.</span></div><div className="booking-contact"><span>HAI BISOGNO DI AIUTO?</span><a href="tel:+390852195262">085 219 5262</a><small>Via Ortona 8 · Pescara</small></div></div>
         <form className="booking-form" onSubmit={submit}>
-          <div className="booking-form-heading"><span>LA RISATA Â· TABLE BOOKING</span><h2>Richiedi il tuo tavolo</h2></div>
+          <div className="booking-form-heading"><span>LA RISATA · TABLE BOOKING</span><h2>Richiedi il tuo tavolo</h2></div>
           <label>Nome e cognome<input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Come ti chiami?" /></label>
           <div className="booking-fields-two"><label>Telefono<input required type="tel" autoComplete="tel" maxLength={24} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Il tuo numero" /></label><label>Email <small>(facoltativa)</small><input type="email" autoComplete="email" maxLength={120} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@email.it" /></label></div>
-          <div className="booking-fields-two"><label>Data<input required type="date" min={minDate} value={date} onChange={(event) => { setDate(event.target.value); setTime("19:30"); }} /></label><label>Orario<select required disabled={selectedDay === 1} value={time} onChange={(event) => setTime(event.target.value)}>{availableSlots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select>{selectedDay === 1 && <small>Il lunedÃ¬ siamo chiusi. Scegli un altro giorno.</small>}</label></div>
+          <div className="booking-fields-two"><label>Data<input required type="date" min={minDate} value={date} onChange={(event) => { setDate(event.target.value); setTime("19:30"); }} /></label><label>Orario<select required disabled={selectedDay === 1} value={time} onChange={(event) => setTime(event.target.value)}>{availableSlots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select>{selectedDay === 1 && <small>Il lunedì siamo chiusi. Scegli un altro giorno.</small>}</label></div>
           <label>Numero di persone<select value={guests} onChange={(event) => setGuests(event.target.value)}>{Array.from({ length: 8 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "persona" : "persone"}</option>)}</select></label>
           <p className="booking-privacy">Per gruppi superiori a 8 persone, <a href="tel:+390852195262" className="booking-contact-link">contattaci</a>.</p>
-          <label>Note <small>(facoltative)</small><textarea maxLength={500} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Seggiolone, intolleranze, richieste particolariâ¦" /></label>
+          <label>Note <small>(facoltative)</small><textarea maxLength={500} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Seggiolone, intolleranze, richieste particolari…" /></label>
           {message && <p className="booking-success" role="status">{message}</p>}
           {error && <p className="booking-error" role="alert">{error}</p>}
-          <button className="booking-submit" type="submit" disabled={busy}>{busy ? "INVIO IN CORSOâ¦" : "INVIA RICHIESTA"}<span>â</span></button>
+          <button className="booking-submit" type="submit" disabled={busy}>{busy ? "INVIO IN CORSO…" : "INVIA RICHIESTA"}<span>↗</span></button>
           <p className="booking-privacy">I dati inseriti saranno utilizzati esclusivamente per gestire la tua richiesta di prenotazione.</p>
         </form>
       </section>
-      <footer className="booking-footer"><span>Â© LA RISATA Â· PIZZA Â· BURGER Â· FRIES</span><Link to="/booking/admin">AREA RISERVATA</Link></footer>
+      <footer className="booking-footer"><span>© LA RISATA · PIZZA · BURGER · FRIES</span><Link to="/booking/admin">AREA RISERVATA</Link></footer>
     </main>
   );
 }
