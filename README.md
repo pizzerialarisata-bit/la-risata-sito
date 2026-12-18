@@ -1,4 +1,4 @@
-# La Risata â sito web
+# La Risata — sito web
 
 Il progetto applicativo si trova nella cartella `app/`.
 
