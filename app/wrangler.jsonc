@@ -18,7 +18,7 @@
     {
       "binding": "DB",
       "database_name": "la-risata-bookings",
-      "database_id": "f7f02801-d094-4fa6-995d-198e75dae228",
+      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ]
