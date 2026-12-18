@@ -63,8 +63,8 @@ function Index() {
 
       <section className="comic-universe-strip" aria-label="La Risata Comic Universe 2027">
         <div className="comic-universe-inner">
-          <img className="comic-universe-logo" src="/assets/comic-universe/comic-universe-logo.png" alt="La Risata Comic Universe" loading="lazy" />
-          <a className="comic-universe-button" href="https://comicuniverse.larisatapescara.it/" aria-label="Scopri le novità 2027 di Comic Universe">SCOPRI LE NOVITÀ PER IL 2027 <span aria-hidden="true">↗</span></a>
+          <img className="comic-universe-logo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MZfhiVxheWHIq6xJ52OFhNQAGD/3e84379f-2e6b-4863-8042-476ee2d4745e.png" alt="La Risata Comic Universe" loading="lazy" />
+          <a className="comic-universe-button" href="https://comic.larisatapescara.it/" aria-label="Scopri le novità 2027 di Comic Universe">SCOPRI LE NOVITÀ PER IL 2027 <span aria-hidden="true">↗</span></a>
         </div>
       </section>
 
