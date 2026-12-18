@@ -34,7 +34,7 @@ jobs:
 
       # Deploys always ship the design inspector: apps-ci / apps-ci-dev export
       # HF_DESIGN_INSPECTOR=1 before `bun run build`. Validate that exact
-      # artifact here â one build, not a separate plain + design pair.
+      # artifact here — one build, not a separate plain + design pair.
       - name: Build (design inspector on, as deploys ship it)
         env:
           HF_DESIGN_INSPECTOR: "1"
