@@ -55,7 +55,7 @@ function RoomPage() {
   async function updateTable(id: number, status: RoomStatus, guests: number) {
     setBusy(true); setError("");
     try { await roomRequest("update", { id, status, guests }); await refresh(); }
-    catch { setError("Non Ã¨ stato possibile aggiornare il tavolo."); }
+    catch { setError("Non è stato possibile aggiornare il tavolo."); }
     finally { setBusy(false); }
   }
   async function mergeSelected() {
@@ -68,7 +68,7 @@ function RoomPage() {
   async function unmerge(id: number) {
     setBusy(true); setError("");
     try { await roomRequest("unmerge", { id }); await refresh(); }
-    catch { setError("Non Ã¨ stato possibile separare i tavoli."); }
+    catch { setError("Non è stato possibile separare i tavoli."); }
     finally { setBusy(false); }
   }
   const grouped = useMemo(() => tables.filter((table) => table.group_id), [tables]);
@@ -88,16 +88,16 @@ function RoomPage() {
   };
 
   return <main className="room-admin-page">
-    <header className="room-admin-top"><Link to="/">â SITO LA RISATA</Link><span>LA RISATA Â· AREA RISERVATA</span><Link to="/booking/admin">PRENOTAZIONI â</Link></header>
-    {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Gestione esclusiva dei 15 tavoli di La Risata.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDIâ¦" : "ACCEDI â"}</button></form></div></section> : <section className="room-content">
-      <div className="room-heading"><div><span className="room-kicker">LA RISATA Â· CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli Â· 30 posti Â· 7 coppie + 1 tavolo singolo</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
+    <header className="room-admin-top"><Link to="/">← SITO LA RISATA</Link><span>LA RISATA · AREA RISERVATA</span><Link to="/booking/admin">PRENOTAZIONI ↗</Link></header>
+    {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Gestione esclusiva dei 15 tavoli di La Risata.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
+      <div className="room-heading"><div><span className="room-kicker">LA RISATA · CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli · 30 posti · 7 coppie + 1 tavolo singolo</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
       <div className="room-stats"><div><strong>{freeCount}</strong><span>LIBERI</span></div><div><strong>{occupiedCount}</strong><span>OCCUPATI</span></div><div><strong>{reservedCount}</strong><span>PRENOTATI</span></div><div><strong>{tables.length}</strong><span>TAVOLI TOTALI</span></div></div>
       <div className="room-legend"><span><i className="dot dot-free"/> LIBERO</span><span><i className="dot dot-occupied"/> OCCUPATO</span><span><i className="dot dot-reserved"/> PRENOTATO</span><span><i className="dot dot-cleaning"/> DA RIORDINARE</span></div>
       {error && <p className="room-error" role="alert">{error}</p>}
-      <div className="room-floor"><div className="room-entrance">INGRESSO / ACCOGLIENZA</div>{loading ? <p>Caricamento tavoliâ¦</p> : <><div className="room-pairs">{pairs.map((pair, index) => <div className="room-pair" key={index}>{renderTable(pair[0])}{renderTable(pair[1])}</div>)}</div><div className="room-single">{renderTable(15)}</div></>}</div>
+      <div className="room-floor"><div className="room-entrance">INGRESSO / ACCOGLIENZA</div>{loading ? <p>Caricamento tavoli…</p> : <><div className="room-pairs">{pairs.map((pair, index) => <div className="room-pair" key={index}>{renderTable(pair[0])}{renderTable(pair[1])}</div>)}</div><div className="room-single">{renderTable(15)}</div></>}</div>
       <div className="room-controls"><div><span className="room-kicker">TAVOLI SELEZIONATI: {selected.length}/2</span><p>Seleziona due tavoli liberi per unirli, oppure seleziona un tavolo per gestirlo.</p><div className="room-control-buttons"><button type="button" disabled={busy || selected.length !== 2} onClick={() => void mergeSelected()}>UNISCI I DUE TAVOLI</button><button type="button" className="room-secondary" disabled={busy || selected.length !== 1 || !tableById(selected[0])?.group_id} onClick={() => void unmerge(selected[0])}>SEPARA COPPIA</button><button type="button" className="room-secondary" disabled={busy} onClick={() => setSelected([])}>ANNULLA SELEZIONE</button></div></div></div>
       {selected.length === 1 && tableById(selected[0]) && <TableEditor key={selected[0]} table={tableById(selected[0])!} busy={busy} onSave={updateTable}/>}
-      {grouped.length > 0 && <p className="room-group-note">Tavoli attualmente uniti: {Array.from(new Set(grouped.map((table) => table.group_id))).map((group) => grouped.filter((table) => table.group_id === group).map((table) => `T${table.id}`).join(" + ")).join(" Â· ")}</p>}
+      {grouped.length > 0 && <p className="room-group-note">Tavoli attualmente uniti: {Array.from(new Set(grouped.map((table) => table.group_id))).map((group) => grouped.filter((table) => table.group_id === group).map((table) => `T${table.id}`).join(" + ")).join(" · ")}</p>}
     </section>}
   </main>;
 }
