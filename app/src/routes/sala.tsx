@@ -110,7 +110,7 @@ function RoomPage() {
     const assigned = dayBookings.filter((booking) => booking.table_id === id);
     return <button type="button" key={id} disabled={busy} onClick={() => setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : current.length < 2 ? [...current, id] : [id])} className={`room-table-card room-${table.status}${isSelected ? " room-selected" : ""}${joined ? " room-joined" : ""}`} aria-pressed={isSelected}>
       <span className="room-table-number">T{id}</span><strong>{statusLabel[table.status]}</strong><small>{table.guests ? `${table.guests} ${table.guests === 1 ? "persona" : "persone"}` : "2 POSTI"}</small>
-      {assigned.map((booking) => <small key={booking.id} className="room-table-booking">${booking.booking_time} · ${booking.customer_name}</small>)}
+      {assigned.map((booking) => <small key={booking.id} className="room-table-booking">{booking.booking_time} · {booking.customer_name}</small>)}
       {table.started_at && <small>DALLE {new Date(`${table.started_at.replace(" ", "T")}Z`).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</small>}{joined && <small>TAVOLO UNITO</small>}
     </button>;
   };
