@@ -40,7 +40,18 @@ function Index() {
         <div className="section-topline"><span>LA RISATA · PESCARA</span><span>DAL 2011 · FATTO CON PASSIONE</span></div>
         <div className="about-heading">
           <div><p className="red-kicker">LA NOSTRA STORIA, LA NOSTRA CUCINA</p><h2>PASSIONE<br /><em>IN OGNI</em><br />DETTAGLIO.</h2></div>
-          <p>Da oltre 15 anni portiamo avanti la nostra idea di pizza e street food: impasti curati, ingredienti scelti e preparazioni fatte con passione. Le mani in pasta, il forno acceso e una cucina sempre al lavoro: questa è La Risata.</p>
+          <div className="about-copy">
+            <p>Da oltre 15 anni, La Risata porta avanti un'idea di pizza e street food fatta di esperienza, ricerca e passione.</p>
+            <p>Un progetto nato dall'esperienza di Errico Fagnani e cresciuto grazie al lavoro di una squadra che ogni giorno condivide lo stesso obiettivo: offrire qualità, gusto e attenzione in ogni preparazione.</p>
+            <p>Dagli impasti alle farciture, dalla scelta degli ingredienti alla cura di ogni prodotto, dietro La Risata c'è il lavoro di uno staff che mette impegno e professionalità in tutto ciò che fa.</p>
+            <p>Siamo una realtà indipendente, fatta di persone, competenze e voglia di migliorare.</p>
+            <p>Perché La Risata non è il lavoro di uno solo, ma la passione di una squadra.</p>
+            <div className="about-signoff" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "5px", marginTop: "24px" }}>
+              <strong style={{ fontSize: "14px", letterSpacing: ".04em" }}>Errico Fagnani – Fondatore</strong>
+              <img src="/assets/errico-fagnani-signature.svg" alt="Firma di Errico Fagnani" loading="lazy" style={{ display: "block", width: "min(100%, 340px)", height: "auto", margin: "2px 0 0 -8px" }} />
+              <span style={{ fontSize: "13px", fontStyle: "italic", letterSpacing: ".04em" }}>Insieme, ogni giorno.</span>
+            </div>
+          </div>
         </div>
         <div className="about-gallery">
           <figure className="about-photo about-photo-main"><img src="/assets/people/lavorazione-impasto.png" alt="Lavorazione artigianale dell'impasto" loading="lazy" /><figcaption>MANI IN PASTA</figcaption></figure>
