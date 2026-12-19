@@ -48,7 +48,7 @@ function Index() {
             <p>Perché La Risata non è il lavoro di uno solo, ma la passione di una squadra.</p>
             <div className="about-signoff" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "5px", marginTop: "24px" }}>
               <strong style={{ fontSize: "14px", letterSpacing: ".04em" }}>Errico Fagnani – Fondatore</strong>
-              <img src="/assets/errico-fagnani-signature.png" alt="Firma di Errico Fagnani" loading="lazy" style={{ display: "block", width: "min(100%, 340px)", height: "auto", margin: "2px 0 0 -8px" }} />
+              <img src="/assets/errico-fagnani-signature.svg" alt="Firma di Errico Fagnani" loading="lazy" style={{ display: "block", width: "min(100%, 340px)", height: "auto", margin: "2px 0 0 -8px" }} />
               <span style={{ fontSize: "13px", fontStyle: "italic", letterSpacing: ".04em" }}>Insieme, ogni giorno.</span>
             </div>
           </div>
