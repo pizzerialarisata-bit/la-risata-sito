@@ -12,6 +12,7 @@ type BookingInput = {
   notes?: string;
   password?: string;
   id?: string;
+  tableId?: number | null;
 };
 
 const COOKIE = "__Host-la-risata-booking";
@@ -102,7 +103,7 @@ export const Route = createFileRoute("/api/booking")({
           return json({ error: "unauthorized" }, 401);
         }
         const result = await DB.prepare(
-          "SELECT id, customer_name, phone, email, booking_date, booking_time, guests, notes, status, created_at FROM bookings ORDER BY CASE WHEN booking_date >= date('now') THEN 0 ELSE 1 END, booking_date ASC, booking_time ASC, created_at ASC LIMIT 200",
+          "SELECT id, customer_name, phone, email, booking_date, booking_time, guests, notes, status, created_at, table_id FROM bookings ORDER BY CASE WHEN booking_date >= date('now') THEN 0 ELSE 1 END, booking_date ASC, booking_time ASC, created_at ASC LIMIT 200",
         ).all();
         return json({ bookings: result.results ?? [] });
       },
@@ -176,6 +177,24 @@ export const Route = createFileRoute("/api/booking")({
 
         if (data.action === "logout") {
           return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
+        }
+
+        if (data.action === "assign_table") {
+          if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
+          const id = typeof data.id === "string" ? data.id : "";
+          const tableId = data.tableId === null ? null : Number(data.tableId);
+          if (!/^[0-9a-f-]{36}$/i.test(id) || (tableId !== null && (!Number.isInteger(tableId) || tableId < 1 || tableId > 15))) {
+            return json({ error: "invalid_assignment" }, 400);
+          }
+          const booking = await DB.prepare("SELECT booking_date, booking_time, status FROM bookings WHERE id = ?").bind(id).first<{ booking_date: string; booking_time: string; status: string }>();
+          if (!booking || booking.status === "rejected") return json({ error: "booking_not_assignable" }, 409);
+          if (tableId !== null) {
+            const conflict = await DB.prepare("SELECT id FROM bookings WHERE table_id = ? AND booking_date = ? AND booking_time = ? AND status IN ('pending','approved') AND id != ? LIMIT 1")
+              .bind(tableId, booking.booking_date, booking.booking_time, id).first<{ id: string }>();
+            if (conflict) return json({ error: "table_already_assigned" }, 409);
+          }
+          await DB.prepare("UPDATE bookings SET table_id = ?, updated_at = datetime('now') WHERE id = ?").bind(tableId, id).run();
+          return json({ ok: true, table_id: tableId });
         }
 
         if (data.action === "approve" || data.action === "reject") {
