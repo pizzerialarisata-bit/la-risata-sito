@@ -1349,3 +1349,29 @@ html,body,.street-site { background:#050505; color:#f5f2eb; color-scheme:dark; }
   .founder-signature { margin: 0 0 12px; padding: 6px 0 2px; }
   .founder-signature::after { font-size: 43px; }
 }
+
+
+/* Authentic founder signature supplied by La Risata */
+.founder-signature {
+  max-width: 340px;
+  gap: 5px;
+  margin: 0 0 16px;
+  padding: 8px 0 4px;
+}
+.founder-signature img {
+  display: block !important;
+  position: static;
+  width: min(100%, 300px);
+  max-width: 300px;
+  height: auto;
+  max-height: none;
+  margin: 2px 0 0;
+  object-fit: contain;
+  object-position: left center;
+  filter: brightness(0) saturate(100%) invert(72%) sepia(32%) saturate(640%) hue-rotate(4deg) brightness(91%);
+}
+.founder-signature::after { content: none !important; display: none !important; }
+@media (max-width: 760px) {
+  .founder-signature { margin: 0 0 12px; padding: 6px 0 2px; }
+  .founder-signature img { width: min(280px, 80vw); }
+}
