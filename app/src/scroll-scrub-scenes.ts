@@ -2,10 +2,10 @@ import { createElement } from "react";
 import type { ScrollScrubScene, ScrollScrubTheme } from "@/components/scroll-scrub/scroll-scrub";
 
 export const scrollScrubTheme: ScrollScrubTheme = {
-  accent: "#D83A32",
-  background: "#181A1B",
-  ink: "#E7E3DA",
-  muted: "#B2B0AA",
+  accent: "#D6A943",
+  background: "#090909",
+  ink: "#F4F0E7",
+  muted: "#B8B1A2",
 };
 
 export const scrollScrubScenes: ScrollScrubScene[] = [
