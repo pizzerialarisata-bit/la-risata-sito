@@ -49,7 +49,7 @@ function Index() {
             </div>
             <div className="founder-signature">
               <strong>Errico Fagnani – Fondatore</strong>
-              <img src="/assets/people/errico-fagnani-firma.png" alt="Firma autentica di Errico Fagnani" loading="lazy" />
+              <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MZfhiVxheWHIq6xJ52OFhNQAGD/a1b60907-d70a-4488-ad10-e442ad463a52.png" alt="Firma autentica di Errico Fagnani" loading="lazy" />
               <em>Insieme, ogni giorno.</em>
             </div>
           </div>
