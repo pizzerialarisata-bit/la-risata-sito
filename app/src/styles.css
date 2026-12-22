@@ -1236,3 +1236,87 @@ html,body,.street-site { background:#050505; color:#f5f2eb; color-scheme:dark; }
 .booking-admin-facts,.booking-admin-contact a,.booking-admin-notes,.room-heading p,.room-controls p,.room-legend,.room-group-note { color:#f0eee8; }
 .booking-admin-actions button+button,.room-control-buttons .room-secondary,.room-logout { background:transparent; color:#fff; border-color:#c49a3a; }
 :where(a,button,input,select,textarea):focus-visible { outline:3px solid #f3d37e; outline-offset:3px; }
+
+
+/* Founder signature: stable flow layout on desktop and mobile */
+.about-heading > .about-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+.founder-copy {
+  width: 100%;
+  min-width: 0;
+}
+.founder-copy p {
+  max-width: 62ch;
+  margin: 0 0 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.founder-signature {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  min-height: 0;
+  height: auto;
+  margin: 4px 0 28px;
+  padding: 18px 0 22px;
+  overflow: visible;
+  clear: both;
+}
+.founder-signature strong {
+  display: block;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.founder-signature img {
+  display: block;
+  position: static;
+  width: clamp(150px, 22vw, 220px);
+  max-width: 100%;
+  height: auto;
+  max-height: 82px;
+  object-fit: contain;
+  object-position: left center;
+  margin: 0;
+}
+.founder-signature em {
+  display: block;
+  color: #e7e2d7;
+  font-size: 13px;
+  line-height: 1.5;
+  font-style: italic;
+}
+@media (max-width: 760px) {
+  .about-heading {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .about-heading > .about-copy {
+    width: 100%;
+    gap: 16px;
+  }
+  .founder-copy p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .founder-signature {
+    margin: 2px 0 30px;
+    padding: 14px 0 24px;
+  }
+  .founder-signature img {
+    width: min(190px, 65vw);
+    max-height: 72px;
+  }
+}
