@@ -18,7 +18,7 @@
   --radius-sm: calc(var(--radius) - 4px); --radius-md: calc(var(--radius) - 2px); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) + 4px);
   --color-background: var(--hf-color-background-primary); --color-foreground: var(--hf-color-text-primary); --color-card: var(--hf-color-background-secondary); --color-card-foreground: var(--hf-color-text-primary); --color-popover: var(--hf-color-background-secondary); --color-popover-foreground: var(--hf-color-text-primary); --color-primary: var(--hf-color-button-brand); --color-primary-foreground: var(--hf-color-button-label-brand); --color-secondary: var(--hf-color-background-secondary); --color-secondary-foreground: var(--hf-color-text-primary); --color-muted: var(--hf-color-background-tertiary); --color-muted-foreground: var(--hf-color-text-secondary); --color-accent: var(--hf-color-overlay-hover); --color-accent-foreground: var(--hf-color-text-primary); --color-destructive: var(--hf-color-button-destructive); --color-destructive-foreground: var(--hf-color-button-label-destructive); --color-border: var(--hf-color-border-default); --color-input: var(--hf-color-border-default); --color-ring: var(--hf-color-border-focus); --color-ring-offset-background: var(--hf-color-background-primary); --color-char
 …[1 chars truncated — re-run with head/grep/tail for full output]…
-lex:1 1 100%; } }
+x:1 1 100%; } }
 
 
 /* Chi siamo — integrated founder story beside the main heading */
@@ -29,7 +29,7 @@ lex:1 1 100%; } }
 .founder-signature strong { color:#fffaf0; font-size:15px; }
 .founder-signature img { display:block; width:min(100%,480px); height:auto; object-fit:contain; }
 .founder-signature em { color:#e0d4bd; font-size:14px; letter-spacing:.04em; }
-@media(max-width:760px) {
+@media (max-width:760px) {
   .about-heading { grid-template-columns:1fr; gap:24px; padding:36px 0 28px; }
   .about-copy { max-width:none; }
   .founder-copy p { font-size:15px; line-height:1.72; margin-bottom:14px; }
@@ -295,6 +295,6 @@ html,body { background:#050505; color:#f5f2eb; color-scheme:dark; }
 }
 .street-contact .contact-left a.contact-primary b { color:#080808 !important; font-size:21px; }
 .street-contact .contact-left a.contact-primary:hover { background:#f3d37e !important; border-color:#f3d37e !important; color:#080808 !important; transform:translateY(-2px); }
-@media(max-width:760px) {
+@media (max-width:760px) {
   .street-contact .contact-left a.contact-primary { width:100%; max-width:360px; min-height:60px; font-size:13px !important; }
 }
