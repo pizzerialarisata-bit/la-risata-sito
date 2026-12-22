@@ -1157,4 +1157,82 @@ html,body,.street-site { background-color:var(--paper); color:var(--ink); }
 .room-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:34px 0 22px; }
 .room-stats div { display:grid; gap:7px; padding:17px; border:1px solid rgba(231,227,218,.16); background:#202324; }
 .room-stats strong { font:normal 34px Impact,'Arial Narrow',sans-serif; }
-.room-stats span,.room-legend,.room-entrance,.room-table-card strong,.room-table-card small,.room-editor-fields la
+.room-stats span,.room-legend,.room-entrance,.room-table-card strong,.room-table-card small,.room-editor-fields label { font:700 9px 'Courier New',monospace; letter-spacing:.08em; }
+.room-stats span { color:#aaa9a2; }
+.room-legend { display:flex; flex-wrap:wrap; gap:16px; margin:22px 0; color:#aaa9a2; }
+.room-legend span { display:flex; align-items:center; gap:7px; }
+.dot { width:9px; height:9px; border-radius:50%; }
+.dot-free { background:#4d9a69; }.dot-occupied { background:#d83a32; }.dot-reserved { background:#d59b37; }.dot-cleaning { background:#668da8; }
+.room-floor { max-width:760px; margin:30px auto; padding:clamp(16px,4vw,34px); border:1px solid rgba(231,227,218,.18); background:#202324; }
+.room-entrance { margin:0 auto 24px; width:max-content; max-width:100%; padding:11px 20px; border:1px dashed rgba(231,227,218,.35); color:#aaa9a2; text-align:center; }
+.room-pairs { display:grid; gap:12px; }
+.room-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.room-table-card { display:grid; justify-items:center; align-content:center; gap:7px; min-height:112px; padding:12px; border:1px solid rgba(231,227,218,.2); background:#181a1b; color:#e7e3da; cursor:pointer; transition:border-color .15s,transform .15s; }
+.room-table-card:hover { transform:translateY(-2px); border-color:#e7e3da; }
+.room-table-number { font:normal 27px Impact,'Arial Narrow',sans-serif; }
+.room-table-card small { color:#aaa9a2; text-align:center; }
+.room-free { border-top:3px solid #4d9a69; }.room-occupied { border-top:3px solid #d83a32; }.room-reserved { border-top:3px solid #d59b37; }.room-cleaning { border-top:3px solid #668da8; }
+.room-selected { outline:2px solid #e7e3da; outline-offset:2px; }
+.room-joined { box-shadow:inset 0 0 0 1px rgba(216,58,50,.45); }
+.room-single { width:calc(50% - 6px); margin:14px auto 0; }
+.room-controls,.room-editor { max-width:760px; margin:20px auto; padding:22px; border:1px solid rgba(231,227,218,.18); background:#202324; }
+.room-controls p { margin:8px 0 16px; }
+.room-control-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+.room-control-buttons .room-secondary { border-color:rgba(231,227,218,.3); background:transparent; }
+.room-editor-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:18px 0; }
+.room-editor .room-primary { width:100%; }
+.room-error { color:#ff817a; }
+.room-group-note { max-width:760px; margin:14px auto; color:#aaa9a2; font:11px 'Courier New',monospace; }
+@media(max-width:600px) { .room-admin-top { padding:17px 14px; font-size:8px; }.room-admin-top span { display:none; }.room-content { padding-inline:14px; }.room-stats { grid-template-columns:repeat(2,1fr); }.room-heading h1 { font-size:clamp(3.2rem,15vw,5rem); }.room-table-card { min-height:96px; }.room-editor-fields { grid-template-columns:1fr 1fr; }.room-control-buttons button { flex:1 1 100%; } }
+
+
+/* La Risata official identity: deep black, warm gold, clear white */
+:root { --tar:#050505; --steel:#171717; --chalk:#f5f2eb; --muted:#c5beb0; --red:#c49a3a; --line:rgba(196,154,58,.32); }
+html,body,.street-site { background:#050505; color:#f5f2eb; color-scheme:dark; }
+.street-header { background:linear-gradient(180deg,rgba(0,0,0,.96),rgba(0,0,0,.35)); border-bottom-color:rgba(196,154,58,.35); }
+.street-nav a,.street-brand span,.street-footer a { color:#f5f2eb; }
+.street-nav a:hover,.street-footer a:hover { color:#e0bb63; }
+.street-header-cta,.street-menu-cta,.retro-menu-button { background:#c49a3a; border-color:#c49a3a; color:#080808; }
+.street-header-cta:hover,.street-menu-cta:hover,.retro-menu-button:hover { background:#e0bb63; color:#080808; }
+.retro-hero-shade { background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.12)); }
+.retro-hero-copy h1,.retro-hero-copy p,.street-film-bottom { color:#fff; }
+.retro-hero-copy h1 em,.street-film-bottom b { color:#c49a3a; }
+.street-menu,.products-section,.about-section { background:#080808; color:#f5f2eb; }
+.street-menu .section-topline,.street-menu-heading p,.about-section .section-topline { color:#e0ddd5; }
+.street-menu-heading h2,.food-card strong,.products-heading h2,.about-heading h2 { color:#fff; }
+.street-menu-heading h2 em,.about-heading h2 em,.about-heading .red-kicker,.products-heading .eyebrow,.food-card .food-index { color:#c49a3a; }
+.food-card::before { background:#151515; border:1px solid rgba(196,154,58,.65); box-shadow:5px 6px 0 rgba(196,154,58,.18); }
+.food-card strong { text-shadow:none; }
+.food-card p,.food-card small,.products-section p,.founder-copy p { color:#f0eee8; }
+.food-card>b { background:#c49a3a; color:#090909; }
+.about-section { background-image:radial-gradient(rgba(196,154,58,.08) .7px,transparent .7px); background-size:8px 8px; }
+.about-photo { border:1px solid #c49a3a; background:#171717; box-shadow:5px 6px 0 #75591f; }
+.founder-signature strong { color:#fff; }
+.founder-signature img { filter:brightness(0) saturate(100%) invert(72%) sepia(32%) saturate(640%) hue-rotate(4deg) brightness(91%); }
+.founder-signature em { color:#e7e2d7; }
+.founder-story { border-top:1px solid rgba(196,154,58,.4); }
+.street-contact { background:#111; color:#fff; border-top:2px solid #c49a3a; border-bottom:2px solid #c49a3a; }
+.contact-left>span,.contact-details>div>span,.contact-left h2 em { color:#c49a3a; }
+.contact-left h2,.contact-left p,.contact-details p,.contact-details>div>a,.contact-details small { color:#fff; }
+.contact-details>div { border-top-color:rgba(196,154,58,.5); }
+.street-contact .contact-left a.contact-primary,.street-contact a.contact-primary:link,.street-contact a.contact-primary:visited { display:inline-flex; align-items:center; justify-content:space-between; gap:28px; min-width:260px; min-height:58px; padding:19px 22px; background:#e0b84f; border:2px solid #e0b84f; color:#080808; opacity:1; font-family:'Courier New',monospace; font-size:13px; font-weight:900; line-height:1.2; letter-spacing:.08em; text-shadow:none; box-shadow:4px 4px 0 #8e6d2b; text-decoration:none; }
+.street-contact .contact-left a.contact-primary b { color:#080808; font-size:21px; }
+.street-footer { background:#030303; color:#f5f2eb; }
+.footer-top p,.footer-map { color:#c49a3a; }
+.footer-bottom { color:#e4e0d7; border-color:rgba(196,154,58,.35); }
+.booking-page,.booking-admin-page,.room-admin-page { background:#050505; color:#fff; }
+.booking-intro h1,.booking-admin-heading h1,.room-heading h1 { color:#fff; }
+.booking-intro>p,.booking-admin-heading p { color:#f0eee8; }
+.booking-form,.booking-login-card { background:#f7f5ef; color:#17130d; border:1px solid #d5bd82; }
+.booking-form label,.booking-login-card label { color:#211b12; }
+.booking-form input,.booking-form select,.booking-form textarea,.booking-login-card input { background:#fff; color:#17130d; border:1px solid #766c5b; }
+.booking-form input::placeholder,.booking-form textarea::placeholder,.booking-login-card input::placeholder { color:#625b50; opacity:1; }
+.booking-privacy,.booking-form small { color:#40392f; }
+.booking-submit,.booking-admin-actions button,.booking-pending-count,.room-primary,.room-control-buttons button { background:#c49a3a; border-color:#c49a3a; color:#090909; }
+.booking-note,.booking-admin-card,.room-floor,.room-controls,.room-editor,.room-login-card,.room-stats div { background:#171717; color:#fff; border-color:rgba(196,154,58,.5); }
+.booking-kicker,.booking-intro h1 em,.booking-login-card h1 em,.booking-note strong,.booking-contact>span,.booking-form-heading>span,.room-kicker,.room-heading h1 em { color:#c49a3a; }
+.booking-notification-hint { border:1px solid #c49a3a; background:#090909; color:#fff; }
+.booking-notification-hint>span { color:#e0bb63; }
+.booking-admin-facts,.booking-admin-contact a,.booking-admin-notes,.room-heading p,.room-controls p,.room-legend,.room-group-note { color:#f0eee8; }
+.booking-admin-actions button+button,.room-control-buttons .room-secondary,.room-logout { background:transparent; color:#fff; border-color:#c49a3a; }
+:where(a,button,input,select,textarea):focus-visible { outline:3px solid #f3d37e; outline-offset:3px; }
