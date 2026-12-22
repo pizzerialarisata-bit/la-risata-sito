@@ -1320,3 +1320,32 @@ html,body,.street-site { background:#050505; color:#f5f2eb; color-scheme:dark; }
     max-height: 72px;
   }
 }
+
+
+/* Founder signature — mobile legibility and compact spacing */
+.founder-signature {
+  gap: 5px;
+  margin: 0 0 14px;
+  padding: 8px 0 4px;
+}
+.founder-signature img { display: none; }
+.founder-signature::after {
+  content: "Errico";
+  display: block;
+  margin: 0 0 2px 2px;
+  color: #d7b45b;
+  font-family: "Brush Script MT", "Segoe Script", cursive;
+  font-size: 46px;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  transform: rotate(-5deg);
+  transform-origin: left center;
+  text-shadow: 0 1px 8px rgba(196,154,58,.16);
+}
+.founder-signature em { margin-top: 0; }
+@media (max-width: 760px) {
+  .founder-signature { margin: 0 0 12px; padding: 6px 0 2px; }
+  .founder-signature::after { font-size: 43px; }
+}
