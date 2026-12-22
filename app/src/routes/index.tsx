@@ -41,15 +41,16 @@ function Index() {
         <div className="about-heading">
           <div><p className="red-kicker">LA NOSTRA STORIA, LA NOSTRA CUCINA</p><h2>PASSIONE<br /><em>IN OGNI</em><br />DETTAGLIO.</h2></div>
           <div className="about-copy">
-            <p>Da oltre 15 anni, La Risata porta avanti un'idea di pizza e street food fatta di esperienza, ricerca e passione.</p>
-            <p>Un progetto nato dall'esperienza di Errico Fagnani e cresciuto grazie al lavoro di una squadra che ogni giorno condivide lo stesso obiettivo: offrire qualità, gusto e attenzione in ogni preparazione.</p>
-            <p>Dagli impasti alle farciture, dalla scelta degli ingredienti alla cura di ogni prodotto, dietro La Risata c'è il lavoro di uno staff che mette impegno e professionalità in tutto ciò che fa.</p>
-            <p>Siamo una realtà indipendente, fatta di persone, competenze e voglia di migliorare.</p>
-            <p>Perché La Risata non è il lavoro di uno solo, ma la passione di una squadra.</p>
-            <div className="about-signoff" style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: "5px", marginTop: "24px" }}>
-              <strong style={{ fontSize: "14px", letterSpacing: ".04em" }}>Errico Fagnani – Fondatore</strong>
-              <img src="/assets/errico-fagnani-signature.svg" alt="Firma di Errico Fagnani" loading="lazy" style={{ display: "block", width: "min(100%, 340px)", height: "auto", margin: "2px 0 0 -8px" }} />
-              <span style={{ fontSize: "13px", fontStyle: "italic", letterSpacing: ".04em" }}>Insieme, ogni giorno.</span>
+            <div className="founder-copy">
+              <p>Da oltre 15 anni, La Risata porta avanti un'idea di pizza e street food fatta di esperienza, ricerca e passione.</p>
+              <p>Un progetto nato dall'esperienza di Errico Fagnani e cresciuto grazie al lavoro di una squadra che ogni giorno condivide lo stesso obiettivo: offrire qualità, gusto e attenzione in ogni preparazione.</p>
+              <p>Dagli impasti alle farciture, dalla scelta degli ingredienti alla cura di ogni prodotto, dietro La Risata c'è il lavoro di uno staff che mette impegno e professionalità in tutto ciò che fa.</p>
+              <p>Siamo una realtà indipendente, fatta di persone, competenze e voglia di migliorare. Perché La Risata non è il lavoro di uno solo, ma la passione di una squadra.</p>
+            </div>
+            <div className="founder-signature">
+              <strong>Errico Fagnani – Fondatore</strong>
+              <img src="/assets/people/errico-fagnani-firma.png" alt="Firma autentica di Errico Fagnani" loading="lazy" />
+              <em>Insieme, ogni giorno.</em>
             </div>
           </div>
         </div>
@@ -74,7 +75,7 @@ function Index() {
 
       <section className="comic-universe-strip" aria-label="La Risata Comic Universe 2027">
         <div className="comic-universe-inner">
-          <img className="comic-universe-logo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MZfhiVxheWHIq6xJ52OFhNQAGD/3e84379f-2e6b-4863-8042-476ee2d4745e.png" alt="La Risata Comic Universe" loading="lazy" />
+          <img className="comic-universe-logo" src="/assets/comic-universe/comic-universe-logo.png" alt="La Risata Comic Universe" loading="lazy" />
           <a className="comic-universe-button" href="https://comic.larisatapescara.it/" aria-label="Scopri le novità 2027 di Comic Universe">SCOPRI LE NOVITÀ PER IL 2027 <span aria-hidden="true">↗</span></a>
         </div>
       </section>
