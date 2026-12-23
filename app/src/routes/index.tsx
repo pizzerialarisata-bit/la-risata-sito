@@ -18,8 +18,7 @@ function Index() {
 
       <section className="street-film-wrap retro-hero" aria-label="La Risata, pizza e street food a Pescara">
         <video className="retro-hero-video" autoPlay muted loop playsInline preload="auto" poster="/assets/world/la-risata-poster.jpg" aria-label="Video promozionale La Risata">
-          <source src="/assets/world/la-risata-film-mobile.mp4" media="(max-width: 760px)" type="video/mp4" />
-          <source src="/assets/world/la-risata-film.mp4" type="video/mp4" />
+          <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MZfhiVxheWHIq6xJ52OFhNQAGD/1a5b9787-37c1-41e1-8a7f-92818776309a.mp4" type="video/mp4" />
         </video>
         <div className="retro-hero-shade" />
         <div className="retro-hero-copy"><span className="retro-sticker">PESCARA · DAL 2011</span><h1>GOOD FOOD.<br /><em>GOOD MOOD.</em></h1><p>PIZZA · BURGER · FRIES</p></div>
@@ -30,9 +29,9 @@ function Index() {
         <div className="section-topline"><span>DAL FORNO ALLA GRIGLIA</span><span>IL MENU LA RISATA</span></div>
         <div className="street-menu-heading"><h2>IL NOSTRO<br /><em>MENU.</em></h2><p>Pizza, burger, fritti e dessert. La parte difficile è scegliere da dove cominciare.</p></div>
         <div className="food-grid">
-          <a className="food-card" href="https://menu.larisatapescara.it/#rosse" aria-label="Apri il menu alla sezione Pizze"><img src="/assets/generated/food-02.webp" alt="Pizza artigianale La Risata" loading="lazy" /><span className="food-index">01 / DAL FORNO</span><strong>PIZZA</strong><b>SCOPRI</b></a>
-          <a className="food-card" href="https://menu.larisatapescara.it/#smash" aria-label="Apri il menu alla sezione Burger"><img src="/assets/burgers/burger-01.png" alt="Burger La Risata" loading="lazy" /><span className="food-index">02 / DALLA GRIGLIA</span><strong>BURGER</strong><b>SCOPRI</b></a>
-          <a className="food-card" href="https://menu.larisatapescara.it/#fritti" aria-label="Apri il menu alla sezione Fritti"><img src="/assets/fries/fries.webp" alt="Patatine fritte La Risata" loading="lazy" /><span className="food-index">03 / CROCCANTI</span><strong>FRIES</strong><b>SCOPRI</b></a>
+          <a className="food-card" href="https://preview.larisatapescara.it/#rosse" aria-label="Apri il menu alla sezione Pizze"><img src="/assets/generated/food-02.webp" alt="Pizza artigianale La Risata" loading="lazy" /><span className="food-index">01 / DAL FORNO</span><strong>PIZZA</strong><b>SCOPRI</b></a>
+          <a className="food-card" href="https://preview.larisatapescara.it/#smash" aria-label="Apri il menu alla sezione Burger"><img src="/assets/burgers/burger-01.png" alt="Burger La Risata" loading="lazy" /><span className="food-index">02 / DALLA GRIGLIA</span><strong>BURGER</strong><b>SCOPRI</b></a>
+          <a className="food-card" href="https://preview.larisatapescara.it/#fritti" aria-label="Apri il menu alla sezione Fritti"><img src="/assets/fries/fries.webp" alt="Patatine fritte La Risata" loading="lazy" /><span className="food-index">03 / CROCCANTI</span><strong>FRIES</strong><b>SCOPRI</b></a>
         </div>
       </section>
 
@@ -49,7 +48,7 @@ function Index() {
             </div>
             <div className="founder-signature">
               <strong>Errico Fagnani – Fondatore</strong>
-              <img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MZfhiVxheWHIq6xJ52OFhNQAGD/a1b60907-d70a-4488-ad10-e442ad463a52.png" alt="Firma autentica di Errico Fagnani" loading="lazy" />
+              <img src="/assets/people/errico-fagnani-firma.png" alt="Firma autentica di Errico Fagnani" loading="lazy" />
               <em>Insieme, ogni giorno.</em>
             </div>
           </div>

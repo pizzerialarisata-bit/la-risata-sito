@@ -26,6 +26,8 @@ type AppEnv = {
   APP_SLUG?: string;
   BOOKING_ADMIN_PASSWORD?: string;
   BOOKING_SESSION_SECRET?: string;
+  RESEND_API_KEY?: string;
+  BOOKING_EMAIL_FROM?: string;
 };
 
 export function bindings(): AppEnv {

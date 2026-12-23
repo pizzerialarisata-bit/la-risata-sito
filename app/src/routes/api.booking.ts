@@ -12,7 +12,7 @@ type BookingInput = {
   notes?: string;
   password?: string;
   id?: string;
-  tableId?: number | null;
+  tableNumbers?: number[];
 };
 
 const COOKIE = "__Host-la-risata-booking";
@@ -93,6 +93,51 @@ function sessionCookie(value: string, maxAge: number) {
   return `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 }
 
+function escapeHtml(value: string) {
+  const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" };
+  return value.replace(/[&<>"']/g, (char) => entities[char] ?? char);
+}
+
+async function sendStaffBookingNotification(booking: { customer_name: string; phone: string; email: string; booking_date: string; booking_time: string; guests: number; notes: string }) {
+  const { RESEND_API_KEY, BOOKING_EMAIL_FROM } = bindings();
+  if (!RESEND_API_KEY || !BOOKING_EMAIL_FROM) return "not_configured";
+  const date = new Date(`${booking.booking_date}T12:00:00Z`).toLocaleDateString("it-IT", { weekday: "long", day: "2-digit", month: "long", year: "numeric", timeZone: "Europe/Rome" });
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: BOOKING_EMAIL_FROM,
+        to: ["onfire.spoltore@gmail.com"],
+        subject: "Nuova richiesta prenotazione · La Risata",
+        html: `<div style="font-family:Arial,sans-serif;color:black;max-width:560px;margin:auto"><h1 style="color:goldenrod">La Risata</h1><h2>Nuova richiesta sala</h2><ul><li><b>Nome:</b> ${escapeHtml(booking.customer_name)}</li><li><b>Telefono:</b> ${escapeHtml(booking.phone)}</li><li><b>Email cliente:</b> ${escapeHtml(booking.email)}</li><li><b>Data:</b> ${date}</li><li><b>Orario:</b> ${escapeHtml(booking.booking_time)}</li><li><b>Persone:</b> ${booking.guests}</li><li><b>Note:</b> ${escapeHtml(booking.notes || "Nessuna")}</li></ul><p>Apri la gestione sala per assegnare il tavolo e confermare.</p></div>`,
+      }),
+    });
+    return response.ok ? "sent" : "failed";
+  } catch { return "failed"; }
+}
+
+async function sendConfirmationEmail(booking: { email: string | null; customer_name: string; booking_date: string; booking_time: string; guests: number; table_numbers: string }) {
+  const { RESEND_API_KEY, BOOKING_EMAIL_FROM } = bindings();
+  if (!booking.email) return "missing_email";
+  if (!RESEND_API_KEY || !BOOKING_EMAIL_FROM) return "not_configured";
+  const date = new Date(`${booking.booking_date}T12:00:00Z`).toLocaleDateString("it-IT", { weekday: "long", day: "2-digit", month: "long", year: "numeric", timeZone: "Europe/Rome" });
+  const tables = booking.table_numbers.split(",").map((n) => `T${n}`).join(", ");
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: BOOKING_EMAIL_FROM,
+        to: [booking.email],
+        subject: "Prenotazione confermata · La Risata",
+        html: `<div style="font-family:Arial,sans-serif;color:black;max-width:560px;margin:auto"><h1 style="color:goldenrod">La Risata</h1><h2>Il tuo tavolo è confermato!</h2><p>Ciao ${escapeHtml(booking.customer_name)},</p><p>abbiamo confermato la tua prenotazione:</p><ul><li><b>Data:</b> ${date}</li><li><b>Orario:</b> ${booking.booking_time}</li><li><b>Persone:</b> ${booking.guests}</li><li><b>Tavolo:</b> ${tables}</li></ul><p>Ti aspettiamo!<br/>La Risata · Via Ortona 8, Pescara</p></div>`,
+      }),
+    });
+    return response.ok ? "sent" : "failed";
+  } catch { return "failed"; }
+}
+
 export const Route = createFileRoute("/api/booking")({
   server: {
     handlers: {
@@ -103,7 +148,7 @@ export const Route = createFileRoute("/api/booking")({
           return json({ error: "unauthorized" }, 401);
         }
         const result = await DB.prepare(
-          "SELECT id, customer_name, phone, email, booking_date, booking_time, guests, notes, status, created_at, table_id FROM bookings ORDER BY CASE WHEN booking_date >= date('now') THEN 0 ELSE 1 END, booking_date ASC, booking_time ASC, created_at ASC LIMIT 200",
+          "SELECT id, customer_name, phone, email, booking_date, booking_time, guests, notes, reservation_status AS status, table_numbers, created_at FROM bookings ORDER BY CASE WHEN booking_date >= date('now') THEN 0 ELSE 1 END, booking_date ASC, booking_time ASC, created_at ASC LIMIT 200",
         ).all();
         return json({ bookings: result.results ?? [] });
       },
@@ -144,17 +189,18 @@ export const Route = createFileRoute("/api/booking")({
           const time = typeof data.time === "string" ? data.time : "";
           const guests = Number(data.guests);
           const notes = typeof data.notes === "string" ? data.notes.trim() : "";
-          if (name.length < 2 || name.length > 80 || !/^[+\d\s().-]{6,24}$/.test(phone) || (email && (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) || !validDate(date) || !validSlot(date, time) || !Number.isInteger(guests) || guests < 1 || guests > 8 || notes.length > 500) {
+          if (name.length < 2 || name.length > 80 || !/^[+\d\s().-]{6,24}$/.test(phone) || (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || !validDate(date) || !validSlot(date, time) || !Number.isInteger(guests) || guests < 1 || guests > 8 || notes.length > 500) {
             return json({ error: "invalid_booking" }, 400);
           }
           const recent = await DB.prepare("SELECT COUNT(*) AS n FROM bookings WHERE ip_hash = ? AND created_at >= datetime('now', '-15 minutes')").bind(ipHash).first<{ n: number }>();
           if ((recent?.n ?? 0) >= 4) return json({ error: "rate_limited" }, 429);
           const startMinutes = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
           const inserted = await DB.prepare(
-            "INSERT INTO bookings (id, customer_name, phone, email, booking_date, booking_time, guests, notes, status, ip_hash) SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ? WHERE COALESCE((SELECT SUM(guests) FROM bookings WHERE booking_date = ? AND status IN ('pending', 'approved') AND (CAST(substr(booking_time, 1, 2) AS INTEGER) * 60 + CAST(substr(booking_time, 4, 2) AS INTEGER)) < ? AND (CAST(substr(booking_time, 1, 2) AS INTEGER) * 60 + CAST(substr(booking_time, 4, 2) AS INTEGER) + ?) > ?), 0) + ? <= ?",
-          ).bind(crypto.randomUUID(), name, phone, email || null, date, time, guests, notes || null, ipHash, date, startMinutes + BOOKING_DURATION_MINUTES, BOOKING_DURATION_MINUTES, startMinutes, guests, MAX_COVERS).run();
+            "INSERT INTO bookings (id, customer_name, phone, email, booking_date, booking_time, guests, notes, status, reservation_status, ip_hash) SELECT ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'pending', ? WHERE COALESCE((SELECT SUM(guests) FROM bookings WHERE booking_date = ? AND reservation_status IN ('pending', 'confirmed') AND (CAST(substr(booking_time, 1, 2) AS INTEGER) * 60 + CAST(substr(booking_time, 4, 2) AS INTEGER)) < ? AND (CAST(substr(booking_time, 1, 2) AS INTEGER) * 60 + CAST(substr(booking_time, 4, 2) AS INTEGER) + ?) > ?), 0) + ? <= ?",
+          ).bind(crypto.randomUUID(), name, phone, email, date, time, guests, notes || null, ipHash, date, startMinutes + BOOKING_DURATION_MINUTES, BOOKING_DURATION_MINUTES, startMinutes, guests, MAX_COVERS).run();
           if (!inserted.meta.changes) return json({ error: "slot_full" }, 409);
-          return json({ ok: true, message: "Richiesta inviata. La prenotazione sarà valida solo dopo la conferma di La Risata." }, 201);
+          const notificationStatus = await sendStaffBookingNotification({ customer_name: name, phone, email, booking_date: date, booking_time: time, guests, notes });
+          return json({ ok: true, notificationStatus, message: "Richiesta inviata! Ti invieremo un'email quando La Risata avrà confermato il tavolo." }, 201);
         }
 
         if (data.action === "login") {
@@ -179,32 +225,34 @@ export const Route = createFileRoute("/api/booking")({
           return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
         }
 
-        if (data.action === "assign_table") {
-          if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
-          const id = typeof data.id === "string" ? data.id : "";
-          const tableId = data.tableId === null ? null : Number(data.tableId);
-          if (!/^[0-9a-f-]{36}$/i.test(id) || (tableId !== null && (!Number.isInteger(tableId) || tableId < 1 || tableId > 15))) {
-            return json({ error: "invalid_assignment" }, 400);
-          }
-          const booking = await DB.prepare("SELECT booking_date, booking_time, status FROM bookings WHERE id = ?").bind(id).first<{ booking_date: string; booking_time: string; status: string }>();
-          if (!booking || booking.status === "rejected") return json({ error: "booking_not_assignable" }, 409);
-          if (tableId !== null) {
-            const conflict = await DB.prepare("SELECT id FROM bookings WHERE table_id = ? AND booking_date = ? AND booking_time = ? AND status IN ('pending','approved') AND id != ? LIMIT 1")
-              .bind(tableId, booking.booking_date, booking.booking_time, id).first<{ id: string }>();
-            if (conflict) return json({ error: "table_already_assigned" }, 409);
-          }
-          await DB.prepare("UPDATE bookings SET table_id = ?, updated_at = datetime('now') WHERE id = ?").bind(tableId, id).run();
-          return json({ ok: true, table_id: tableId });
-        }
-
-        if (data.action === "approve" || data.action === "reject") {
+        if (["confirm", "cancel", "arrive"].includes(data.action ?? "")) {
           if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
           const id = typeof data.id === "string" ? data.id : "";
           if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "invalid_id" }, 400);
-          const status = data.action === "approve" ? "approved" : "rejected";
-          const updated = await DB.prepare("UPDATE bookings SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = 'pending'").bind(status, id).run();
-          if (!updated.meta.changes) return json({ error: "booking_not_pending" }, 409);
-          return json({ ok: true, status });
+          const booking = await DB.prepare("SELECT id, customer_name, email, booking_date, booking_time, guests, reservation_status FROM bookings WHERE id = ?").bind(id).first<{ id: string; customer_name: string; email: string | null; booking_date: string; booking_time: string; guests: number; reservation_status: string }>();
+          if (!booking) return json({ error: "booking_not_found" }, 404);
+          if (data.action === "confirm") {
+            const tables = data.tableNumbers;
+            if (!Array.isArray(tables) || tables.length < 1 || tables.length > 15 || tables.some((n) => !Number.isInteger(n) || n < 1 || n > 15) || new Set(tables).size !== tables.length) return json({ error: "table_assignment_required" }, 400);
+            if (!["pending", "confirmed"].includes(booking.reservation_status)) return json({ error: "booking_not_pending" }, 409);
+            const startMinutes = Number(booking.booking_time.slice(0, 2)) * 60 + Number(booking.booking_time.slice(3, 5));
+            for (const table of tables) {
+              const conflict = await DB.prepare("SELECT id FROM bookings WHERE id != ? AND booking_date = ? AND reservation_status = 'confirmed' AND (CAST(substr(booking_time, 1, 2) AS INTEGER) * 60 + CAST(substr(booking_time, 4, 2) AS INTEGER)) < ? AND (CAST(substr(booking_time, 1, 2) AS INTEGER) * 60 + CAST(substr(booking_time, 4, 2) AS INTEGER) + 90) > ? AND instr(',' || COALESCE(table_numbers, '') || ',', ',' || ? || ',') > 0 LIMIT 1").bind(id, booking.booking_date, startMinutes + 90, startMinutes, table).first();
+              if (conflict) return json({ error: "table_already_assigned", table }, 409);
+            }
+            const assigned = tables.slice().sort((a, b) => a - b).join(",");
+            await DB.prepare("UPDATE bookings SET reservation_status = 'confirmed', status = 'approved', table_numbers = ?, updated_at = datetime('now') WHERE id = ?").bind(assigned, id).run();
+            const emailStatus = await sendConfirmationEmail({ ...booking, table_numbers: assigned });
+            return json({ ok: true, status: "confirmed", emailStatus });
+          }
+          if (data.action === "cancel") {
+            if (booking.reservation_status === "arrived") return json({ error: "booking_already_arrived" }, 409);
+            await DB.prepare("UPDATE bookings SET reservation_status = 'cancelled', status = 'rejected', updated_at = datetime('now') WHERE id = ?").bind(id).run();
+            return json({ ok: true, status: "cancelled" });
+          }
+          if (booking.reservation_status !== "confirmed") return json({ error: "booking_not_confirmed" }, 409);
+          await DB.prepare("UPDATE bookings SET reservation_status = 'arrived', updated_at = datetime('now') WHERE id = ?").bind(id).run();
+          return json({ ok: true, status: "arrived" });
         }
         return json({ error: "invalid_action" }, 400);
       },
