@@ -32,7 +32,7 @@ async function ensurePushTable(db: D1Database) {
 function base64Url(bytes: Uint8Array) {
   let binary = "";
   for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 
 function encodeJson(value: unknown) {
@@ -40,7 +40,7 @@ function encodeJson(value: unknown) {
 }
 
 function pemToBytes(pem: string) {
-  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g, "");
+  const clean = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const binary = atob(clean);
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
