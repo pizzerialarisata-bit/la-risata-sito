@@ -1,0 +1,115 @@
+name: Build La Risata Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "app/public/.well-known/assetlinks.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Cloudflare application
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: la-risata-staff-android-debug-keystore-v1
+
+      - name: Install Bubblewrap
+        run: npm install --global @bubblewrap/cli
+
+      - name: Wait for Cloudflare app and official icon
+        env:
+          APP_ORIGIN: https://larisatapescara.it
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            if curl --fail --silent --show-error "$APP_ORIGIN/app-icon.png" -o /tmp/la-risata-icon.png 2>/dev/null \
+              && file /tmp/la-risata-icon.png | grep -q "PNG image data"; then
+              echo "Cloudflare icon is available."
+              exit 0
+            fi
+            echo "Waiting for Cloudflare deployment ($attempt/36)..."
+            sleep 10
+          done
+          echo "Cloudflare did not publish /app-icon.png in time."
+          exit 1
+
+      - name: Generate Android Trusted Web Activity project
+        working-directory: android-twa
+        run: bubblewrap update --skipVersionUpgrade
+
+      - name: Build signed Android APK
+        working-directory: android-twa
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../artifacts
+          cp app/build/outputs/apk/debug/app-debug.apk ../artifacts/la-risata-staff.apk
+
+      - name: Generate Digital Asset Links for the APK
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          FINGERPRINT="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1)"
+          test -n "$FINGERPRINT"
+          mkdir -p app/public/.well-known artifacts
+          cat > app/public/.well-known/assetlinks.json <<EOF
+          [
+            {
+              "relation": ["delegate_permission/common.handle_all_urls"],
+              "target": {
+                "namespace": "android_app",
+                "package_name": "it.larisata.staff",
+                "sha256_cert_fingerprints": ["$FINGERPRINT"]
+              }
+            }
+          ]
+          EOF
+          printf '%s\n' "$FINGERPRINT" > artifacts/android-certificate-sha256.txt
+          cp app/public/.well-known/assetlinks.json artifacts/assetlinks.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/public/.well-known/assetlinks.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish Android TWA asset links"
+            git push origin "HEAD:main"
+          fi
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs artifacts/la-risata-staff.apk
+
+      - name: Upload APK and Android verification files
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-risata-android-apk
+          path: artifacts/*
+          if-no-files-found: error
+          retention-days: 30
