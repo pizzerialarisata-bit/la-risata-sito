@@ -28,6 +28,7 @@ type AppEnv = {
   BOOKING_SESSION_SECRET?: string;
   RESEND_API_KEY?: string;
   BOOKING_EMAIL_FROM?: string;
+  FCM_SERVICE_ACCOUNT_JSON?: string;
 };
 
 export function bindings(): AppEnv {
