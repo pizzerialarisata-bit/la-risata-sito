@@ -3,13 +3,18 @@ import { bindings } from "../lib/bindings.server";
 
 const COOKIE = "__Host-la-risata-booking";
 type RoomStatus = "free" | "occupied" | "reserved" | "cleaning";
-
+const TIMES = ["19:30", "21:00"];
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 }
 function sameOrigin(request: Request) {
   const origin = request.headers.get("Origin");
   return !origin || origin === new URL(request.url).origin;
+}
+function validDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T12:00:00Z");
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 function safeEqual(a: Uint8Array, b: Uint8Array) {
   if (a.byteLength !== b.byteLength) return false;
@@ -24,13 +29,16 @@ async function signSession(expiry: number, secret: string) {
 }
 async function hasSession(request: Request, secret: string) {
   const raw = request.headers.get("Cookie") ?? "";
-  const token = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  const token = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1);
   if (!token) return false;
   const [expiryText, signature] = token.split(".");
   const expiry = Number(expiryText);
   if (!Number.isSafeInteger(expiry) || expiry <= Math.floor(Date.now() / 1000) || !/^[a-f0-9]{64}$/.test(signature ?? "")) return false;
   const expected = await signSession(expiry, secret);
   return safeEqual(new TextEncoder().encode(signature), new TextEncoder().encode(expected));
+}
+function validSelection(date: unknown, time: unknown): date is string {
+  return typeof date === "string" && validDate(date) && typeof time === "string" && TIMES.includes(time);
 }
 
 export const Route = createFileRoute("/api/room")({
@@ -40,27 +48,37 @@ export const Route = createFileRoute("/api/room")({
         const { DB, BOOKING_SESSION_SECRET } = bindings();
         if (!DB) return json({ error: "database_unavailable" }, 503);
         if (!BOOKING_SESSION_SECRET || !(await hasSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
-        const result = await DB.prepare("SELECT id, status, guests, started_at, group_id, updated_at FROM room_tables ORDER BY id").all();
-        return json({ tables: result.results ?? [] });
+        const url = new URL(request.url);
+        const date = url.searchParams.get("date") ?? "";
+        const time = url.searchParams.get("time") ?? "";
+        if (!validSelection(date, time)) return json({ error: "invalid_date_or_time" }, 400);
+        const result = await DB.prepare(
+          "SELECT rt.id, rt.group_id, COALESCE(s.status, CASE WHEN b.id IS NOT NULL THEN 'reserved' ELSE 'free' END) AS status, COALESCE(s.guests, b.guests, 0) AS guests, s.started_at, b.customer_name, COALESCE(s.updated_at, rt.updated_at) AS updated_at FROM room_tables rt LEFT JOIN room_table_sessions s ON s.table_id = rt.id AND s.booking_date = ? AND s.booking_time = ? LEFT JOIN bookings b ON b.booking_date = ? AND b.booking_time = ? AND b.reservation_status IN ('confirmed','arrived') AND instr(',' || COALESCE(b.table_numbers, '') || ',', ',' || CAST(rt.id AS TEXT) || ',') > 0 ORDER BY rt.id"
+        ).bind(date, time, date, time).all();
+        const service = await DB.prepare("SELECT is_open FROM booking_service_status WHERE booking_date = ? AND booking_time = ?").bind(date, time).first<{ is_open: number }>();
+        return json({ tables: result.results ?? [], isOpen: service?.is_open === 1, date, time });
       },
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
         const length = Number(request.headers.get("Content-Length") ?? 0);
         if (length > 4096) return json({ error: "request_too_large" }, 413);
-        let data: { action?: string; id?: number; status?: RoomStatus; guests?: number; ids?: number[] };
+        let data: { action?: string; id?: number; status?: RoomStatus; guests?: number; ids?: number[]; bookingDate?: string; bookingTime?: string; isOpen?: boolean };
         try { data = await request.json() as typeof data; } catch { return json({ error: "invalid_json" }, 400); }
         const { DB, BOOKING_SESSION_SECRET } = bindings();
         if (!DB) return json({ error: "database_unavailable" }, 503);
         if (!BOOKING_SESSION_SECRET || !(await hasSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
 
         if (data.action === "update") {
-          const id = Number(data.id);
-          const status = data.status;
-          const guests = Number(data.guests ?? 0);
+          if (!validSelection(data.bookingDate, data.bookingTime)) return json({ error: "invalid_date_or_time" }, 400);
+          const id = Number(data.id), status = data.status, guests = Number(data.guests ?? 0);
           if (!Number.isInteger(id) || id < 1 || id > 15 || !["free", "occupied", "reserved", "cleaning"].includes(status ?? "") || !Number.isInteger(guests) || guests < 0 || guests > 4 || (status === "free" && guests !== 0)) return json({ error: "invalid_table_update" }, 400);
-          const result = await DB.prepare("UPDATE room_tables SET status = ?, guests = ?, started_at = CASE WHEN ? = 'occupied' AND status != 'occupied' THEN datetime('now') WHEN ? IN ('free','cleaning') THEN NULL ELSE started_at END, updated_at = datetime('now') WHERE id = ?").bind(status, guests, status, status, id).run();
-          if (!result.meta.changes) return json({ error: "table_not_found" }, 404);
+          await DB.prepare("INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, ?, ?, CASE WHEN ? = 'occupied' THEN datetime('now') ELSE NULL END, datetime('now')) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = excluded.status, guests = excluded.guests, started_at = CASE WHEN excluded.status = 'occupied' AND room_table_sessions.status != 'occupied' THEN datetime('now') WHEN excluded.status IN ('free','cleaning') THEN NULL ELSE room_table_sessions.started_at END, updated_at = datetime('now')").bind(data.bookingDate, data.bookingTime, id, status, guests, status).run();
           return json({ ok: true });
+        }
+        if (data.action === "service") {
+          if (!validSelection(data.bookingDate, data.bookingTime) || typeof data.isOpen !== "boolean") return json({ error: "invalid_service_status" }, 400);
+          await DB.prepare("INSERT INTO booking_service_status (booking_date, booking_time, is_open, updated_at) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(booking_date, booking_time) DO UPDATE SET is_open = excluded.is_open, updated_at = datetime('now')").bind(data.bookingDate, data.bookingTime, data.isOpen ? 1 : 0).run();
+          return json({ ok: true, isOpen: data.isOpen });
         }
         if (data.action === "merge") {
           const ids = data.ids;
