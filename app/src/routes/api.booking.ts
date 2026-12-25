@@ -134,8 +134,14 @@ async function sendConfirmationEmail(booking: { email: string | null; customer_n
         html: `<div style="font-family:Arial,sans-serif;color:black;max-width:560px;margin:auto"><h1 style="color:goldenrod">La Risata</h1><h2>Il tuo tavolo è confermato!</h2><p>Ciao ${escapeHtml(booking.customer_name)},</p><p>abbiamo confermato la tua prenotazione:</p><ul><li><b>Data:</b> ${date}</li><li><b>Orario:</b> ${booking.booking_time}</li><li><b>Persone:</b> ${booking.guests}</li><li><b>Tavolo:</b> ${tables}</li></ul><p>Ti aspettiamo!<br/>La Risata · Via Ortona 8, Pescara</p></div>`,
       }),
     });
-    return response.ok ? "sent" : "failed";
-  } catch { return "failed"; }
+    if (response.ok) return "sent";
+    const detail = await response.text().catch(() => "");
+    console.error("La Risata confirmation email failed", response.status, detail.slice(0, 1200));
+    return `failed: Resend HTTP ${response.status} — ${detail.slice(0, 500)}`;
+  } catch (error) {
+    console.error("La Risata confirmation email exception", error);
+    return `failed: ${error instanceof Error ? error.message : "errore di rete"}`;
+  }
 }
 
 export const Route = createFileRoute("/api/booking")({
