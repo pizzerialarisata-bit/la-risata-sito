@@ -21,33 +21,36 @@ type Section = "booking" | "room";
 
 const subscribeToNativeShell = () => () => undefined;
 const getNativeShellSnapshot = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("native") === "1";
-const getNativeShellServerSnapshot = () => false;
+const getPreviewModeSnapshot = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("preview") === "1";
+const getFalseServerSnapshot = () => false;
 
 function AppRoute() {
   const [section, setSection] = useState<Section>("booking");
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelp, setInstallHelp] = useState(false);
-  const nativeShell = useSyncExternalStore(subscribeToNativeShell, getNativeShellSnapshot, getNativeShellServerSnapshot);
+  const nativeShell = useSyncExternalStore(subscribeToNativeShell, getNativeShellSnapshot, getFalseServerSnapshot);
+  const previewMode = useSyncExternalStore(subscribeToNativeShell, getPreviewModeSnapshot, getFalseServerSnapshot);
+  const hideInstallControls = nativeShell || previewMode;
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
+    if (!previewMode && "serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
     const onInstall = (event: Event) => {
       event.preventDefault();
-      setInstallPrompt(event as InstallPromptEvent);
+      if (!hideInstallControls) setInstallPrompt(event as InstallPromptEvent);
     };
     const onStaffTab = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.data?.type !== "la-risata-staff-tab") return;
       if (event.data.section === "booking" || event.data.section === "room") setSection(event.data.section);
     };
-    window.addEventListener("beforeinstallprompt", onInstall);
+    if (!hideInstallControls) window.addEventListener("beforeinstallprompt", onInstall);
     window.addEventListener("message", onStaffTab);
     return () => {
       window.removeEventListener("beforeinstallprompt", onInstall);
       window.removeEventListener("message", onStaffTab);
     };
-  }, []);
+  }, [hideInstallControls, previewMode]);
 
   async function installApp() {
     if (!installPrompt) {
@@ -66,7 +69,7 @@ function AppRoute() {
           <img className="risata-app-mark" src="/app-icon.png" alt="La Risata" />
           <span><strong>LA RISATA</strong><small>STAFF APP · PESCARA</small></span>
         </a>
-        {!nativeShell && (
+        {!hideInstallControls && (
           <button className="risata-app-install" type="button" onClick={() => void installApp()}>
             <span aria-hidden="true">↓</span> INSTALLA APP
           </button>
@@ -99,7 +102,7 @@ function AppRoute() {
         />
       </section>
 
-      {!nativeShell && installHelp && (
+      {!hideInstallControls && installHelp && (
         <div className="risata-app-install-help" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
           <div>
             <button type="button" className="risata-app-help-close" onClick={() => setInstallHelp(false)} aria-label="Chiudi">×</button>
