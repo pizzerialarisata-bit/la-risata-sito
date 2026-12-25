@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/booking")({
   head: () => ({ meta: [
@@ -17,6 +17,8 @@ function localToday() {
 }
 
 function BookingPage() {
+  const location = useLocation();
+  if (location.pathname === "/booking/admin") return <Outlet />;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
