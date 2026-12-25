@@ -61,7 +61,12 @@ function BookingAdminPage() {
   function chosen(booking: Booking) { return selectedTables[booking.id] ?? (booking.table_numbers ? booking.table_numbers.split(",").map(Number).filter(Boolean) : []); }
   function toggleTable(id: string, number: number) { setSelectedTables((current) => { const selected = current[id] ?? []; return { ...current, [id]: selected.includes(number) ? selected.filter((n) => n !== number) : [...selected, number].sort((a,b) => a-b) }; }); }
   return <main className="booking-admin-page">
-    <header className="booking-admin-top"><Link to="/sala">← GESTIONE SALA</Link><span>LA RISATA · AREA RISERVATA</span></header>
+    <header className="booking-admin-top"><Link to="/sala" onClick={(event) => {
+      if (window.parent !== window) {
+        event.preventDefault();
+        window.parent.postMessage({ type: "la-risata-staff-tab", section: "room" }, window.location.origin);
+      }
+    }}>← GESTIONE SALA</Link><span>LA RISATA · AREA RISERVATA</span></header>
     {!authenticated ? <section className="booking-login-wrap"><div className="booking-login-card"><span className="booking-kicker">ACCESSO STAFF</span><h1>GESTIONE<br /><em>PRENOTAZIONI.</em></h1><p>Accedi per visualizzare le richieste e assegnare i tavoli.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="booking-error" role="alert">{error}</p>}<button className="booking-submit" type="submit" disabled={loading}>{loading ? "ATTENDI…" : "ACCEDI"}<span>↗</span></button></form></div></section> : <section className="booking-admin-content">
       <div className="booking-admin-heading"><div><span className="booking-kicker">LA RISATA · CONTROL ROOM</span><h1>LE PRENOTAZIONI<span className="booking-pending-count">{pendingCount} IN ATTESA</span></h1></div><button className="booking-logout" onClick={logout}>ESCI</button></div>
       <div className="booking-admin-filters"><button className={filter === "pending" ? "active" : ""} onClick={() => setFilter("pending")}>IN ATTESA</button><button className={filter === "confirmed" ? "active" : ""} onClick={() => setFilter("confirmed")}>CONFERMATE</button><button className={filter === "arrived" ? "active" : ""} onClick={() => setFilter("arrived")}>ARRIVATE</button><button className={filter === "cancelled" ? "active" : ""} onClick={() => setFilter("cancelled")}>ANNULLATE</button><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>TUTTE</button></div>

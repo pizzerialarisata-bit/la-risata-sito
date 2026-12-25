@@ -111,7 +111,12 @@ function RoomPage() {
   };
 
   return <main className="room-admin-page">
-    <header className="room-admin-top"><Link to="/">← SITO LA RISATA</Link><span>LA RISATA · AREA RISERVATA</span><Link to="/booking/admin">PRENOTAZIONI ↗</Link></header>
+    <header className="room-admin-top"><Link to="/">← SITO LA RISATA</Link><span>LA RISATA · AREA RISERVATA</span><Link to="/booking/admin" onClick={(event) => {
+      if (window.parent !== window) {
+        event.preventDefault();
+        window.parent.postMessage({ type: "la-risata-staff-tab", section: "booking" }, window.location.origin);
+      }
+    }}>PRENOTAZIONI ↗</Link></header>
     {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Un solo accesso condiviso per tutti i telefoni dello staff.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
       <div className="room-heading"><div><span className="room-kicker">LA RISATA · CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli · gestione condivisa in tempo reale</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
       <div className="room-session-controls"><label>DATA<input type="date" value={date} onChange={(event) => { setDate(event.target.value); setSelected([]); }} /></label><label>TURNO<select value={time} onChange={(event) => { setTime(event.target.value); setSelected([]); }}>{slots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select></label>{isMonday ? <div className="room-service-toggle"><span>SERVIZIO DEL LUNEDÌ · {isOpen ? "APERTO" : "CHIUSO"}</span><button type="button" disabled={busy} onClick={() => void toggleService()}>{isOpen ? "CHIUDI ENTRAMBI I TURNI" : "APRI ENTRAMBI I TURNI"}</button></div> : <div className="room-service-always"><span>SERVIZIO</span><strong>SEMPRE APERTO</strong></div>}</div>

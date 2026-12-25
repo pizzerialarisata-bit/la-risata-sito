@@ -1,0 +1,119 @@
+name: Build La Risata Staff APK
+
+on:
+  push:
+    branches:
+      - feature/la-risata-android-apk
+    paths:
+      - 'android/**'
+      - 'app/src/routes/app.tsx'
+      - 'app/src/styles.css'
+      - '.github/workflows/android-apk.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - 'app/src/routes/app.tsx'
+      - 'app/src/routes/booking.admin.tsx'
+      - 'app/src/routes/sala.tsx'
+      - 'app/src/styles.css'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Validate Cloudflare staff app
+        working-directory: app
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+
+      - name: Prepare official app icon
+        shell: bash
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          base64 --decode android/branding/la_risata_icon.png.b64 > android/app/src/main/res/drawable/la_risata_icon.png
+          file android/app/src/main/res/drawable/la_risata_icon.png
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        shell: bash
+        run: |
+          set -eu
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee gradle-build.log
+
+      - name: Verify APK exists
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: La-Risata-Staff-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Capture build diagnostics
+        if: always()
+        run: |
+          {
+            echo "## Android build diagnostics"
+            echo "Commit: $GITHUB_SHA"
+            echo "Runner: $RUNNER_OS"
+            java -version 2>&1 || true
+            gradle --version 2>&1 || true
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            file android/app/src/main/res/drawable/la_risata_icon.png 2>&1 || true
+            ls -lah android/app/build/outputs/apk/debug 2>&1 || true
+          } > android-build-diagnostics.txt
+          if [ -f android/gradle-build.log ]; then
+            cat android/gradle-build.log >> android-build-diagnostics.txt
+          fi
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: La-Risata-Android-Build-Diagnostics
+          path: android-build-diagnostics.txt
+          if-no-files-found: warn
+          retention-days: 14

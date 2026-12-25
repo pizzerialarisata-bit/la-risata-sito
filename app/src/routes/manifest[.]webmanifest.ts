@@ -15,7 +15,7 @@ const manifest = {
   orientation: "portrait",
   background_color: manifestBackgroundColor,
   theme_color: manifestThemeColor,
-  icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+  icons: [{ src: "/app-icon.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }],
 };
 
 export const Route = createFileRoute("/manifest.webmanifest")({
