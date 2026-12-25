@@ -1,18 +1,94 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CustomTemplate } from "@/layouts/custom";
-
-interface AppSearch {
-  preview: boolean;
-}
 
 export const Route = createFileRoute("/app")({
-  validateSearch: (search: Record<string, unknown>): AppSearch => ({
-    preview: search.preview === "1" || search.preview === true,
+  head: () => ({
+    meta: [
+      { title: "La Risata · App Staff" },
+      { name: "description", content: "Prenotazioni e gestione sala La Risata." },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
   }),
   component: AppRoute,
 });
 
+type InstallPromptEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
+type Section = "booking" | "room";
+
 function AppRoute() {
-  const { preview } = Route.useSearch();
-  return <CustomTemplate previewMode={preview} />;
+  const [section, setSection] = useState<Section>("booking");
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installHelp, setInstallHelp] = useState(false);
+
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+    const onInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", onInstall);
+    return () => window.removeEventListener("beforeinstallprompt", onInstall);
+  }, []);
+
+  async function installApp() {
+    if (!installPrompt) {
+      setInstallHelp(true);
+      return;
+    }
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  }
+
+  return (
+    <main className="risata-app-shell">
+      <header className="risata-app-header">
+        <a className="risata-app-brand" href="/app" aria-label="La Risata App">
+          <span className="risata-app-mark">LR</span>
+          <span><strong>LA RISATA</strong><small>STAFF APP · PESCARA</small></span>
+        </a>
+        <button className="risata-app-install" type="button" onClick={() => void installApp()}>
+          <span aria-hidden="true">↓</span> INSTALLA APP
+        </button>
+      </header>
+
+      <nav className="risata-app-tabs" aria-label="Sezioni app">
+        <button type="button" className={section === "booking" ? "active" : ""} aria-current={section === "booking" ? "page" : undefined} onClick={() => setSection("booking")}>
+          <span aria-hidden="true">▦</span><strong>PRENOTAZIONI</strong>
+        </button>
+        <button type="button" className={section === "room" ? "active" : ""} aria-current={section === "room" ? "page" : undefined} onClick={() => setSection("room")}>
+          <span aria-hidden="true">⌂</span><strong>SALA</strong>
+        </button>
+      </nav>
+
+      <section className="risata-app-view" aria-label={section === "booking" ? "Gestione prenotazioni" : "Gestione sala"}>
+        <iframe
+          key={section}
+          title={section === "booking" ? "Gestione prenotazioni La Risata" : "Gestione sala La Risata"}
+          src={section === "booking" ? "/booking/admin" : "/sala"}
+          allow="clipboard-read; clipboard-write"
+          loading="eager"
+        />
+      </section>
+
+      {installHelp && (
+        <div className="risata-app-install-help" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
+          <div>
+            <button type="button" className="risata-app-help-close" onClick={() => setInstallHelp(false)} aria-label="Chiudi">×</button>
+            <span>LA RISATA · STAFF APP</span>
+            <h2 id="install-help-title">Aggiungi al telefono</h2>
+            <p><strong>Android:</strong> apri il menu ⋮ di Chrome e scegli “Installa app” o “Aggiungi a schermata Home”.</p>
+            <p><strong>iPhone:</strong> tocca Condividi e poi “Aggiungi alla schermata Home”.</p>
+            <button type="button" onClick={() => setInstallHelp(false)}>HO CAPITO</button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
 }
