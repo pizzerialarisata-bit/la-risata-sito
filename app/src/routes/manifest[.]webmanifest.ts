@@ -10,8 +10,8 @@ const manifest = {
   scope: "/",
   display: "standalone",
   orientation: "portrait",
-  background_color: "#101111",
-  theme_color: "#111111",
+  background_color: "rgb(16, 17, 17)",
+  theme_color: "rgb(17, 17, 17)",
   icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
 };
 
