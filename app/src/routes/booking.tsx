@@ -30,8 +30,6 @@ function BookingPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const minDate = localToday();
-  const selectedDay = date ? new Date(`${date}T12:00:00Z`).getUTCDay() : -1;
-  const availableSlots = selectedDay === 1 ? [] : slots;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +41,7 @@ function BookingPage() {
       });
       const result = await response.json() as { ok?: boolean; message?: string; error?: string };
       if (!response.ok) {
-        const errors: Record<string, string> = { slot_full: "Questo orario non ha più posti disponibili. Scegli un altro orario.", rate_limited: "Hai inviato troppe richieste. Riprova tra qualche minuto.", booking_unavailable: "Il servizio prenotazioni non è ancora attivo. Contattaci telefonicamente.", invalid_booking: "Controlla i dati inseriti e riprova." };
+        const errors: Record<string, string> = { slot_full: "Questo orario non ha più posti disponibili. Scegli un altro orario.", rate_limited: "Hai inviato troppe richieste. Riprova tra qualche minuto.", booking_unavailable: "Il servizio prenotazioni non è ancora attivo. Contattaci telefonicamente.", service_closed: "Questo turno non è attualmente prenotabile. Scegli un altro orario o contattaci.", invalid_booking: "Controlla i dati inseriti e riprova." };
         throw new Error(errors[result.error ?? ""] ?? "Non è stato possibile inviare la richiesta. Riprova.");
       }
       setMessage(result.message ?? "Richiesta inviata.");
@@ -65,7 +63,7 @@ function BookingPage() {
           </aside>
           <label>Nome e cognome<input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Come ti chiami?" /></label>
           <div className="booking-fields-two"><label>Telefono<input required type="tel" autoComplete="tel" maxLength={24} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Il tuo numero" /></label><label>Email<input required type="email" autoComplete="email" maxLength={120} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@email.it" /></label></div>
-          <div className="booking-fields-two"><label>Data<input required type="date" min={minDate} value={date} onChange={(event) => { setDate(event.target.value); setTime("19:30"); }} /></label><label>Orario<select required disabled={selectedDay === 1} value={time} onChange={(event) => setTime(event.target.value)}>{availableSlots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select>{selectedDay === 1 && <small>Il lunedì siamo chiusi. Scegli un altro giorno.</small>}</label></div>
+          <div className="booking-fields-two"><label>Data<input required type="date" min={minDate} value={date} onChange={(event) => { setDate(event.target.value); setTime("19:30"); }} /></label><label>Orario<select required value={time} onChange={(event) => setTime(event.target.value)}>{slots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select></label></div>
           <label>Numero di persone<select value={guests} onChange={(event) => setGuests(event.target.value)}>{Array.from({ length: 8 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "persona" : "persone"}</option>)}</select></label>
           <p className="booking-privacy">Per gruppi superiori a 8 persone, <a href="tel:+390852195262" className="booking-contact-link">contattaci</a>.</p>
           <label>Note <small>(facoltative)</small><textarea maxLength={500} rows={3} value={notes} onChange={(event) => setNotes(event.target.value)} /></label>
