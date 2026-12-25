@@ -6,6 +6,8 @@ on:
       - feature/la-risata-android-apk
     paths:
       - 'android/**'
+      - 'app/src/routes/app.tsx'
+      - 'app/src/styles.css'
       - '.github/workflows/android-apk.yml'
   pull_request:
     branches:
