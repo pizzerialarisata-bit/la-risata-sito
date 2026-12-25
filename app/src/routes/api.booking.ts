@@ -47,8 +47,6 @@ function validDate(value: string) {
 
 function validSlot(date: string, time: string) {
   if (!TIME_SLOTS.includes(time)) return false;
-  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-  if (weekday === 1) return false;
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const today = `${parts.find((p) => p.type === "year")?.value}-${parts.find((p) => p.type === "month")?.value}-${parts.find((p) => p.type === "day")?.value}`;
   if (date === today) {
@@ -198,6 +196,8 @@ export const Route = createFileRoute("/api/booking")({
           if (name.length < 2 || name.length > 80 || !/^[+\d\s().-]{6,24}$/.test(phone) || (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || !validDate(date) || !validSlot(date, time) || !Number.isInteger(guests) || guests < 1 || guests > 8 || notes.length > 500) {
             return json({ error: "invalid_booking" }, 400);
           }
+          const service = await DB.prepare("SELECT is_open FROM booking_service_status WHERE booking_date = ? AND booking_time = ?").bind(date, time).first<{ is_open: number }>();
+          if (service?.is_open !== 1) return json({ error: "service_closed" }, 409);
           const recent = await DB.prepare("SELECT COUNT(*) AS n FROM bookings WHERE ip_hash = ? AND created_at >= datetime('now', '-15 minutes')").bind(ipHash).first<{ n: number }>();
           if ((recent?.n ?? 0) >= 4) return json({ error: "rate_limited" }, 429);
           const startMinutes = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
