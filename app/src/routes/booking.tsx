@@ -18,7 +18,6 @@ function localToday() {
 
 function BookingPage() {
   const location = useLocation();
-  if (location.pathname === "/booking/admin") return <Outlet />;
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -30,6 +29,8 @@ function BookingPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const minDate = localToday();
+
+  if (location.pathname === "/booking/admin") return <Outlet />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
