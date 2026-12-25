@@ -50,7 +50,7 @@ function AppRoute() {
     <main className="risata-app-shell">
       <header className="risata-app-header">
         <a className="risata-app-brand" href="/app" aria-label="La Risata App">
-          <span className="risata-app-mark">LR</span>
+          <img className="risata-app-mark" src="/app-icon.png" alt="La Risata" />
           <span><strong>LA RISATA</strong><small>STAFF APP · PESCARA</small></span>
         </a>
         <button className="risata-app-install" type="button" onClick={() => void installApp()}>
