@@ -52,7 +52,9 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee gradle-build.log
 
       - name: Verify APK exists
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
@@ -63,4 +65,30 @@ jobs:
           name: La-Risata-Staff-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Capture build diagnostics
+        if: always()
+        run: |
+          {
+            echo "## Android build diagnostics"
+            echo "Commit: $GITHUB_SHA"
+            echo "Runner: $RUNNER_OS"
+            java -version 2>&1 || true
+            gradle --version 2>&1 || true
+            echo "ANDROID_HOME=$ANDROID_HOME"
+            file android/app/src/main/res/drawable/la_risata_icon.png 2>&1 || true
+            ls -lah android/app/build/outputs/apk/debug 2>&1 || true
+          } > android-build-diagnostics.txt
+          if [ -f android/gradle-build.log ]; then
+            cat android/gradle-build.log >> android-build-diagnostics.txt
+          fi
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: La-Risata-Android-Build-Diagnostics
+          path: android-build-diagnostics.txt
+          if-no-files-found: warn
           retention-days: 14
