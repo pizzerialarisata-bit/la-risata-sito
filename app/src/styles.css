@@ -1398,3 +1398,87 @@ body::before {
   .room-service-toggle { grid-column:1 / -1; }
   .room-table-card strong { font-size:9px; }
 }
+
+
+/* LA RISATA — Sala Control Room: responsive refinement */
+.room-admin-page { overflow-x:clip; }
+.room-admin-page .room-content { width:min(1120px,100%); padding:clamp(22px,4vw,44px) clamp(12px,3vw,28px) 56px; }
+.room-admin-page .room-heading { align-items:center; gap:18px; padding:10px 0 24px; }
+.room-admin-page .room-heading h1 { margin:14px 0 9px; font-size:clamp(3rem,7vw,5.6rem); line-height:.88; }
+.room-admin-page .room-heading p { font-size:clamp(13px,1.5vw,16px); }
+.room-admin-page .room-logout { flex:0 0 auto; min-width:88px; min-height:42px; }
+.room-admin-page .room-session-controls {
+  width:100%; max-width:900px; min-width:0;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr) minmax(0,.9fr);
+  gap:12px; margin:18px auto; padding:14px;
+}
+.room-admin-page .room-session-controls label { min-width:0; }
+.room-admin-page .room-session-controls input,
+.room-admin-page .room-session-controls select {
+  display:block; width:100%; min-width:0; max-width:100%;
+  min-height:48px; padding:10px 12px; font-size:14px;
+}
+.room-admin-page .room-service-toggle { min-width:0; }
+.room-admin-page .room-service-toggle button { width:100%; min-height:48px; }
+.room-admin-page .room-stats { gap:10px; margin:22px auto 18px; max-width:900px; }
+.room-admin-page .room-stats>div { min-width:0; padding:14px 16px; }
+.room-admin-page .room-stats strong { font-size:clamp(28px,4vw,38px); }
+.room-admin-page .room-legend { max-width:900px; margin:18px auto; gap:10px 16px; }
+.room-admin-page .room-floor { width:100%; max-width:900px; margin:22px auto; padding:clamp(12px,2.5vw,24px); }
+.room-admin-page .room-pair { gap:10px; }
+.room-admin-page .room-table-card { min-width:0; min-height:108px; padding:10px 8px; overflow-wrap:anywhere; }
+.room-admin-page .room-table-number { font-size:25px; }
+.room-admin-page .room-table-card strong { line-height:1.25; }
+.room-admin-page .room-controls,
+.room-admin-page .room-editor { width:100%; max-width:900px; margin:16px auto; padding:clamp(14px,2.5vw,22px); }
+.room-admin-page .room-control-buttons { gap:8px; }
+.room-admin-page .room-control-buttons button { min-height:44px; padding:11px 14px; }
+.room-admin-page .room-editor-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.room-admin-page .room-editor-fields label { min-width:0; }
+.room-admin-page .room-editor-fields select { width:100%; min-width:0; }
+@media(max-width:700px) {
+  .room-admin-page .room-admin-top { min-height:58px; padding:15px 14px; }
+  .room-admin-page .room-content { padding:22px 12px 42px; }
+  .room-admin-page .room-heading { align-items:flex-start; padding:4px 0 16px; }
+  .room-admin-page .room-heading h1 { margin:12px 0 8px; font-size:clamp(2.9rem,13vw,4.5rem); }
+  .room-admin-page .room-heading p { max-width:27ch; font-size:13px; }
+  .room-admin-page .room-logout { min-width:68px; min-height:38px; padding:9px 10px; font-size:9px; }
+  .room-admin-page .room-session-controls {
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:10px; margin:14px 0; padding:12px;
+  }
+  .room-admin-page .room-session-controls input,
+  .room-admin-page .room-session-controls select { min-height:46px; padding:9px 8px; font-size:13px; }
+  .room-admin-page .room-session-controls select { text-overflow:ellipsis; }
+  .room-admin-page .room-service-toggle { grid-column:1 / -1; }
+  .room-admin-page .room-service-toggle button { min-height:46px; }
+  .room-admin-page .room-stats { gap:8px; margin:14px 0; }
+  .room-admin-page .room-stats>div { gap:4px; padding:11px 12px; }
+  .room-admin-page .room-stats strong { font-size:31px; }
+  .room-admin-page .room-stats span { font-size:8px; letter-spacing:.06em; }
+  .room-admin-page .room-legend { gap:9px 12px; margin:14px 0; font-size:8px; }
+  .room-admin-page .room-floor { margin:14px 0; padding:11px; }
+  .room-admin-page .room-entrance { margin-bottom:14px; padding:9px 12px; font-size:8px; }
+  .room-admin-page .room-pairs { gap:8px; }
+  .room-admin-page .room-pair { gap:8px; }
+  .room-admin-page .room-table-card { min-height:88px; gap:5px; padding:8px 5px; }
+  .room-admin-page .room-table-number { font-size:23px; }
+  .room-admin-page .room-table-card strong { font-size:8px; letter-spacing:.04em; }
+  .room-admin-page .room-table-card small { font-size:8px; letter-spacing:.04em; }
+  .room-admin-page .room-single { width:calc(50% - 4px); margin-top:9px; }
+  .room-admin-page .room-controls,
+  .room-admin-page .room-editor { margin:12px 0; padding:14px; }
+  .room-admin-page .room-controls p { font-size:12px; }
+  .room-admin-page .room-control-buttons { display:grid; grid-template-columns:1fr; }
+  .room-admin-page .room-control-buttons button { width:100%; min-height:43px; }
+  .room-admin-page .room-editor-fields { gap:9px; margin:14px 0; }
+  .room-admin-page .room-editor-fields select { min-height:44px; padding:9px 8px; }
+  .room-admin-page .room-group-note { font-size:9px; line-height:1.6; }
+}
+@media(max-width:360px) {
+  .room-admin-page .room-content { padding-inline:9px; }
+  .room-admin-page .room-session-controls { padding:9px; gap:8px; }
+  .room-admin-page .room-session-controls label { font-size:9px; }
+  .room-admin-page .room-stats>div { padding:9px; }
+  .room-admin-page .room-table-card { min-height:82px; }
+}
