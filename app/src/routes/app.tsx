@@ -19,6 +19,15 @@ type InstallPromptEvent = Event & {
 
 type Section = "booking" | "room";
 
+declare global {
+  interface Window {
+    LaRisataNative?: {
+      getFcmToken?: () => string;
+      requestNotificationPermission?: () => void;
+    };
+  }
+}
+
 const subscribeToNativeShell = () => () => undefined;
 const getNativeShellSnapshot = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("native") === "1";
 const getPreviewModeSnapshot = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("preview") === "1";
@@ -40,15 +49,38 @@ function AppRoute() {
       event.preventDefault();
       if (!hideInstallControls) setInstallPrompt(event as InstallPromptEvent);
     };
-    const onStaffTab = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.data?.type !== "la-risata-staff-tab") return;
-      if (event.data.section === "booking" || event.data.section === "room") setSection(event.data.section);
+    const registerNativePush = () => {
+      if (!nativeShell) return;
+      try { window.LaRisataNative?.requestNotificationPermission?.(); } catch { /* Native permission prompt is optional. */ }
+      let token = "";
+      try { token = window.LaRisataNative?.getFcmToken?.() ?? ""; } catch { /* Firebase may not be configured on this build yet. */ }
+      if (!token) return;
+      void fetch("/api/booking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "register_push",
+          pushToken: token,
+          deviceLabel: navigator.userAgent.slice(0, 120),
+        }),
+      }).catch(() => undefined);
     };
+    const onStaffMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === "la-risata-staff-tab" &&
+          (event.data.section === "booking" || event.data.section === "room")) {
+        setSection(event.data.section);
+      }
+      if (event.data?.type === "la-risata-staff-authenticated") registerNativePush();
+    };
+    const onNativePushToken = () => registerNativePush();
     if (!hideInstallControls) window.addEventListener("beforeinstallprompt", onInstall);
-    window.addEventListener("message", onStaffTab);
+    window.addEventListener("message", onStaffMessage);
+    window.addEventListener("la-risata-native-push-token", onNativePushToken);
     return () => {
       window.removeEventListener("beforeinstallprompt", onInstall);
-      window.removeEventListener("message", onStaffTab);
+      window.removeEventListener("message", onStaffMessage);
+      window.removeEventListener("la-risata-native-push-token", onNativePushToken);
     };
   }, [hideInstallControls, previewMode]);
 
