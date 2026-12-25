@@ -16,7 +16,7 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 public final class MainActivity extends Activity {
-    private static final String APP_URL = "https://larisatapescara.it/app";
+    private static final String APP_URL = "https://larisatapescara.it/app?native=1";
     private static final String APP_HOST = "larisatapescara.it";
     private WebView webView;
 
