@@ -91,6 +91,26 @@ jobs:
           set -o pipefail
           gradle --no-daemon --stacktrace :app:assembleDebug 2>&1 | tee gradle-build.log
 
+      - name: Verify APK signature and package metadata
+        shell: bash
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK"
+          /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump badging "$APK" | head -n 8
+
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p it.larisata.staff 1
+            sleep 5
+            adb shell dumpsys activity activities | grep -q 'it.larisata.staff'
+
       - name: Verify APK exists
         run: test -s android/app/build/outputs/apk/debug/app-debug.apk
 
