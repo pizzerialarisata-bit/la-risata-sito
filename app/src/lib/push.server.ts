@@ -132,7 +132,7 @@ export async function sendStaffBookingPush(db: D1Database, booking: BookingPush)
               data: { type: "new_booking", bookingDate: booking.booking_date, bookingTime: booking.booking_time },
               android: {
                 priority: "HIGH",
-                notification: { channel_id: "la_risata_bookings", click_action: "OPEN_LA_RISATA" },
+                notification: { channel_id: "la_risata_bookings" },
               },
             },
           }),
