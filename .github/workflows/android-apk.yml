@@ -55,6 +55,18 @@ jobs:
           base64 --decode android/branding/la_risata_icon.png.b64 > android/app/src/main/res/drawable/la_risata_icon.png
           file android/app/src/main/res/drawable/la_risata_icon.png
 
+      - name: Restore Firebase Android configuration
+        shell: bash
+        env:
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$FIREBASE_GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$FIREBASE_GOOGLE_SERVICES_JSON" > android/app/google-services.json
+            echo "Firebase Android configuration restored from repository secret."
+          else
+            echo "Firebase Android configuration not set; push token generation will remain inactive."
+          fi
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
