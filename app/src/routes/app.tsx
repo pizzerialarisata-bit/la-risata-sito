@@ -82,7 +82,7 @@ function AppRoute() {
       window.removeEventListener("message", onStaffMessage);
       window.removeEventListener("la-risata-native-push-token", onNativePushToken);
     };
-  }, [hideInstallControls, previewMode]);
+  }, [hideInstallControls, nativeShell, previewMode]);
 
   async function installApp() {
     if (!installPrompt) {
