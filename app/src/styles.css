@@ -1482,3 +1482,11 @@ body::before {
   .room-admin-page .room-stats>div { padding:9px; }
   .room-admin-page .room-table-card { min-height:82px; }
 }
+
+
+.room-service-always { display:grid; align-content:center; gap:7px; min-height:44px; color:var(--muted); font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.room-service-always strong { color:#c49a3a; font-size:12px; }
+@media(max-width:700px) {
+  .room-service-always { grid-column:1 / -1; grid-template-columns:auto 1fr; align-items:center; min-height:34px; }
+  .room-service-always strong { justify-self:end; }
+}
