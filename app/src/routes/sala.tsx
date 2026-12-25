@@ -48,7 +48,10 @@ function RoomPage() {
     } catch { setError("Non riesco a caricare i tavoli. Verifica il servizio e riprova."); }
     finally { setLoading(false); }
   }, [date, time]);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void refresh(); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [refresh]);
   useEffect(() => {
     if (!authenticated) return;
     const timer = window.setInterval(() => { void refresh(); }, 8000);
