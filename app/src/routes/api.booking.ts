@@ -220,7 +220,12 @@ export const Route = createFileRoute("/api/booking")({
           ).bind(crypto.randomUUID(), name, phone, email, date, time, guests, notes || null, ipHash, date, startMinutes + BOOKING_DURATION_MINUTES, BOOKING_DURATION_MINUTES, startMinutes, guests, MAX_COVERS).run();
           if (!inserted.meta.changes) return json({ error: "slot_full" }, 409);
           const notificationStatus = await sendStaffBookingNotification({ customer_name: name, phone, email, booking_date: date, booking_time: time, guests, notes });
-          const pushStatus = await sendStaffBookingPush(DB, { customer_name: name, booking_date: date, booking_time: time, guests });
+          let pushStatus = "failed";
+          try {
+            pushStatus = await sendStaffBookingPush(DB, { customer_name: name, booking_date: date, booking_time: time, guests });
+          } catch (error) {
+            console.error("La Risata staff push notification exception", error instanceof Error ? error.message : "unknown");
+          }
           return json({ ok: true, notificationStatus, pushStatus, message: "Richiesta inviata! Ti invieremo un'email quando La Risata avrà confermato il tavolo." }, 201);
         }
 
