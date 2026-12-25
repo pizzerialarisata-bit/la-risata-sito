@@ -34,8 +34,16 @@ function AppRoute() {
       event.preventDefault();
       setInstallPrompt(event as InstallPromptEvent);
     };
+    const onStaffTab = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== "la-risata-staff-tab") return;
+      if (event.data.section === "booking" || event.data.section === "room") setSection(event.data.section);
+    };
     window.addEventListener("beforeinstallprompt", onInstall);
-    return () => window.removeEventListener("beforeinstallprompt", onInstall);
+    window.addEventListener("message", onStaffTab);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onInstall);
+      window.removeEventListener("message", onStaffTab);
+    };
   }, []);
 
   async function installApp() {
