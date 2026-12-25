@@ -34,6 +34,9 @@ function BookingAdminPage() {
       if (!response.ok) throw new Error("Impossibile caricare le prenotazioni.");
       const data = await response.json() as { bookings: Booking[] };
       setBookings(data.bookings); setAuthenticated(true); setError("");
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: "la-risata-staff-authenticated" }, window.location.origin);
+      }
     } catch { setError("Servizio non disponibile. Riprova tra poco."); }
     finally { setLoading(false); }
   }, []);
