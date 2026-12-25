@@ -49,7 +49,7 @@ function BookingAdminPage() {
     setBusyId(id); setError(""); setNotice("");
     try {
       const result = await api(action, { id, ...(tableNumbers ? { tableNumbers } : {}) });
-      if (action === "confirm") setNotice(result.emailStatus === "sent" ? "Prenotazione confermata: email inviata al cliente." : result.emailStatus === "failed" ? "Prenotazione confermata, ma l'invio email non è riuscito. Verifica la configurazione del servizio email." : "Prenotazione confermata e tavolo assegnato. Per inviare automaticamente l'email, configura il servizio email nelle impostazioni del sito.");
+      if (action === "confirm") setNotice(result.emailStatus === "sent" ? "Prenotazione confermata: email inviata al cliente." : result.emailStatus?.startsWith("failed:") ? `Prenotazione confermata, ma email NON inviata. Dettaglio tecnico: ${result.emailStatus.slice(8)}` : result.emailStatus === "failed" ? "Prenotazione confermata, ma l'invio email non è riuscito. Controlla i log Cloudflare." : result.emailStatus === "not_configured" ? "Prenotazione confermata, ma email non inviata: mancano RESEND_API_KEY o BOOKING_EMAIL_FROM su Cloudflare." : result.emailStatus === "missing_email" ? "Prenotazione confermata, ma il cliente non ha un indirizzo email." : "Prenotazione confermata. Stato email non riconosciuto: controlla i log Cloudflare.");
       else setNotice(action === "cancel" ? "Prenotazione annullata." : "Cliente segnato come arrivato.");
       await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "Non è stato possibile aggiornare la prenotazione."); }
