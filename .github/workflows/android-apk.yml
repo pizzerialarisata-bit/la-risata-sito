@@ -112,6 +112,19 @@ jobs:
           /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --verbose --print-certs "$APK"
           /usr/local/lib/android/sdk/build-tools/35.0.0/aapt dump badging "$APK" | head -n 8
 
+      # Publish the APK before the emulator smoke test so an emulator startup
+      # failure cannot prevent the already-built APK from being downloadable.
+      - name: Verify APK exists
+        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: La-Risata-Staff-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -123,17 +136,6 @@ jobs:
             adb shell monkey -p it.larisata.staff 1
             sleep 5
             adb shell dumpsys activity activities | grep -q 'it.larisata.staff'
-
-      - name: Verify APK exists
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: La-Risata-Staff-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
 
       - name: Capture build diagnostics
         if: always()
