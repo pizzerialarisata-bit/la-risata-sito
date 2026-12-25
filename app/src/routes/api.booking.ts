@@ -252,7 +252,7 @@ export const Route = createFileRoute("/api/booking")({
           }
           const token = typeof data.pushToken === "string" ? data.pushToken.trim() : "";
           const deviceLabel = typeof data.deviceLabel === "string" ? data.deviceLabel.slice(0, 120) : "";
-          if (token.length < 20 || token.length > 8192 || /[\u0000-\u001f]/.test(token)) {
+          if (token.length < 20 || token.length > 8192 || [...token].some((char) => char.charCodeAt(0) < 32)) {
             return json({ error: "invalid_push_token" }, 400);
           }
           try {
