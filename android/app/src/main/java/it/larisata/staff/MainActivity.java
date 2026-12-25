@@ -150,7 +150,7 @@ public final class MainActivity extends Activity {
                 return;
             }
 
-            FirebaseMessaging.getInstance(app).getToken().addOnCompleteListener(this, task -> {
+            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(this, task -> {
                 try {
                     if (!task.isSuccessful() || task.getResult() == null) {
                         Log.e(TAG, "Firebase registration token unavailable.", task.getException());
