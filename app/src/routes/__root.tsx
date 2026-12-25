@@ -56,7 +56,7 @@ function buildHead(meta: AppMeta) {
       { title },
       { name: "description", content: description },
       { name: "author", content: "La Risata" },
-      { name: "theme-color", content: "#111111" },
+      { name: "theme-color", content: "rgb(17, 17, 17)" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { property: "og:title", content: title },
