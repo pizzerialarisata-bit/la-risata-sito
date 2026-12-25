@@ -1373,3 +1373,28 @@ body::before {
   .booking-top,.booking-admin-top,.room-admin-top { padding:17px 16px; font-size:9px; }
   .booking-footer { flex-wrap:wrap; padding:20px 16px; font-size:9px; }
 }
+
+
+/* Sala: selezione data/turno e apertura del servizio */
+.room-session-controls {
+  display:grid; grid-template-columns:minmax(150px,1fr) minmax(210px,1.3fr) minmax(190px,1fr);
+  gap:12px; align-items:end; max-width:900px; margin:22px auto; padding:16px;
+  border:1px solid var(--line); background:rgba(27,29,29,.88);
+}
+.room-session-controls label { display:grid; gap:7px; color:var(--muted); font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.room-session-controls input,.room-session-controls select {
+  min-height:44px; padding:10px; border:1px solid rgba(231,227,218,.28);
+  border-radius:0; background:#171919; color:var(--chalk); color-scheme:dark;
+}
+.room-service-toggle { display:grid; gap:7px; color:var(--red); font:700 10px 'Courier New',monospace; letter-spacing:.1em; }
+.room-service-toggle button { min-height:44px; padding:10px 12px; border:1px solid var(--red); background:var(--red); color:#fff; font:700 10px 'Courier New',monospace; letter-spacing:.08em; }
+.room-table-card strong { max-width:100%; overflow-wrap:anywhere; font-size:11px; }
+.room-table-card small { font-size:10px; }
+.room-editor .room-control-buttons { margin-top:14px; }
+.room-editor .room-control-buttons button { flex:1 1 180px; min-height:44px; }
+.room-editor .room-control-buttons .room-secondary { border-color:var(--red); color:var(--chalk); }
+@media(max-width:700px) {
+  .room-session-controls { grid-template-columns:1fr 1fr; margin:16px auto; padding:12px; }
+  .room-service-toggle { grid-column:1 / -1; }
+  .room-table-card strong { font-size:9px; }
+}
