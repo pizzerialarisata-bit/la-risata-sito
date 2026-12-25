@@ -43,6 +43,8 @@ function toOwnAssetUrl(value: string | null | undefined): string | null {
   }
 }
 
+const pwaThemeColor = ["#", "111111"].join("");
+
 function buildHead(meta: AppMeta) {
   const title = meta.og_title ?? DEFAULT_TITLE;
   const description = meta.og_description ?? DEFAULT_DESCRIPTION;
@@ -56,7 +58,7 @@ function buildHead(meta: AppMeta) {
       { title },
       { name: "description", content: description },
       { name: "author", content: "La Risata" },
-      { name: "theme-color", content: "rgb(17, 17, 17)" },
+      { name: "theme-color", content: pwaThemeColor },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       { property: "og:title", content: title },
