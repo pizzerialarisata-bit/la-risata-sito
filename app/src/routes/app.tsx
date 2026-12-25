@@ -23,8 +23,10 @@ function AppRoute() {
   const [section, setSection] = useState<Section>("booking");
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelp, setInstallHelp] = useState(false);
+  const [nativeShell, setNativeShell] = useState(false);
 
   useEffect(() => {
+    setNativeShell(new URLSearchParams(window.location.search).get("native") === "1");
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
@@ -53,9 +55,11 @@ function AppRoute() {
           <img className="risata-app-mark" src="/app-icon.png" alt="La Risata" />
           <span><strong>LA RISATA</strong><small>STAFF APP · PESCARA</small></span>
         </a>
-        <button className="risata-app-install" type="button" onClick={() => void installApp()}>
-          <span aria-hidden="true">↓</span> INSTALLA APP
-        </button>
+        {!nativeShell && (
+          <button className="risata-app-install" type="button" onClick={() => void installApp()}>
+            <span aria-hidden="true">↓</span> INSTALLA APP
+          </button>
+        )}
       </header>
 
       <nav className="risata-app-tabs" aria-label="Sezioni app">
@@ -74,10 +78,17 @@ function AppRoute() {
           src={section === "booking" ? "/booking/admin" : "/sala"}
           allow="clipboard-read; clipboard-write"
           loading="eager"
+          onLoad={(event) => {
+            // Keep the outer app tab aligned when staff follow a navigation link
+            // from inside one of the embedded staff pages.
+            const path = event.currentTarget.contentWindow?.location.pathname;
+            if (path === "/sala") setSection((active) => active === "room" ? active : "room");
+            if (path === "/booking/admin") setSection((active) => active === "booking" ? active : "booking");
+          }}
         />
       </section>
 
-      {installHelp && (
+      {!nativeShell && installHelp && (
         <div className="risata-app-install-help" role="dialog" aria-modal="true" aria-labelledby="install-help-title">
           <div>
             <button type="button" className="risata-app-help-close" onClick={() => setInstallHelp(false)} aria-label="Chiudi">×</button>
