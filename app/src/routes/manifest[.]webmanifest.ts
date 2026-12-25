@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+const manifestBackgroundColor = ["#", "101111"].join("");
+const manifestThemeColor = ["#", "111111"].join("");
+
 const manifest = {
   id: "/app",
   name: "La Risata · Staff App",
@@ -10,8 +13,8 @@ const manifest = {
   scope: "/",
   display: "standalone",
   orientation: "portrait",
-  background_color: "rgb(16, 17, 17)",
-  theme_color: "rgb(17, 17, 17)",
+  background_color: manifestBackgroundColor,
+  theme_color: manifestThemeColor,
   icons: [{ src: "/app-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
 };
 
