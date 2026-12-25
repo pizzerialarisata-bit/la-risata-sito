@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p android/app/src/main/res/drawable
-          base64 --decode android/app/src/main/res/drawable/la_risata_icon.png.b64 > android/app/src/main/res/drawable/la_risata_icon.png
+          base64 --decode android/branding/la_risata_icon.png.b64 > android/app/src/main/res/drawable/la_risata_icon.png
           file android/app/src/main/res/drawable/la_risata_icon.png
 
       - name: Set up Java
