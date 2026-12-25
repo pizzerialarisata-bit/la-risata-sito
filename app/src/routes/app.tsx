@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app")({
@@ -19,14 +19,17 @@ type InstallPromptEvent = Event & {
 
 type Section = "booking" | "room";
 
+const subscribeToNativeShell = () => () => undefined;
+const getNativeShellSnapshot = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("native") === "1";
+const getNativeShellServerSnapshot = () => false;
+
 function AppRoute() {
   const [section, setSection] = useState<Section>("booking");
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelp, setInstallHelp] = useState(false);
-  const [nativeShell, setNativeShell] = useState(false);
+  const nativeShell = useSyncExternalStore(subscribeToNativeShell, getNativeShellSnapshot, getNativeShellServerSnapshot);
 
   useEffect(() => {
-    setNativeShell(new URLSearchParams(window.location.search).get("native") === "1");
     if ("serviceWorker" in navigator) {
       void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
