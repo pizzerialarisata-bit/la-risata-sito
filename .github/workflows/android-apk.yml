@@ -11,6 +11,7 @@ on:
       - 'app/src/routes/booking.tsx'
       - 'app/src/routes/booking.admin.tsx'
       - 'app/src/routes/sala.tsx'
+      - 'app/src/lib/**'
       - 'app/src/styles.css'
       - '.github/workflows/android-apk.yml'
   pull_request:
