@@ -55,8 +55,13 @@ export const Route = createFileRoute("/api/room")({
         const result = await DB.prepare(
           "SELECT rt.id, rt.group_id, COALESCE(s.status, CASE WHEN b.id IS NOT NULL THEN 'reserved' ELSE 'free' END) AS status, COALESCE(s.guests, b.guests, 0) AS guests, s.started_at, CASE WHEN s.status = 'free' THEN NULL ELSE b.customer_name END AS customer_name, COALESCE(s.updated_at, rt.updated_at) AS updated_at FROM room_tables rt LEFT JOIN room_table_sessions s ON s.table_id = rt.id AND s.booking_date = ? AND s.booking_time = ? LEFT JOIN bookings b ON b.booking_date = ? AND b.booking_time = ? AND b.reservation_status IN ('confirmed','arrived') AND instr(',' || COALESCE(b.table_numbers, '') || ',', ',' || CAST(rt.id AS TEXT) || ',') > 0 ORDER BY rt.id"
         ).bind(date, time, date, time).all();
-        const service = await DB.prepare("SELECT is_open FROM booking_service_status WHERE booking_date = ? AND booking_time = ?").bind(date, time).first<{ is_open: number }>();
-        return json({ tables: result.results ?? [], isOpen: service?.is_open === 1, date, time });
+        const isMonday = new Date(date + "T12:00:00Z").getUTCDay() === 1;
+        let isOpen = true;
+        if (isMonday) {
+          const service = await DB.prepare("SELECT COUNT(*) AS shifts, MIN(is_open) AS is_open FROM booking_service_status WHERE booking_date = ?").bind(date).first<{ shifts: number; is_open: number | null }>();
+          isOpen = service?.shifts === 2 && service.is_open === 1;
+        }
+        return json({ tables: result.results ?? [], isOpen, isMonday, date, time });
       },
       POST: async ({ request }) => {
         if (!sameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
@@ -76,9 +81,10 @@ export const Route = createFileRoute("/api/room")({
           return json({ ok: true });
         }
         if (data.action === "service") {
-          if (!validSelection(data.bookingDate, data.bookingTime) || typeof data.isOpen !== "boolean") return json({ error: "invalid_service_status" }, 400);
-          await DB.prepare("INSERT INTO booking_service_status (booking_date, booking_time, is_open, updated_at) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(booking_date, booking_time) DO UPDATE SET is_open = excluded.is_open, updated_at = datetime('now')").bind(data.bookingDate, data.bookingTime, data.isOpen ? 1 : 0).run();
-          return json({ ok: true, isOpen: data.isOpen });
+          if (!validSelection(data.bookingDate, data.bookingTime) || typeof data.isOpen !== "boolean" || new Date(data.bookingDate + "T12:00:00Z").getUTCDay() !== 1) return json({ error: "invalid_service_status" }, 400);
+          const value = data.isOpen ? 1 : 0;
+          await DB.batch(TIMES.map((slot) => DB.prepare("INSERT INTO booking_service_status (booking_date, booking_time, is_open, updated_at) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(booking_date, booking_time) DO UPDATE SET is_open = excluded.is_open, updated_at = datetime('now')").bind(data.bookingDate, slot, value)));
+          return json({ ok: true, isOpen: data.isOpen, shifts: TIMES });
         }
         if (data.action === "merge") {
           const ids = data.ids;
