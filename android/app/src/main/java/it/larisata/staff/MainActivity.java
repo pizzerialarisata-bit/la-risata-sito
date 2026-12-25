@@ -6,16 +6,17 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Window;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -23,18 +24,23 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import org.json.JSONObject;
 
 public final class MainActivity extends Activity {
+    private static final String TAG = "LaRisataStaff";
     private static final String APP_URL = "https://larisatapescara.it/app?native=1";
     private static final String APP_HOST = "larisatapescara.it";
     static final String PUSH_CHANNEL_ID = "la_risata_bookings";
     private static final String PREFS = "la_risata_staff";
     private static final int NOTIFICATION_PERMISSION_REQUEST = 4201;
+
     private static volatile MainActivity current;
     private WebView webView;
+    private boolean firebaseInitializationAttempted;
+    private boolean webViewRestarted;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,12 +52,18 @@ public final class MainActivity extends Activity {
         window.setNavigationBarColor(Color.BLACK);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
 
-        webView = new WebView(this);
-        webView.setBackgroundColor(Color.BLACK);
-        WebSettings settings = webView.getSettings();
+        createNotificationChannel();
+        setupWebView();
+    }
+
+    private void setupWebView() {
+        WebView nextWebView = new WebView(this);
+        webView = nextWebView;
+        nextWebView.setBackgroundColor(Color.BLACK);
+
+        WebSettings settings = nextWebView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
         settings.setLoadsImagesAutomatically(true);
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
@@ -59,13 +71,14 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setMediaPlaybackRequiresUserGesture(true);
+
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
-        cookies.setAcceptThirdPartyCookies(webView, false);
-        webView.addJavascriptInterface(new StaffBridge(), "LaRisataNative");
+        cookies.setAcceptThirdPartyCookies(nextWebView, false);
+        nextWebView.addJavascriptInterface(new StaffBridge(), "LaRisataNative");
+        nextWebView.setWebChromeClient(new WebChromeClient());
 
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient() {
+        nextWebView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -76,7 +89,8 @@ public final class MainActivity extends Activity {
                 }
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                } catch (Exception ignored) {
+                } catch (Exception error) {
+                    Log.w(TAG, "Unable to open external link: " + uri, error);
                     Toast.makeText(MainActivity.this, "Link non disponibile", Toast.LENGTH_SHORT).show();
                 }
                 return true;
@@ -87,38 +101,72 @@ public final class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 String token = getFcmToken(MainActivity.this);
                 if (!token.isEmpty()) dispatchFcmTokenToWeb(token);
+                initializeFirebaseMessagingSafely();
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
                 if (request.isForMainFrame()) {
+                    Log.e(TAG, "Main page load failed: " + error.getDescription());
                     Toast.makeText(MainActivity.this, "Connessione non disponibile. Controlla Internet e riprova.", Toast.LENGTH_LONG).show();
                 }
             }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                Log.e(TAG, "WebView renderer exited. crashed=" + detail.didCrash()
+                    + ", priority=" + detail.rendererPriorityAtExit());
+
+                if (view != webView) return true;
+                view.setWebChromeClient(null);
+                view.setWebViewClient(null);
+                view.removeJavascriptInterface("LaRisataNative");
+                view.destroy();
+                webView = null;
+
+                if (!webViewRestarted && !isFinishing() && !isDestroyed()) {
+                    webViewRestarted = true;
+                    Toast.makeText(MainActivity.this, "La schermata si sta riavviando. Riprova tra un momento.", Toast.LENGTH_LONG).show();
+                    setupWebView();
+                } else {
+                    Toast.makeText(MainActivity.this, "La schermata non è disponibile. Chiudi e riapri La Risata Staff.", Toast.LENGTH_LONG).show();
+                }
+                return true;
+            }
         });
 
-        setContentView(webView);
-        createNotificationChannel();
-        initializeFirebaseMessaging();
-
-        if (savedInstanceState == null) {
-            webView.loadUrl(APP_URL);
-        } else {
-            webView.restoreState(savedInstanceState);
-        }
+        setContentView(nextWebView);
+        nextWebView.loadUrl(APP_URL);
     }
 
-    private void initializeFirebaseMessaging() {
+    private void initializeFirebaseMessagingSafely() {
+        if (firebaseInitializationAttempted) return;
+        firebaseInitializationAttempted = true;
+
         try {
-            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
-                if (!task.isSuccessful() || task.getResult() == null) return;
-                saveFcmToken(this, task.getResult());
-                dispatchFcmTokenToWeb(task.getResult());
+            FirebaseApp app = FirebaseApp.initializeApp(getApplicationContext());
+            if (app == null) {
+                Log.e(TAG, "Firebase default app is not configured; staff web app remains available.");
+                return;
+            }
+
+            FirebaseMessaging.getInstance(app).getToken().addOnCompleteListener(this, task -> {
+                try {
+                    if (!task.isSuccessful() || task.getResult() == null) {
+                        Log.e(TAG, "Firebase registration token unavailable.", task.getException());
+                        return;
+                    }
+                    String token = task.getResult();
+                    saveFcmToken(MainActivity.this, token);
+                    dispatchFcmTokenToWeb(token);
+                    Log.i(TAG, "Firebase registration token acquired.");
+                } catch (RuntimeException error) {
+                    Log.e(TAG, "Unable to process Firebase registration token.", error);
+                }
             });
-        } catch (IllegalStateException ignored) {
-            // Firebase config is added to the Android project when the Firebase project is ready.
-        } catch (RuntimeException ignored) {
-            // Keep the staff app usable even when push setup is not yet complete.
+        } catch (RuntimeException | LinkageError error) {
+            // A Firebase configuration problem must never close the staff booking app.
+            Log.e(TAG, "Firebase initialization failed; staff web app will stay available.", error);
         }
     }
 
@@ -158,8 +206,9 @@ public final class MainActivity extends Activity {
         if (activity == null || activity.webView == null || token == null || token.isEmpty()) return;
         final String tokenJson = JSONObject.quote(token);
         activity.runOnUiThread(() -> {
-            if (activity.webView == null) return;
-            activity.webView.evaluateJavascript(
+            WebView target = activity.webView;
+            if (target == null || activity.isFinishing() || activity.isDestroyed()) return;
+            target.evaluateJavascript(
                 "window.dispatchEvent(new CustomEvent('la-risata-native-push-token',{detail:{token:" + tokenJson + "}}));",
                 null
             );

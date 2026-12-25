@@ -153,14 +153,40 @@ jobs:
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 34
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
           script: |
+            set +e
+            adb logcat -c
             adb install android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell monkey -p it.larisata.staff 1
-            sleep 5
-            adb shell dumpsys activity activities | grep -q 'it.larisata.staff'
+            install_status=$?
+            if [ "$install_status" -eq 0 ]; then
+              adb shell monkey -p it.larisata.staff 1
+              sleep 10
+            fi
+            adb logcat -d -t 5000 > android-logcat.txt
+            if [ "$install_status" -ne 0 ]; then
+              echo "APK installation failed on emulator."
+              exit "$install_status"
+            fi
+            if ! adb shell pidof it.larisata.staff >/dev/null 2>&1; then
+              echo "La Risata Staff process exited after launch. Recent Android logs:"
+              grep -E "FATAL EXCEPTION|AndroidRuntime|LaRisataStaff|chromium|crash" android-logcat.txt | tail -n 160 || true
+              exit 1
+            fi
+            echo "La Risata Staff process remained active after launch."
+
+      - name: Upload emulator logcat
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: La-Risata-Android-Logcat
+          path: android-logcat.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Capture build diagnostics
         if: always()
