@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { bindings } from "../lib/bindings.server";
+import { registerStaffPushDevice, sendStaffBookingPush } from "../lib/push.server";
 
 type BookingInput = {
   action?: string;
@@ -13,6 +14,8 @@ type BookingInput = {
   password?: string;
   id?: string;
   tableNumbers?: number[];
+  pushToken?: string;
+  deviceLabel?: string;
 };
 
 const COOKIE = "__Host-la-risata-booking";
@@ -111,8 +114,14 @@ async function sendStaffBookingNotification(booking: { customer_name: string; ph
         html: `<div style="font-family:Arial,sans-serif;color:black;max-width:560px;margin:auto"><h1 style="color:goldenrod">La Risata</h1><h2>Nuova richiesta sala</h2><ul><li><b>Nome:</b> ${escapeHtml(booking.customer_name)}</li><li><b>Telefono:</b> ${escapeHtml(booking.phone)}</li><li><b>Email cliente:</b> ${escapeHtml(booking.email)}</li><li><b>Data:</b> ${date}</li><li><b>Orario:</b> ${escapeHtml(booking.booking_time)}</li><li><b>Persone:</b> ${booking.guests}</li><li><b>Note:</b> ${escapeHtml(booking.notes || "Nessuna")}</li></ul><p>Apri la gestione sala per assegnare il tavolo e confermare.</p></div>`,
       }),
     });
-    return response.ok ? "sent" : "failed";
-  } catch { return "failed"; }
+    if (response.ok) return "sent";
+    const detail = await response.text().catch(() => "");
+    console.error("La Risata staff notification failed", response.status, detail.slice(0, 1000));
+    return "failed";
+  } catch (error) {
+    console.error("La Risata staff notification exception", error instanceof Error ? error.message : "unknown");
+    return "failed";
+  }
 }
 
 async function sendConfirmationEmail(booking: { email: string | null; customer_name: string; booking_date: string; booking_time: string; guests: number; table_numbers: string }) {
@@ -211,7 +220,8 @@ export const Route = createFileRoute("/api/booking")({
           ).bind(crypto.randomUUID(), name, phone, email, date, time, guests, notes || null, ipHash, date, startMinutes + BOOKING_DURATION_MINUTES, BOOKING_DURATION_MINUTES, startMinutes, guests, MAX_COVERS).run();
           if (!inserted.meta.changes) return json({ error: "slot_full" }, 409);
           const notificationStatus = await sendStaffBookingNotification({ customer_name: name, phone, email, booking_date: date, booking_time: time, guests, notes });
-          return json({ ok: true, notificationStatus, message: "Richiesta inviata! Ti invieremo un'email quando La Risata avrà confermato il tavolo." }, 201);
+          const pushStatus = await sendStaffBookingPush(DB, { customer_name: name, booking_date: date, booking_time: time, guests });
+          return json({ ok: true, notificationStatus, pushStatus, message: "Richiesta inviata! Ti invieremo un'email quando La Risata avrà confermato il tavolo." }, 201);
         }
 
         if (data.action === "login") {
@@ -234,6 +244,24 @@ export const Route = createFileRoute("/api/booking")({
 
         if (data.action === "logout") {
           return json({ ok: true }, 200, { "Set-Cookie": sessionCookie("", 0) });
+        }
+
+        if (data.action === "register_push") {
+          if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) {
+            return json({ error: "unauthorized" }, 401);
+          }
+          const token = typeof data.pushToken === "string" ? data.pushToken.trim() : "";
+          const deviceLabel = typeof data.deviceLabel === "string" ? data.deviceLabel.slice(0, 120) : "";
+          if (token.length < 20 || token.length > 8192 || /[\u0000-\u001f]/.test(token)) {
+            return json({ error: "invalid_push_token" }, 400);
+          }
+          try {
+            await registerStaffPushDevice(DB, token, deviceLabel);
+            return json({ ok: true, pushRegistered: true });
+          } catch (error) {
+            console.error("La Risata push device registration failed", error instanceof Error ? error.message : "unknown");
+            return json({ error: "push_registration_failed" }, 500);
+          }
         }
 
         if (["confirm", "cancel", "arrive"].includes(data.action ?? "")) {
