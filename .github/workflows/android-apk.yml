@@ -158,6 +158,11 @@ jobs:
           profile: pixel_2
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
+          emulator-boot-timeout: 900
+          cores: 2
+          ram-size: 2048
+          heap-size: 512
+          force-avd-creation: true
           script: |
             set +e
             adb logcat -c
