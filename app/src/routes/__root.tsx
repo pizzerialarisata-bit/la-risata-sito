@@ -71,7 +71,6 @@ function buildHead(meta: AppMeta) {
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/app-icon.svg" },
       ...(favicon ? [{ rel: "icon", href: favicon }] : []),
     ],
