@@ -8,6 +8,10 @@ export const Route = createFileRoute("/app")({
       { name: "description", content: "Prenotazioni e gestione sala La Risata." },
       { name: "robots", content: "noindex, nofollow" },
     ],
+    links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/app-icon.svg" },
+    ],
   }),
   component: AppRoute,
 });
