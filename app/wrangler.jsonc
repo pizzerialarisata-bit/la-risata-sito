@@ -10,6 +10,9 @@
     "binding": "ASSETS",
     "not_found_handling": "none"
   },
+  "build": {
+    "command": "npx wrangler d1 migrations apply DB --remote --force"
+  },
   "vars": {
     "APP_SLUG": "la-risata-sito",
     "HF_ENV": "production"
