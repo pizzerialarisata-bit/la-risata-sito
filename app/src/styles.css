@@ -1549,3 +1549,130 @@ body::before {
   .booking-support { flex-direction:column; gap:18px; }
   .booking-support .booking-note,.booking-support .booking-contact { width:100%; flex-basis:auto; }
 }
+
+
+/* LA RISATA GESTIONALE — warm beige surfaces for long service shifts */
+.room-admin-page,
+.booking-admin-page {
+  min-height:100vh;
+  background:#f1e7d6 !important;
+  background-image:none !important;
+  color:#30271f !important;
+  color-scheme:light;
+}
+.room-admin-top,
+.booking-admin-top {
+  background:#e8dcc8 !important;
+  border-bottom:1px solid #d2c1a8 !important;
+  color:#30271f !important;
+}
+.room-admin-top a,
+.booking-admin-top a { color:#45362a !important; }
+.room-admin-top a:hover,
+.booking-admin-top a:hover { color:#a94f38 !important; }
+.room-login-card,
+.room-stats>div,
+.room-floor,
+.room-controls,
+.room-editor,
+.booking-login-card,
+.booking-admin-card {
+  background:#fff9ef !important;
+  color:#30271f !important;
+  border:1px solid #d9c8ae !important;
+  box-shadow:0 8px 26px rgba(67,48,29,.07) !important;
+}
+.room-kicker,
+.room-login-card h1 em,
+.room-heading h1 em,
+.booking-kicker,
+.booking-intro h1 em,
+.booking-login-card h1 em,
+.booking-admin-heading h1 em { color:#a94f38 !important; }
+.room-login-card p,
+.room-heading p,
+.room-controls p,
+.room-legend,
+.room-group-note,
+.booking-admin-facts,
+.booking-admin-contact a,
+.booking-admin-notes,
+.booking-admin-heading p { color:#655447 !important; }
+.room-login-card label,
+.room-editor label,
+.booking-login-card label { color:#59483a !important; }
+.room-login-card input,
+.room-editor select,
+.booking-login-card input {
+  background:#fffdf8 !important;
+  color:#30271f !important;
+  border:1px solid #cbb99f !important;
+}
+.room-stats strong { color:#30271f !important; }
+.room-stats span { color:#756252 !important; }
+.room-table-card {
+  background:#fffaf1 !important;
+  color:#30271f !important;
+  border-color:#d6c5aa !important;
+  box-shadow:0 3px 8px rgba(67,48,29,.06);
+}
+.room-table-card small { color:#756252 !important; }
+.room-table-card:hover { border-color:#a94f38 !important; }
+.room-selected { outline:2px solid #a94f38 !important; }
+.room-entrance { color:#756252 !important; border-color:#cdb99d !important; }
+.room-primary,
+.room-control-buttons button,
+.room-logout,
+.booking-submit,
+.booking-admin-actions button,
+.booking-archive-action {
+  background:#a94f38 !important;
+  border:1px solid #a94f38 !important;
+  color:#fffaf1 !important;
+}
+.room-primary:hover,
+.room-control-buttons button:hover,
+.booking-submit:hover,
+.booking-admin-actions button:hover,
+.booking-archive-action:hover { background:#853b2a !important; }
+.room-logout,
+.room-control-buttons button.room-secondary,
+.booking-admin-actions button+button,
+.booking-admin-filters button {
+  background:#f8efe2 !important;
+  border:1px solid #cbb79a !important;
+  color:#45362a !important;
+}
+.booking-admin-filters button.active {
+  background:#a94f38 !important;
+  border-color:#a94f38 !important;
+  color:#fffaf1 !important;
+}
+.booking-admin-heading h1 { color:#30271f !important; }
+.booking-pending-count { background:#d9aa62 !important; color:#30271f !important; }
+.booking-admin-card { border-left:4px solid #a94f38 !important; }
+.booking-admin-card-top strong { color:#30271f !important; }
+.booking-table-assignment { background:#f5ecde !important; border-color:#d2bea0 !important; }
+.booking-table-assignment>strong { color:#8f432f !important; }
+.booking-table-assignment>p { color:#655447 !important; }
+.booking-table-options label { color:#45362a !important; border-color:#cbb79a !important; background:#fffaf1 !important; }
+.booking-admin-notes { background:#f5ecde !important; border-color:#d6c5aa !important; }
+.booking-admin-empty { color:#655447 !important; border-color:#cbb79a !important; }
+.booking-success { background:#e4efdf !important; color:#31543a !important; border-color:#b8d0ae !important; }
+.booking-error,
+.room-error { background:#fbe7df !important; color:#8f3426 !important; border-color:#e1b4a5 !important; }
+.status-confirmed { background:#dcebd8 !important; color:#31543a !important; }
+.status-cancelled { background:#f5dcd5 !important; color:#873c2e !important; }
+.status-arrived { background:#e1e9ed !important; color:#345365 !important; }
+.status-archived { background:#e8dfd1 !important; color:#55483a !important; }
+.booking-archive-action { min-height:42px; padding:11px 16px; font:700 10px 'Courier New',monospace; letter-spacing:.1em; cursor:pointer; }
+.booking-archive-action:disabled { opacity:.55; cursor:wait; }
+.booking-admin-completion { display:grid; gap:10px; margin-top:12px; }
+.booking-archived-date { font:700 10px 'Courier New',monospace; letter-spacing:.06em; }
+@media(max-width:600px) {
+  .room-admin-page,.booking-admin-page { background:#f1e7d6 !important; }
+  .room-stats>div { padding:14px; }
+  .booking-admin-filters { gap:7px; }
+  .booking-admin-filters button { flex:1 1 auto; }
+  .booking-archive-action { width:100%; }
+}
