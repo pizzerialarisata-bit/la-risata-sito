@@ -53,7 +53,7 @@ export const Route = createFileRoute("/api/room")({
         const time = url.searchParams.get("time") ?? "";
         if (!validSelection(date, time)) return json({ error: "invalid_date_or_time" }, 400);
         const result = await DB.prepare(
-          "SELECT rt.id, rt.group_id, CASE WHEN b.id IS NOT NULL AND COALESCE(s.status, 'free') = 'free' THEN 'reserved' WHEN s.status IS NOT NULL THEN s.status WHEN b.id IS NOT NULL THEN 'reserved' ELSE 'free' END AS status, CASE WHEN b.id IS NOT NULL AND COALESCE(s.status, 'free') IN ('free','reserved') THEN b.guests ELSE COALESCE(s.guests, b.guests, 0) END AS guests, s.started_at, b.customer_name AS customer_name, COALESCE(s.updated_at, rt.updated_at) AS updated_at FROM room_tables rt LEFT JOIN room_table_sessions s ON s.table_id = rt.id AND s.booking_date = ? AND s.booking_time = ? LEFT JOIN bookings b ON b.booking_date = ? AND b.booking_time = ? AND b.reservation_status IN ('confirmed','arrived') AND instr(',' || COALESCE(b.table_numbers, '') || ',', ',' || CAST(rt.id AS TEXT) || ',') > 0 ORDER BY rt.id"
+          "SELECT rt.id, rt.group_id, CASE WHEN b.id IS NOT NULL AND COALESCE(s.status, 'free') = 'free' THEN 'reserved' WHEN s.status IS NOT NULL THEN s.status WHEN b.id IS NOT NULL THEN 'reserved' ELSE 'free' END AS status, CASE WHEN b.id IS NOT NULL AND COALESCE(s.status, 'free') IN ('free','reserved') THEN b.guests ELSE COALESCE(s.guests, b.guests, 0) END AS guests, s.started_at, b.customer_name AS customer_name, COALESCE(s.updated_at, rt.updated_at) AS updated_at FROM room_tables rt LEFT JOIN room_table_sessions s ON s.table_id = rt.id AND s.booking_date = ? AND s.booking_time = ? LEFT JOIN bookings b ON b.booking_date = ? AND b.booking_time = ? AND b.reservation_status IN ('confirmed','arrived') AND b.archived_at IS NULL AND instr(',' || COALESCE(b.table_numbers, '') || ',', ',' || CAST(rt.id AS TEXT) || ',') > 0 ORDER BY rt.id"
         ).bind(date, time, date, time).all();
         const isMonday = new Date(date + "T12:00:00Z").getUTCDay() === 1;
         let isOpen = true;
@@ -77,6 +77,10 @@ export const Route = createFileRoute("/api/room")({
           if (!validSelection(data.bookingDate, data.bookingTime)) return json({ error: "invalid_date_or_time" }, 400);
           const id = Number(data.id), status = data.status, guests = Number(data.guests ?? 0);
           if (!Number.isInteger(id) || id < 1 || id > 15 || !["free", "occupied", "reserved", "cleaning"].includes(status ?? "") || !Number.isInteger(guests) || guests < 0 || guests > 4 || (status === "free" && guests !== 0)) return json({ error: "invalid_table_update" }, 400);
+          if (status === "free") {
+            const activeBooking = await DB.prepare("SELECT id FROM bookings WHERE booking_date = ? AND booking_time = ? AND reservation_status IN ('confirmed','arrived') AND archived_at IS NULL AND instr(',' || COALESCE(table_numbers, '') || ',', ',' || CAST(? AS TEXT) || ',') > 0 LIMIT 1").bind(data.bookingDate, data.bookingTime, id).first();
+            if (activeBooking) return json({ error: "table_has_active_booking", table: id }, 409);
+          }
           await DB.prepare("INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, ?, ?, CASE WHEN ? = 'occupied' THEN datetime('now') ELSE NULL END, datetime('now')) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = excluded.status, guests = excluded.guests, started_at = CASE WHEN excluded.status = 'occupied' AND room_table_sessions.status != 'occupied' THEN datetime('now') WHEN excluded.status IN ('free','cleaning') THEN NULL ELSE room_table_sessions.started_at END, updated_at = datetime('now')").bind(data.bookingDate, data.bookingTime, id, status, guests, status).run();
           return json({ ok: true });
         }
@@ -90,6 +94,10 @@ export const Route = createFileRoute("/api/room")({
           if (!validSelection(data.bookingDate, data.bookingTime)) return json({ error: "invalid_date_or_time" }, 400);
           const ids = data.ids;
           if (!Array.isArray(ids) || ids.length < 1 || ids.length > 15 || ids.some((id) => !Number.isInteger(id) || id < 1 || id > 15) || new Set(ids).size !== ids.length) return json({ error: "invalid_table_selection" }, 400);
+          for (const id of ids) {
+            const activeBooking = await DB.prepare("SELECT id FROM bookings WHERE booking_date = ? AND booking_time = ? AND reservation_status IN ('confirmed','arrived') AND archived_at IS NULL AND instr(',' || COALESCE(table_numbers, '') || ',', ',' || CAST(? AS TEXT) || ',') > 0 LIMIT 1").bind(data.bookingDate, data.bookingTime, id).first();
+            if (activeBooking) return json({ error: "table_has_active_booking", table: id }, 409);
+          }
           const result = await DB.batch(ids.map((id) => DB.prepare("INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'free', 0, NULL, datetime('now')) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'free', guests = 0, started_at = NULL, updated_at = datetime('now')").bind(data.bookingDate, data.bookingTime, id)));
           return json({ ok: true, released: result.length });
         }
