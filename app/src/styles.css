@@ -1516,3 +1516,36 @@ body::before {
 .risata-app-help-close{position:absolute;top:8px;right:12px;border:0;background:transparent;color:#fff;font-size:26px}
 @media(min-width:900px){.risata-app-shell{max-width:1180px;height:100dvh;margin:0 auto;border-right:1px solid #35302a;border-left:1px solid #35302a;box-shadow:0 0 80px #000}.risata-app-header{padding-right:24px;padding-left:24px}}
 @media(max-width:380px){.risata-app-mark{width:56px;height:56px}.risata-app-brand strong{font-size:11px}.risata-app-install{padding:0 8px;font-size:8px}.risata-app-tabs button{font-size:9px}}
+
+
+/* Booking page: original La Risata film above the reservation form */
+.booking-hero {
+  position:relative; isolation:isolate; display:flex; align-items:center;
+  min-height:clamp(300px, 43vw, 560px); overflow:hidden; background:#171918;
+}
+.booking-hero-video,.booking-hero-shade { position:absolute; inset:0; width:100%; height:100%; }
+.booking-hero-video { z-index:-2; object-fit:cover; object-position:center 48%; filter:saturate(.78) contrast(1.04) sepia(.08); }
+.booking-hero-shade { z-index:-1; background:linear-gradient(90deg,rgba(36,28,24,.82),rgba(36,28,24,.18) 75%),linear-gradient(0deg,rgba(36,28,24,.64),transparent 46%); pointer-events:none; }
+.booking-hero-copy { position:relative; width:min(1240px,100%); margin:0 auto; padding:70px 28px 86px; }
+.booking-hero-copy>span { color:var(--red); font:700 11px 'Courier New',monospace; letter-spacing:.15em; }
+.booking-hero-copy h1 { margin:22px 0 16px; color:var(--chalk); font:400 clamp(3.8rem,9vw,7.8rem)/.84 Impact,'Arial Narrow',sans-serif; letter-spacing:-.025em; }
+.booking-hero-copy h1 em { color:var(--red); font-style:normal; }
+.booking-hero-copy p { max-width:48ch; margin:0; color:#e4ded2; font-size:clamp(14px,1.5vw,17px); line-height:1.55; }
+.booking-hero-bottom { position:absolute; right:clamp(18px,5vw,76px); bottom:18px; left:clamp(18px,5vw,76px); display:flex; justify-content:space-between; gap:16px; color:rgba(255,255,255,.72); font:700 9px 'Courier New',monospace; letter-spacing:.14em; }
+.booking-layout.booking-layout-single { display:grid; grid-template-columns:minmax(0,760px); justify-content:center; gap:24px; max-width:100%; margin:0 auto; padding:30px 20px 76px; }
+.booking-layout-single .booking-form { width:100%; }
+.booking-support { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
+.booking-support .booking-note { flex:1 1 420px; max-width:none; margin-top:0; }
+.booking-support .booking-contact { flex:0 1 260px; margin-top:0; }
+@media (max-width:700px) {
+  .booking-hero { min-height:300px; min-height:48svh; max-height:430px; }
+  .booking-hero-video { object-position:58% center; }
+  .booking-hero-shade { background:linear-gradient(90deg,rgba(36,28,24,.82),rgba(36,28,24,.28) 90%),linear-gradient(0deg,rgba(36,28,24,.62),transparent 48%); }
+  .booking-hero-copy { padding:50px 18px 74px; }
+  .booking-hero-copy h1 { font-size:clamp(3.5rem,15vw,5.4rem); }
+  .booking-hero-copy p { max-width:34ch; font-size:14px; }
+  .booking-hero-bottom { bottom:14px; font-size:8px; }
+  .booking-layout.booking-layout-single { grid-template-columns:1fr; gap:20px; padding:22px 16px 55px; }
+  .booking-support { flex-direction:column; gap:18px; }
+  .booking-support .booking-note,.booking-support .booking-contact { width:100%; flex-basis:auto; }
+}
