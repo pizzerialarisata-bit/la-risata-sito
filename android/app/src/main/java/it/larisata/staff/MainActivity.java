@@ -101,7 +101,6 @@ public final class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 String token = getFcmToken(MainActivity.this);
                 if (!token.isEmpty()) dispatchFcmTokenToWeb(token);
-                initializeFirebaseMessagingSafely();
             }
 
             @Override
@@ -218,6 +217,10 @@ public final class MainActivity extends Activity {
     private final class StaffBridge {
         @JavascriptInterface
         public String getFcmToken() {
+            // Start FCM only after the staff area asks for its token, which
+            // happens after successful staff authentication. The login screen
+            // must remain independent from Firebase initialization.
+            runOnUiThread(() -> initializeFirebaseMessagingSafely());
             return MainActivity.getFcmToken(MainActivity.this);
         }
 
