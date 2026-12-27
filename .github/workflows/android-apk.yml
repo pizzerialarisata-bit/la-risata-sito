@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/la-risata-android-apk
+      - fix/restore-stable-android-shell
     paths:
       - 'android/**'
       - 'app/src/routes/app.tsx'
