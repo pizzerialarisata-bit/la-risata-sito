@@ -160,8 +160,10 @@ export const Route = createFileRoute("/api/booking")({
         if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) {
           return json({ error: "unauthorized" }, 401);
         }
+        const archivedOnly = new URL(request.url).searchParams.get("archived") === "1";
+        const archiveClause = archivedOnly ? "archived_at IS NOT NULL" : "archived_at IS NULL";
         const result = await DB.prepare(
-          "SELECT id, customer_name, phone, email, booking_date, booking_time, guests, notes, reservation_status AS status, table_numbers, created_at FROM bookings ORDER BY CASE WHEN booking_date >= date('now') THEN 0 ELSE 1 END, booking_date ASC, booking_time ASC, created_at ASC LIMIT 200",
+          `SELECT id, customer_name, phone, email, booking_date, booking_time, guests, notes, reservation_status AS status, table_numbers, created_at, archived_at FROM bookings WHERE ${archiveClause} ORDER BY CASE WHEN booking_date >= date('now') THEN 0 ELSE 1 END, booking_date ASC, booking_time ASC, created_at ASC LIMIT 500`,
         ).all();
         return json({ bookings: result.results ?? [] });
       },
@@ -269,11 +271,11 @@ export const Route = createFileRoute("/api/booking")({
           }
         }
 
-        if (["confirm", "cancel", "arrive"].includes(data.action ?? "")) {
+        if (["confirm", "cancel", "arrive", "archive"].includes(data.action ?? "")) {
           if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
           const id = typeof data.id === "string" ? data.id : "";
           if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "invalid_id" }, 400);
-          const booking = await DB.prepare("SELECT id, customer_name, email, booking_date, booking_time, guests, reservation_status FROM bookings WHERE id = ?").bind(id).first<{ id: string; customer_name: string; email: string | null; booking_date: string; booking_time: string; guests: number; reservation_status: string }>();
+          const booking = await DB.prepare("SELECT id, customer_name, email, booking_date, booking_time, guests, reservation_status, table_numbers, archived_at FROM bookings WHERE id = ?").bind(id).first<{ id: string; customer_name: string; email: string | null; booking_date: string; booking_time: string; guests: number; reservation_status: string; table_numbers: string | null; archived_at: string | null }>();
           if (!booking) return json({ error: "booking_not_found" }, 404);
           if (data.action === "confirm") {
             const tables = data.tableNumbers;
@@ -293,6 +295,19 @@ export const Route = createFileRoute("/api/booking")({
             if (booking.reservation_status === "arrived") return json({ error: "booking_already_arrived" }, 409);
             await DB.prepare("UPDATE bookings SET reservation_status = 'cancelled', status = 'rejected', updated_at = datetime('now') WHERE id = ?").bind(id).run();
             return json({ ok: true, status: "cancelled" });
+          }
+          if (data.action === "archive") {
+            if (booking.reservation_status !== "arrived") return json({ error: "booking_not_arrived" }, 409);
+            if (booking.archived_at) return json({ error: "booking_already_archived" }, 409);
+            const tableIds = [...new Set((booking.table_numbers ?? "").split(",").map((value) => Number(value.trim())).filter((value) => Number.isInteger(value) && value >= 1 && value <= 15))];
+            const statements = [DB.prepare("UPDATE bookings SET archived_at = datetime('now'), updated_at = datetime('now') WHERE id = ? AND reservation_status = 'arrived' AND archived_at IS NULL").bind(id)];
+            for (const tableId of tableIds) {
+              statements.push(DB.prepare("INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'free', 0, NULL, datetime('now')) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'free', guests = 0, started_at = NULL, updated_at = datetime('now')").bind(booking.booking_date, booking.booking_time, tableId));
+              statements.push(DB.prepare("UPDATE room_tables SET status = 'free', guests = 0, started_at = NULL, updated_at = datetime('now') WHERE id = ?").bind(tableId));
+            }
+            const results = await DB.batch(statements);
+            if (results[0]?.meta.changes !== 1) return json({ error: "booking_already_archived" }, 409);
+            return json({ ok: true, status: "archived", releasedTables: tableIds });
           }
           if (booking.reservation_status !== "confirmed") return json({ error: "booking_not_confirmed" }, 409);
           await DB.prepare("UPDATE bookings SET reservation_status = 'arrived', updated_at = datetime('now') WHERE id = ?").bind(id).run();
