@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="La Risata Staff" android:icon="@drawable/la_risata_icon" android:roundIcon="@drawable/la_risata_icon" android:supportsRtl="true" android:theme="@style/AppTheme">
+    <application android:name=".LaRisataApplication" android:allowBackup="false" android:usesCleartextTraffic="false" android:label="La Risata Staff" android:icon="@drawable/la_risata_icon" android:roundIcon="@drawable/la_risata_icon" android:supportsRtl="true" android:theme="@style/AppTheme">
         <activity android:name=".MainActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:exported="true" android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
