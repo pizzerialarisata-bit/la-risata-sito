@@ -85,10 +85,17 @@ function RoomPage() {
     finally { setBusy(false); }
   }
   async function mergeSelected() {
-    if (selected.length !== 2) return;
+    if (selected.length < 2) return;
     setBusy(true); setError("");
     try { await roomRequest("merge", { ids: selected }); setSelected([]); await refresh(); }
-    catch { setError("Impossibile unire i tavoli: controlla gli abbinamenti."); }
+    catch { setError("Impossibile unire i tavoli: verifica che non siano già abbinati ad altri gruppi."); }
+    finally { setBusy(false); }
+  }
+  async function releaseSelected() {
+    if (selected.length === 0) return;
+    setBusy(true); setError("");
+    try { await roomRequest("release", { ids: selected, bookingDate: date, bookingTime: time }); setSelected([]); await refresh(); }
+    catch { setError("Non è stato possibile liberare i tavoli selezionati."); }
     finally { setBusy(false); }
   }
   async function unmerge(id: number) {
@@ -108,7 +115,7 @@ function RoomPage() {
     if (!table) return <div className="room-table-card" key={id}>T{id}<small>IN ATTESA DATABASE</small></div>;
     const isSelected = selected.includes(id);
     const joined = Boolean(table.group_id);
-    return <button type="button" key={id} disabled={busy} onClick={() => setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : current.length < 2 ? [...current, id] : [id])} className={`room-table-card room-${table.status}${isSelected ? " room-selected" : ""}${joined ? " room-joined" : ""}`} aria-pressed={isSelected}>
+    return <button type="button" key={id} disabled={busy} onClick={() => setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])} className={`room-table-card room-${table.status}${isSelected ? " room-selected" : ""}${joined ? " room-joined" : ""}`} aria-pressed={isSelected}>
       <span className="room-table-number">T{id}</span><strong>{table.customer_name ? table.customer_name.toLocaleUpperCase("it-IT") : statusLabel[table.status]}</strong><small>{table.guests ? table.guests + (table.guests === 1 ? " PERSONA" : " PERSONE") : "2 POSTI"}</small>{table.started_at && <small>DALLE {new Date(table.started_at.replace(" ", "T") + "Z").toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</small>}{joined && <small>TAVOLO UNITO</small>}
     </button>;
   };
@@ -127,7 +134,7 @@ function RoomPage() {
       <div className="room-legend"><span><i className="dot dot-free"/> LIBERO</span><span><i className="dot dot-occupied"/> OCCUPATO</span><span><i className="dot dot-reserved"/> PRENOTATO</span><span><i className="dot dot-cleaning"/> DA RIORDINARE</span></div>
       {error && <p className="room-error" role="alert">{error}</p>}
       <div className="room-floor"><div className="room-entrance">INGRESSO / ACCOGLIENZA</div>{loading ? <p>Caricamento tavoli…</p> : <><div className="room-pairs">{pairs.map((pair, index) => <div className="room-pair" key={index}>{renderTable(pair[0])}{renderTable(pair[1])}</div>)}</div><div className="room-single">{renderTable(15)}</div></>}</div>
-      <div className="room-controls"><div><span className="room-kicker">TAVOLI SELEZIONATI: {selected.length}/2</span><p>Seleziona un tavolo per liberarlo o modificarne lo stato; due tavoli per unirli.</p><div className="room-control-buttons"><button type="button" disabled={busy || selected.length !== 2} onClick={() => void mergeSelected()}>UNISCI I DUE TAVOLI</button><button type="button" className="room-secondary" disabled={busy || selected.length !== 1 || !tableById(selected[0])?.group_id} onClick={() => void unmerge(selected[0])}>SEPARA COPPIA</button><button type="button" className="room-secondary" disabled={busy} onClick={() => setSelected([])}>ANNULLA SELEZIONE</button></div></div></div>
+      <div className="room-controls"><div><span className="room-kicker">TAVOLI SELEZIONATI: {selected.length}/15</span><p>Seleziona 2 o più tavoli per unirli in un unico gruppo, oppure liberali tutti insieme.</p><div className="room-control-buttons"><button type="button" disabled={busy || selected.length === 0} onClick={() => void releaseSelected()}>LIBERA TAVOLI SELEZIONATI</button><button type="button" disabled={busy || selected.length < 2} onClick={() => void mergeSelected()}>UNISCI I TAVOLI SELEZIONATI</button><button type="button" className="room-secondary" disabled={busy || selected.length !== 1 || !tableById(selected[0])?.group_id} onClick={() => void unmerge(selected[0])}>SEPARA TAVOLI</button><button type="button" className="room-secondary" disabled={busy} onClick={() => setSelected([])}>ANNULLA SELEZIONE</button></div></div></div>
       {selected.length === 1 && tableById(selected[0]) && <TableEditor key={date + time + selected[0]} table={tableById(selected[0])!} busy={busy} onSave={updateTable} onFree={freeTable}/>}
       {grouped.length > 0 && <p className="room-group-note">Tavoli attualmente uniti: {Array.from(new Set(grouped.map((table) => table.group_id))).map((group) => grouped.filter((table) => table.group_id === group).map((table) => "T" + table.id).join(" + ")).join(" · ")}</p>}
     </section>}
