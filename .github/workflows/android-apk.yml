@@ -166,25 +166,7 @@ jobs:
           heap-size: 512
           force-avd-creation: true
           script: |
-            set +e
-            adb logcat -c
-            adb install android/app/build/outputs/apk/debug/app-debug.apk
-            install_status=$?
-            if [ "$install_status" -eq 0 ]; then
-              adb shell monkey -p it.larisata.staff 1
-              sleep 10
-            fi
-            adb logcat -d -t 5000 > android-logcat.txt
-            if [ "$install_status" -ne 0 ]; then
-              echo "APK installation failed on emulator."
-              exit "$install_status"
-            fi
-            if ! adb shell pidof it.larisata.staff >/dev/null 2>&1; then
-              echo "La Risata Staff process exited after launch. Recent Android logs:"
-              grep -E "FATAL EXCEPTION|AndroidRuntime|LaRisataStaff|chromium|crash" android-logcat.txt | tail -n 160 || true
-              exit 1
-            fi
-            echo "La Risata Staff process remained active after launch."
+            bash -lc 'set +e; adb logcat -c; adb shell settings put global package_verifier_enable 0; adb shell settings put global verifier_verify_adb_installs 0; adb install -r -t android/app/build/outputs/apk/debug/app-debug.apk; install_status=$?; if [ "$install_status" -eq 0 ]; then adb shell monkey -p it.larisata.staff 1; sleep 10; fi; adb logcat -d -t 5000 > android-logcat.txt; if [ "$install_status" -ne 0 ]; then echo "APK installation failed on emulator."; exit "$install_status"; fi; pid="$(adb shell pidof it.larisata.staff 2>/dev/null)"; if [ -z "$pid" ]; then echo "La Risata Staff process exited after launch. Recent Android logs:"; grep -E "FATAL EXCEPTION|AndroidRuntime|LaRisataStaff|chromium|crash" android-logcat.txt | tail -n 160; exit 1; fi; echo "La Risata Staff process remained active after launch."'
 
       - name: Upload emulator logcat
         if: always()
