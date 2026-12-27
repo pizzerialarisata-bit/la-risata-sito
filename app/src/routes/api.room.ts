@@ -86,19 +86,23 @@ export const Route = createFileRoute("/api/room")({
           await DB.batch(TIMES.map((slot) => DB.prepare("INSERT INTO booking_service_status (booking_date, booking_time, is_open, updated_at) VALUES (?, ?, ?, datetime('now')) ON CONFLICT(booking_date, booking_time) DO UPDATE SET is_open = excluded.is_open, updated_at = datetime('now')").bind(data.bookingDate, slot, value)));
           return json({ ok: true, isOpen: data.isOpen, shifts: TIMES });
         }
+        if (data.action === "release") {
+          if (!validSelection(data.bookingDate, data.bookingTime)) return json({ error: "invalid_date_or_time" }, 400);
+          const ids = data.ids;
+          if (!Array.isArray(ids) || ids.length < 1 || ids.length > 15 || ids.some((id) => !Number.isInteger(id) || id < 1 || id > 15) || new Set(ids).size !== ids.length) return json({ error: "invalid_table_selection" }, 400);
+          const result = await DB.batch(ids.map((id) => DB.prepare("INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'free', 0, NULL, datetime('now')) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'free', guests = 0, started_at = NULL, updated_at = datetime('now')").bind(data.bookingDate, data.bookingTime, id)));
+          return json({ ok: true, released: result.length });
+        }
         if (data.action === "merge") {
           const ids = data.ids;
-          if (!Array.isArray(ids) || ids.length !== 2 || ids.some((id) => !Number.isInteger(id) || id < 1 || id > 15) || ids[0] === ids[1]) return json({ error: "invalid_table_pair" }, 400);
+          if (!Array.isArray(ids) || ids.length < 2 || ids.length > 15 || ids.some((id) => !Number.isInteger(id) || id < 1 || id > 15) || new Set(ids).size !== ids.length) return json({ error: "invalid_table_group" }, 400);
           const groupId = crypto.randomUUID();
-          const result = await DB.batch([
-            DB.prepare("UPDATE room_tables SET group_id = ?, updated_at = datetime('now') WHERE id = ? AND group_id IS NULL").bind(groupId, ids[0]),
-            DB.prepare("UPDATE room_tables SET group_id = ?, updated_at = datetime('now') WHERE id = ? AND group_id IS NULL").bind(groupId, ids[1]),
-          ]);
+          const result = await DB.batch(ids.map((id) => DB.prepare("UPDATE room_tables SET group_id = ?, updated_at = datetime('now') WHERE id = ? AND group_id IS NULL").bind(groupId, id)));
           if (result.some((item) => item.meta.changes !== 1)) {
             await DB.prepare("UPDATE room_tables SET group_id = NULL WHERE group_id = ?").bind(groupId).run();
             return json({ error: "tables_already_joined" }, 409);
           }
-          return json({ ok: true, group_id: groupId });
+          return json({ ok: true, group_id: groupId, tables: ids });
         }
         if (data.action === "unmerge") {
           const id = Number(data.id);
