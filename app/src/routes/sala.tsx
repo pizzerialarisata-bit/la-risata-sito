@@ -70,13 +70,22 @@ function RoomPage() {
   async function updateTable(id: number, status: RoomStatus, guests: number) {
     setBusy(true); setError("");
     try { await roomRequest("update", { id, status, guests, bookingDate: date, bookingTime: time }); await refresh(); }
-    catch { setError("Non è stato possibile aggiornare il tavolo."); }
+    catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setError(code === "table_has_active_booking" ? "Il tavolo è collegato a una prenotazione attiva: archivia prima la prenotazione conclusa." : "Non è stato possibile aggiornare il tavolo.");
+    }
     finally { setBusy(false); }
   }
   async function freeTable(id: number) {
     setBusy(true); setError("");
-    try { await updateTable(id, "free", 0); setSelected([]); }
-    finally { setBusy(false); }
+    try {
+      await roomRequest("release", { ids: [id], bookingDate: date, bookingTime: time });
+      setSelected([]);
+      await refresh();
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setError(code === "table_has_active_booking" ? "Il tavolo è collegato a una prenotazione attiva: archivia prima la prenotazione conclusa." : "Non è stato possibile liberare il tavolo. Riprova.");
+    } finally { setBusy(false); }
   }
   async function toggleService() {
     setBusy(true); setError("");
@@ -95,7 +104,10 @@ function RoomPage() {
     if (selected.length === 0) return;
     setBusy(true); setError("");
     try { await roomRequest("release", { ids: selected, bookingDate: date, bookingTime: time }); setSelected([]); await refresh(); }
-    catch { setError("Non è stato possibile liberare i tavoli selezionati."); }
+    catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      setError(code === "table_has_active_booking" ? "Uno dei tavoli è collegato a una prenotazione attiva: archivia prima la prenotazione conclusa." : "Non è stato possibile liberare i tavoli selezionati.");
+    }
     finally { setBusy(false); }
   }
   async function unmerge(id: number) {
