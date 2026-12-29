@@ -21,7 +21,7 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-type Section = "booking" | "room";
+type Section = "booking" | "room" | "orders";
 
 declare global {
   interface Window {
@@ -72,7 +72,7 @@ function AppRoute() {
     const onStaffMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === "la-risata-staff-tab" &&
-          (event.data.section === "booking" || event.data.section === "room")) {
+          (event.data.section === "booking" || event.data.section === "room" || event.data.section === "orders")) {
         setSection(event.data.section);
       }
       if (event.data?.type === "la-risata-staff-authenticated") registerNativePush();
@@ -119,13 +119,16 @@ function AppRoute() {
         <button type="button" className={section === "room" ? "active" : ""} aria-current={section === "room" ? "page" : undefined} onClick={() => setSection("room")}>
           <span aria-hidden="true">⌂</span><strong>SALA</strong>
         </button>
+        <button type="button" className={section === "orders" ? "active" : ""} aria-current={section === "orders" ? "page" : undefined} onClick={() => setSection("orders")}>
+          <span aria-hidden="true">☷</span><strong>ORDINI</strong>
+        </button>
       </nav>
 
-      <section className="risata-app-view" aria-label={section === "booking" ? "Gestione prenotazioni" : "Gestione sala"}>
+      <section className="risata-app-view" aria-label={section === "booking" ? "Gestione prenotazioni" : section === "room" ? "Gestione sala" : "Gestione ordini"}>
         <iframe
           key={section}
-          title={section === "booking" ? "Gestione prenotazioni La Risata" : "Gestione sala La Risata"}
-          src={section === "booking" ? "/booking/admin" : "/sala"}
+          title={section === "booking" ? "Gestione prenotazioni La Risata" : section === "room" ? "Gestione sala La Risata" : "Gestione ordini La Risata"}
+          src={section === "booking" ? "/booking/admin" : section === "room" ? "/sala" : "/ordini"}
           allow="clipboard-read; clipboard-write"
           loading="eager"
           onLoad={(event) => {
@@ -134,6 +137,7 @@ function AppRoute() {
             const path = event.currentTarget.contentWindow?.location.pathname;
             if (path === "/sala") setSection((active) => active === "room" ? active : "room");
             if (path === "/booking/admin") setSection((active) => active === "booking" ? active : "booking");
+            if (path === "/ordini") setSection((active) => active === "orders" ? active : "orders");
           }}
         />
       </section>
