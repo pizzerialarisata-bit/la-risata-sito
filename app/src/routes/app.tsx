@@ -5,7 +5,7 @@ export const Route = createFileRoute("/app")({
   head: () => ({
     meta: [
       { title: "La Risata · App Staff" },
-      { name: "description", content: "Prenotazioni e gestione sala La Risata." },
+      { name: "description", content: "Prenotazioni, gestione sala e ordini La Risata." },
       { name: "robots", content: "noindex, nofollow" },
     ],
     links: [
