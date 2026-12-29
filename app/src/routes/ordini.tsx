@@ -130,7 +130,7 @@ function OrdersPage() {
   return (
     <main className="order-admin-page">
       <header className="order-admin-top">
-        <a href="/app">← APP STAFF</a>
+        <a href="/sala">← SALA</a>
         <span>LA RISATA · AREA RISERVATA</span>
         <button type="button" onClick={() => void refresh()} disabled={loading}>AGGIORNA ↻</button>
       </header>
