@@ -8,6 +8,10 @@ export const Route = createFileRoute("/sala")({
 
 type RoomStatus = "free" | "occupied" | "reserved" | "cleaning";
 type RoomTable = { id: number; status: RoomStatus; guests: number; started_at: string | null; group_id: string | null; customer_name?: string | null };
+type TableOrderItem = { name: string; quantity: number; unit_cents: number; options?: string[] };
+type TableOrder = { id: string; status: string; table_number: string; covers: number; total_cents: number; service_cents: number; created_at: string; updated_at: string; order: { items?: TableOrderItem[]; notes?: string } };
+const orderStatusLabel: Record<string, string> = { new: "NUOVO", accepted: "ACCETTATO", preparing: "IN PREPARAZIONE", ready: "PRONTO", completed: "COMPLETATO", rejected: "RIFIUTATO" };
+const nextOrderStatus: Record<string, string> = { new: "accepted", accepted: "preparing", preparing: "ready", ready: "completed" };
 const statusLabel: Record<RoomStatus, string> = { free: "LIBERO", occupied: "OCCUPATO", reserved: "PRENOTATO", cleaning: "DA RIORDINARE" };
 const slots = [{ value: "19:30", label: "19:30–21:00 · PRIMO TURNO" }, { value: "21:00", label: "21:00–22:30 · SECONDO TURNO" }];
 function todayLocal() {
@@ -15,27 +19,12 @@ function todayLocal() {
   return parts.find((p) => p.type === "year")!.value + "-" + parts.find((p) => p.type === "month")!.value + "-" + parts.find((p) => p.type === "day")!.value;
 }
 async function bookingRequest(action: string, extra: Record<string, unknown> = {}) {
-  const response = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
-  const data = await response.json() as { error?: string };
-  if (!response.ok) throw new Error(data.error ?? "request_failed");
-}
-async function roomRequest(action: string, extra: Record<string, unknown> = {}) {
-  const response = await fetch("/api/room", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
-  const data = await response.json() as { error?: string };
-  if (!response.ok) throw new Error(data.error ?? "request_failed");
-}
-
-function RoomPage() {
-  const [password, setPassword] = useState("");
-  const [authenticated, setAuthenticated] = useState(false);
-  const [tables, setTables] = useState<RoomTable[]>([]);
-  const [selected, setSelected] = useState<number[]>([]);
-  const [date, setDate] = useState(todayLocal);
-  const [time, setTime] = useState("19:30");
-  const [isOpen, setIsOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const response = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/j
+…[1 chars truncated — re-run with head/grep/tail for full output]…
+State("");
+  const [ordersNotice, setOrdersNotice] = useState("");
+  const [ordersFilter, setOrdersFilter] = useState<"open" | "new" | "preparing" | "ready" | "all">("open");
+  const [orderBusyId, setOrderBusyId] = useState("");
   const isMonday = new Date(date + "T12:00:00Z").getUTCDay() === 1;
 
   const refresh = useCallback(async () => {
@@ -57,6 +46,40 @@ function RoomPage() {
     const timer = window.setInterval(() => { void refresh(); }, 8000);
     return () => window.clearInterval(timer);
   }, [authenticated, refresh]);
+
+  const loadOrders = useCallback(async () => {
+    setOrdersLoading(true);
+    try {
+      const result = await ordersRequest("GET");
+      setOrders(result.orders ?? []);
+      setOrdersError("");
+    } catch (err) {
+      const code = err instanceof Error ? err.message : "";
+      if (code === "unauthorized") setAuthenticated(false);
+      setOrdersError("Non riesco a caricare gli ordini. Riprova.");
+    } finally {
+      setOrdersLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    if (!authenticated || view !== "orders") return;
+    const timer = window.setTimeout(() => { void loadOrders(); }, 0);
+    const interval = window.setInterval(() => { void loadOrders(); }, 5000);
+    return () => { window.clearTimeout(timer); window.clearInterval(interval); };
+  }, [authenticated, view, loadOrders]);
+
+  async function updateOrderStatus(id: string, status: string) {
+    setOrderBusyId(id); setOrdersError(""); setOrdersNotice("");
+    try {
+      await ordersRequest("PATCH", { id, status });
+      setOrdersNotice(status === "accepted" ? "Ordine accettato." : status === "preparing" ? "Ordine in preparazione." : status === "ready" ? "Ordine pronto." : status === "completed" ? "Ordine completato." : "Ordine rifiutato.");
+      await loadOrders();
+    } catch {
+      setOrdersError("Non è stato possibile aggiornare l'ordine.");
+    } finally {
+      setOrderBusyId("");
+    }
+  }
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
@@ -122,6 +145,12 @@ function RoomPage() {
   const reservedCount = tables.filter((table) => table.status === "reserved").length;
   const pairs = Array.from({ length: 7 }, (_, index) => [index * 2 + 1, index * 2 + 2]);
   const tableById = (id: number) => tables.find((table) => table.id === id);
+  const newOrdersCount = orders.filter((order) => order.status === "new").length;
+  const visibleOrders = orders.filter((order) => {
+    if (ordersFilter === "open") return !["completed", "rejected"].includes(order.status);
+    if (ordersFilter === "all") return true;
+    return order.status === ordersFilter;
+  });
   const renderTable = (id: number) => {
     const table = tableById(id);
     if (!table) return <div className="room-table-card" key={id}>T{id}<small>IN ATTESA DATABASE</small></div>;
@@ -141,6 +170,12 @@ function RoomPage() {
     }}>PRENOTAZIONI ↗</Link></header>
     {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Un solo accesso condiviso per tutti i telefoni dello staff.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
       <div className="room-heading"><div><span className="room-kicker">LA RISATA · CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli · gestione condivisa in tempo reale</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
+      <nav className="room-panel-tabs" aria-label="Sezioni gestione">
+        <button type="button" className={view === "room" ? "active" : ""} onClick={() => setView("room")}>SALA</button>
+        <button type="button" className={view === "orders" ? "active" : ""} onClick={() => setView("orders")}>ORDINI{newOrdersCount > 0 ? " · " + newOrdersCount : ""}</button>
+        <Link to="/booking/admin">PRENOTAZIONI ↗</Link>
+      </nav>
+      {view === "room" ? <>
       <div className="room-session-controls"><label>DATA<input type="date" value={date} onChange={(event) => { setLoading(true); setDate(event.target.value); setSelected([]); }} /></label><label>TURNO<select value={time} onChange={(event) => { setLoading(true); setTime(event.target.value); setSelected([]); }}>{slots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select></label>{isMonday ? <div className="room-service-toggle"><span>SERVIZIO DEL LUNEDÌ · {isOpen ? "APERTO" : "CHIUSO"}</span><button type="button" disabled={busy} onClick={() => void toggleService()}>{isOpen ? "CHIUDI ENTRAMBI I TURNI" : "APRI ENTRAMBI I TURNI"}</button></div> : <div className="room-service-always"><span>SERVIZIO</span><strong>SEMPRE APERTO</strong></div>}</div>
       <div className="room-stats"><div><strong>{freeCount}</strong><span>LIBERI</span></div><div><strong>{occupiedCount}</strong><span>OCCUPATI</span></div><div><strong>{reservedCount}</strong><span>PRENOTATI</span></div><div><strong>{tables.length}</strong><span>TAVOLI TOTALI</span></div></div>
       <div className="room-legend"><span><i className="dot dot-free"/> LIBERO</span><span><i className="dot dot-occupied"/> OCCUPATO</span><span><i className="dot dot-reserved"/> PRENOTATO</span><span><i className="dot dot-cleaning"/> DA RIORDINARE</span></div>
@@ -149,6 +184,33 @@ function RoomPage() {
       <div className="room-controls"><div><span className="room-kicker">TAVOLI SELEZIONATI: {selected.length}/15</span><p>Seleziona 2 o più tavoli per unirli in un unico gruppo, oppure liberali tutti insieme.</p><div className="room-control-buttons"><button type="button" disabled={busy || selected.length === 0} onClick={() => void releaseSelected()}>LIBERA TAVOLI SELEZIONATI</button><button type="button" disabled={busy || selected.length < 2} onClick={() => void mergeSelected()}>UNISCI I TAVOLI SELEZIONATI</button><button type="button" className="room-secondary" disabled={busy || selected.length !== 1 || !tableById(selected[0])?.group_id} onClick={() => void unmerge(selected[0])}>SEPARA TAVOLI</button><button type="button" className="room-secondary" disabled={busy} onClick={() => setSelected([])}>ANNULLA SELEZIONE</button></div></div></div>
       {selected.length === 1 && tableById(selected[0]) && <TableEditor key={date + time + selected[0]} table={tableById(selected[0])!} busy={busy} onSave={updateTable} onFree={freeTable}/>}
       {grouped.length > 0 && <p className="room-group-note">Tavoli attualmente uniti: {Array.from(new Set(grouped.map((table) => table.group_id))).map((group) => grouped.filter((table) => table.group_id === group).map((table) => "T" + table.id).join(" + ")).join(" · ")}</p>}
+      </> : <section className="room-orders-panel">
+        <div className="room-orders-heading"><div><span className="room-kicker">ORDINI DAL MENÙ DIGITALE</span><h2>ORDINI RICEVUTI</h2><p>Aggiornamento automatico ogni 5 secondi.</p></div><button type="button" className="room-secondary-action" onClick={() => void loadOrders()} disabled={ordersLoading}>{ordersLoading ? "AGGIORNO…" : "AGGIORNA"}</button></div>
+        <div className="room-order-filters">
+          <button type="button" className={ordersFilter === "open" ? "active" : ""} onClick={() => setOrdersFilter("open")}>APERTE</button>
+          <button type="button" className={ordersFilter === "new" ? "active" : ""} onClick={() => setOrdersFilter("new")}>NUOVI</button>
+          <button type="button" className={ordersFilter === "preparing" ? "active" : ""} onClick={() => setOrdersFilter("preparing")}>IN PREPARAZIONE</button>
+          <button type="button" className={ordersFilter === "ready" ? "active" : ""} onClick={() => setOrdersFilter("ready")}>PRONTI</button>
+          <button type="button" className={ordersFilter === "all" ? "active" : ""} onClick={() => setOrdersFilter("all")}>TUTTI</button>
+        </div>
+        {ordersError && <p className="room-error" role="alert">{ordersError}</p>}
+        {ordersNotice && <p className="room-orders-notice" role="status">{ordersNotice}</p>}
+        {ordersLoading && orders.length === 0 ? <p className="room-orders-empty">Caricamento ordini…</p> : visibleOrders.length === 0 ? <div className="room-orders-empty"><strong>Nessun ordine</strong><p>Gli ordini inviati dal menù compariranno qui.</p></div> : <div className="room-order-grid">
+          {visibleOrders.map((order) => <article className={"room-order-card order-" + order.status} key={order.id}>
+            <div className="room-order-card-head"><div><span className="room-order-number">ORDINE #{order.id.slice(0, 6).toUpperCase()}</span><strong>TAVOLO T{order.table_number}</strong></div><span className={"room-order-status status-" + order.status}>{orderStatusLabel[order.status] || order.status}</span></div>
+            <div className="room-order-meta">{order.covers} {order.covers === 1 ? "COPERTO" : "COPERTI"} · {new Date(order.created_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>
+            <div className="room-order-items">{(order.order?.items || []).map((item, index) => <div className="room-order-item" key={order.id + "-" + index}>
+              <strong>{item.quantity}×</strong><div><b>{item.name}</b>{(item.options || []).map((option, optionIndex) => <small key={optionIndex}>{option}</small>)}</div>
+            </div>)}</div>
+            {order.order?.notes && <p className="room-order-notes"><b>NOTE:</b> {order.order.notes}</p>}
+            <div className="room-order-total"><span>TOTALE ORDINE</span><strong>€ {(order.total_cents / 100).toFixed(2).replace(".", ",")}</strong></div>
+            <div className="room-order-actions">
+              {nextOrderStatus[order.status] && <button type="button" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, nextOrderStatus[order.status])}>{orderBusyId === order.id ? "SALVO…" : ({ accepted: "ACCETTA ORDINE", preparing: "IN PREPARAZIONE", ready: "SEGNA COME PRONTO", completed: "COMPLETATO" } as Record<string, string>)[nextOrderStatus[order.status]]}</button>}
+              {order.status === "new" && <button type="button" className="room-order-reject" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, "rejected")}>RIFIUTA</button>}
+            </div>
+          </article>)}
+        </div>}
+      </section>}
     </section>}
   </main>;
 }
