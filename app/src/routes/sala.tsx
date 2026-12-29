@@ -19,9 +19,42 @@ function todayLocal() {
   return parts.find((p) => p.type === "year")!.value + "-" + parts.find((p) => p.type === "month")!.value + "-" + parts.find((p) => p.type === "day")!.value;
 }
 async function bookingRequest(action: string, extra: Record<string, unknown> = {}) {
-  const response = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/j
-…[1 chars truncated — re-run with head/grep/tail for full output]…
-State("");
+  const response = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
+  const data = await response.json() as { error?: string };
+  if (!response.ok) throw new Error(data.error ?? "request_failed");
+}
+async function roomRequest(action: string, extra: Record<string, unknown> = {}) {
+  const response = await fetch("/api/room", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, ...extra }) });
+  const data = await response.json() as { error?: string };
+  if (!response.ok) throw new Error(data.error ?? "request_failed");
+}
+async function ordersRequest(method: "GET" | "PATCH", body?: Record<string, unknown>) {
+  const response = await fetch("/api/orders", {
+    method,
+    cache: "no-store",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await response.json() as { error?: string; orders?: TableOrder[]; ok?: boolean };
+  if (!response.ok) throw new Error(data.error ?? "orders_unavailable");
+  return data;
+}
+
+function RoomPage() {
+  const [password, setPassword] = useState("");
+  const [authenticated, setAuthenticated] = useState(false);
+  const [tables, setTables] = useState<RoomTable[]>([]);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [date, setDate] = useState(todayLocal);
+  const [time, setTime] = useState("19:30");
+  const [isOpen, setIsOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [view, setView] = useState<"room" | "orders">("room");
+  const [orders, setOrders] = useState<TableOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersError, setOrdersError] = useState("");
   const [ordersNotice, setOrdersNotice] = useState("");
   const [ordersFilter, setOrdersFilter] = useState<"open" | "new" | "preparing" | "ready" | "all">("open");
   const [orderBusyId, setOrderBusyId] = useState("");
