@@ -152,3 +152,65 @@ export async function sendStaffBookingPush(db: D1Database, booking: BookingPush)
     return "failed";
   }
 }
+
+
+type StaffOrderPush = {
+  order_number: string;
+  table_number: number;
+  covers: number;
+  items: Array<{ name: string; quantity: number }>;
+};
+
+export async function sendStaffOrderPush(db: D1Database, order: StaffOrderPush) {
+  await ensurePushTable(db);
+  const { FCM_SERVICE_ACCOUNT_JSON } = bindings();
+  if (!FCM_SERVICE_ACCOUNT_JSON) return "not_configured";
+  const result = await db.prepare("SELECT token FROM staff_push_devices").all<{ token: string }>();
+  const devices = result.results ?? [];
+  if (devices.length === 0) return "no_devices";
+
+  try {
+    const account = JSON.parse(FCM_SERVICE_ACCOUNT_JSON) as ServiceAccount;
+    if (!account.project_id || !account.client_email || !account.private_key) return "invalid_config";
+    const accessToken = await createAccessToken(account);
+    const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
+    const results = await Promise.all(devices.map(async ({ token }) => {
+      const response = await fetch(
+        `https://fcm.googleapis.com/v1/projects/${encodeURIComponent(account.project_id)}/messages:send`,
+        {
+          method: "POST",
+          headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: {
+              token,
+              notification: {
+                title: "Nuovo ordine · La Risata",
+                body: `Tavolo ${order.table_number} · ${order.covers} coperti · ${itemCount} articoli · ${order.order_number}`,
+              },
+              data: {
+                type: "new_order",
+                orderNumber: order.order_number,
+                tableNumber: String(order.table_number),
+              },
+              android: {
+                priority: "HIGH",
+                notification: { channel_id: "la_risata_bookings" },
+              },
+            },
+          }),
+        },
+      );
+      if (response.ok) return true;
+      const detail = await response.text().catch(() => "");
+      if (response.status === 404 || detail.includes("UNREGISTERED")) {
+        await db.prepare("DELETE FROM staff_push_devices WHERE token = ?").bind(token).run();
+      }
+      console.error("La Risata FCM order notification failed", response.status, detail.slice(0, 600));
+      return false;
+    }));
+    return results.some(Boolean) ? "sent" : "failed";
+  } catch (error) {
+    console.error("La Risata FCM order notification error", error instanceof Error ? error.message : "unknown");
+    return "failed";
+  }
+}

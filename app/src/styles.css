@@ -1501,7 +1501,7 @@ body::before {
 .risata-app-brand small{margin-top:3px;color:#aaa49a;font:700 8px 'Courier New',monospace;letter-spacing:.13em}
 .risata-app-install{min-height:37px;padding:0 12px;border:1px solid #c49a3a;background:#c49a3a;color:#111;font:900 9px 'Courier New',monospace;letter-spacing:.08em}
 .risata-app-install span{padding-right:5px;font-size:15px}
-.risata-app-tabs{z-index:2;display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto;background:#171919;border-bottom:1px solid rgba(196,154,58,.38)}
+.risata-app-tabs{z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 0 auto;background:#171919;border-bottom:1px solid rgba(196,154,58,.38)}
 .risata-app-tabs button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border:0;border-bottom:3px solid transparent;background:transparent;color:#aaa69d;font:700 10px 'Courier New',monospace;letter-spacing:.1em}
 .risata-app-tabs button span{font-size:17px}
 .risata-app-tabs button.active{border-bottom-color:#c49a3a;background:#211e17;color:#f1d58e}
@@ -1675,4 +1675,249 @@ body::before {
   .booking-admin-filters { gap:7px; }
   .booking-admin-filters button { flex:1 1 auto; }
   .booking-archive-action { width:100%; }
+}
+
+
+/* LA RISATA STAFF · ORDINI DIGITALI — leggibilità durante il servizio */
+.order-admin-page {
+  min-height:100vh;
+  background:#f1e7d6;
+  color:#30271f;
+  color-scheme:light;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.order-admin-top {
+  position:sticky;
+  top:0;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:54px;
+  padding:10px clamp(14px,3vw,28px);
+  background:#e8dcc8;
+  border-bottom:1px solid #d2c1a8;
+  color:#45362a;
+  font:700 10px 'Courier New',monospace;
+  letter-spacing:.08em;
+}
+.order-admin-top a { color:#45362a; text-decoration:none; }
+.order-admin-top button {
+  min-height:38px;
+  padding:0 12px;
+  border:1px solid #cbb79a;
+  background:#fff9ef;
+  color:#45362a;
+  font:700 10px 'Courier New',monospace;
+}
+.order-admin-content {
+  width:min(100%,1050px);
+  margin:0 auto;
+  padding:clamp(20px,4vw,36px) clamp(14px,3vw,24px) 60px;
+}
+.order-admin-heading {
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:22px;
+}
+.order-kicker {
+  display:block;
+  color:#a94f38;
+  font:800 10px 'Courier New',monospace;
+  letter-spacing:.13em;
+}
+.order-admin-heading h1 {
+  margin:8px 0 7px;
+  color:#30271f;
+  font:900 clamp(38px,7vw,68px)/.95 Arial,Helvetica,sans-serif;
+  letter-spacing:-.055em;
+}
+.order-admin-heading h1 em { color:#a94f38; font-style:normal; }
+.order-admin-heading p { max-width:52ch; margin:0; color:#655447; font-size:14px; line-height:1.55; }
+.order-admin-counter {
+  display:grid;
+  min-width:90px;
+  padding:12px 16px;
+  text-align:center;
+  border:1px solid #d9c8ae;
+  border-radius:12px;
+  background:#fff9ef;
+}
+.order-admin-counter strong { color:#a94f38; font-size:30px; line-height:1; }
+.order-admin-counter span { margin-top:5px; color:#655447; font:800 9px 'Courier New',monospace; letter-spacing:.08em; }
+.order-admin-stats {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:18px;
+}
+.order-admin-stats>div {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:64px;
+  padding:12px 14px;
+  border:1px solid #d9c8ae;
+  border-radius:12px;
+  background:#fff9ef;
+}
+.order-admin-stats strong { color:#30271f; font-size:26px; }
+.order-admin-stats span { color:#655447; font:800 9px 'Courier New',monospace; letter-spacing:.07em; }
+.order-admin-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:11px 0;
+  border-bottom:1px solid #d2c1a8;
+}
+.order-admin-filters { display:flex; flex-wrap:wrap; gap:7px; }
+.order-admin-filters button {
+  min-height:40px;
+  padding:0 13px;
+  border:1px solid #cbb79a;
+  border-radius:9px;
+  background:#fff9ef;
+  color:#45362a;
+  font:800 9px 'Courier New',monospace;
+  letter-spacing:.06em;
+}
+.order-admin-filters button.active {
+  border-color:#a94f38;
+  background:#a94f38;
+  color:#fffaf1;
+}
+.order-updated { color:#756252; font:700 9px 'Courier New',monospace; white-space:nowrap; }
+.order-admin-list { display:grid; gap:14px; padding-top:16px; }
+.order-card {
+  padding:18px;
+  border:1px solid #d9c8ae;
+  border-left:5px solid #c49a3a;
+  border-radius:14px;
+  background:#fff9ef;
+  box-shadow:0 5px 18px rgba(67,48,29,.06);
+}
+.order-card.order-preparing { border-left-color:#c07836; }
+.order-card.order-ready { border-left-color:#3e7950; }
+.order-card.order-completed { border-left-color:#73806a; }
+.order-card.order-rejected { border-left-color:#a94f38; opacity:.82; }
+.order-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.order-card-head h2 { margin:5px 0 0; color:#30271f; font-size:28px; line-height:1.1; }
+.order-status {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+  padding:6px 10px;
+  border-radius:99px;
+  background:#f4e3bf;
+  color:#6b461c;
+  font:800 9px 'Courier New',monospace;
+  letter-spacing:.06em;
+  text-align:center;
+}
+.order-status-accepted,.order-status-preparing { background:#f8e2c5; color:#7a451c; }
+.order-status-ready { background:#e2edda; color:#31543a; }
+.order-status-completed { background:#e8e4d8; color:#55483a; }
+.order-status-rejected { background:#f5dcd5; color:#873c2e; }
+.order-card-meta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  margin:14px 0;
+  padding:11px 0;
+  border-top:1px solid #e8dcc8;
+  border-bottom:1px solid #e8dcc8;
+  color:#655447;
+  font:700 10px 'Courier New',monospace;
+  letter-spacing:.035em;
+}
+.order-card-meta strong { color:#30271f; font-size:12px; }
+.order-items { display:grid; gap:10px; }
+.order-item { display:grid; grid-template-columns:52px minmax(0,1fr); gap:10px; align-items:start; }
+.order-item>strong {
+  display:grid;
+  min-height:38px;
+  place-items:center;
+  border-radius:8px;
+  background:#f1e7d6;
+  color:#8f432f;
+  font-size:16px;
+}
+.order-item b { display:block; padding:7px 0 2px; color:#30271f; font-size:16px; line-height:1.35; }
+.order-item ul { margin:4px 0 0; padding-left:19px; color:#655447; font-size:13px; line-height:1.55; }
+.order-notes {
+  margin:14px 0 0;
+  padding:12px;
+  border:1px solid #ead4a8;
+  border-radius:9px;
+  background:#fff4d8;
+  color:#55402b;
+  font-size:14px;
+  line-height:1.5;
+}
+.order-notes strong { color:#8f432f; font:800 10px 'Courier New',monospace; letter-spacing:.07em; }
+.order-card-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+.order-card-actions button {
+  min-height:46px;
+  padding:0 17px;
+  border-radius:9px;
+  font:800 10px 'Courier New',monospace;
+  letter-spacing:.06em;
+}
+.order-action-primary { border:1px solid #a94f38; background:#a94f38; color:#fffaf1; }
+.order-action-danger { border:1px solid #cbb79a; background:#fff9ef; color:#873c2e; }
+.order-card-actions button:disabled { opacity:.55; cursor:wait; }
+.order-completed-label {
+  margin:15px 0 0;
+  color:#655447;
+  font:800 10px 'Courier New',monospace;
+  letter-spacing:.06em;
+}
+.order-empty {
+  display:grid;
+  gap:8px;
+  margin-top:20px;
+  padding:30px 20px;
+  border:1px dashed #cbb79a;
+  border-radius:14px;
+  background:#fff9ef;
+  color:#655447;
+  text-align:center;
+}
+.order-empty strong { color:#30271f; font:800 12px 'Courier New',monospace; letter-spacing:.08em; }
+.order-empty p { margin:0; font-size:14px; line-height:1.55; }
+.order-empty a { justify-self:center; margin-top:7px; color:#a94f38; font:800 10px 'Courier New',monospace; }
+.order-error,.order-success { margin:14px 0; padding:12px 14px; border-radius:9px; font-size:13px; line-height:1.5; }
+.order-error { border:1px solid #e1b4a5; background:#fbe7df; color:#8f3426; }
+.order-success { border:1px solid #b8d0ae; background:#e4efdf; color:#31543a; }
+@media(max-width:600px) {
+  .risata-app-tabs button { gap:5px; min-height:50px; font-size:9px; letter-spacing:.04em; }
+  .risata-app-tabs button span { font-size:15px; }
+  .order-admin-top { min-height:48px; font-size:8px; letter-spacing:.035em; }
+  .order-admin-heading { align-items:flex-start; }
+  .order-admin-heading h1 { font-size:40px; }
+  .order-admin-heading p { font-size:13px; }
+  .order-admin-counter { min-width:70px; padding:10px; }
+  .order-admin-counter strong { font-size:25px; }
+  .order-admin-counter span { font-size:8px; }
+  .order-admin-stats { gap:7px; }
+  .order-admin-stats>div { display:grid; gap:3px; min-height:62px; padding:9px; }
+  .order-admin-stats strong { font-size:22px; }
+  .order-admin-stats span { font-size:8px; line-height:1.3; }
+  .order-admin-toolbar { display:block; }
+  .order-admin-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .order-admin-filters button { min-height:42px; }
+  .order-updated { display:block; margin-top:9px; text-align:right; }
+  .order-card { padding:14px; }
+  .order-card-head h2 { font-size:25px; }
+  .order-status { max-width:125px; font-size:8px; }
+  .order-item { grid-template-columns:44px minmax(0,1fr); }
+  .order-item b { font-size:15px; }
+  .order-item ul { font-size:13px; }
+  .order-card-actions { display:grid; grid-template-columns:1fr; }
+  .order-card-actions button { width:100%; min-height:48px; }
 }
