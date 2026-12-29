@@ -9,16 +9,26 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SwDotjsRouteImport } from './routes/sw[.]js'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SalaRouteImport } from './routes/sala'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as BookingRouteImport } from './routes/booking'
+import { Route as AppIconDotsvgRouteImport } from './routes/app-icon[.]svg'
+import { Route as AppIconDotpngRouteImport } from './routes/app-icon[.]png'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as BookingAdminRouteImport } from './routes/booking.admin'
 import { Route as ApiRoomRouteImport } from './routes/api.room'
+import { Route as ApiOrdersRouteImport } from './routes/api.orders'
 import { Route as ApiBookingRouteImport } from './routes/api.booking'
 
+const SwDotjsRoute = SwDotjsRouteImport.update({
+  id: '/sw.js',
+  path: '/sw.js',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -34,9 +44,24 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManifestDotwebmanifestRoute = ManifestDotwebmanifestRouteImport.update({
+  id: '/manifest.webmanifest',
+  path: '/manifest.webmanifest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookingRoute = BookingRouteImport.update({
   id: '/booking',
   path: '/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIconDotsvgRoute = AppIconDotsvgRouteImport.update({
+  id: '/app-icon.svg',
+  path: '/app-icon.svg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIconDotpngRoute = AppIconDotpngRouteImport.update({
+  id: '/app-icon.png',
+  path: '/app-icon.png',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -59,6 +84,11 @@ const ApiRoomRoute = ApiRoomRouteImport.update({
   path: '/api/room',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOrdersRoute = ApiOrdersRouteImport.update({
+  id: '/api/orders',
+  path: '/api/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiBookingRoute = ApiBookingRouteImport.update({
   id: '/api/booking',
   path: '/api/booking',
@@ -68,22 +98,32 @@ const ApiBookingRoute = ApiBookingRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/app-icon.png': typeof AppIconDotpngRoute
+  '/app-icon.svg': typeof AppIconDotsvgRoute
   '/booking': typeof BookingRouteWithChildren
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sala': typeof SalaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/api/booking': typeof ApiBookingRoute
+  '/api/orders': typeof ApiOrdersRoute
   '/api/room': typeof ApiRoomRoute
   '/booking/admin': typeof BookingAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/app-icon.png': typeof AppIconDotpngRoute
+  '/app-icon.svg': typeof AppIconDotsvgRoute
   '/booking': typeof BookingRouteWithChildren
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sala': typeof SalaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/api/booking': typeof ApiBookingRoute
+  '/api/orders': typeof ApiOrdersRoute
   '/api/room': typeof ApiRoomRoute
   '/booking/admin': typeof BookingAdminRoute
 }
@@ -91,11 +131,16 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/app': typeof AppRoute
+  '/app-icon.png': typeof AppIconDotpngRoute
+  '/app-icon.svg': typeof AppIconDotsvgRoute
   '/booking': typeof BookingRouteWithChildren
+  '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sala': typeof SalaRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sw.js': typeof SwDotjsRoute
   '/api/booking': typeof ApiBookingRoute
+  '/api/orders': typeof ApiOrdersRoute
   '/api/room': typeof ApiRoomRoute
   '/booking/admin': typeof BookingAdminRoute
 }
@@ -104,33 +149,48 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/app'
+    | '/app-icon.png'
+    | '/app-icon.svg'
     | '/booking'
+    | '/manifest.webmanifest'
     | '/robots.txt'
     | '/sala'
     | '/sitemap.xml'
+    | '/sw.js'
     | '/api/booking'
+    | '/api/orders'
     | '/api/room'
     | '/booking/admin'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/app'
+    | '/app-icon.png'
+    | '/app-icon.svg'
     | '/booking'
+    | '/manifest.webmanifest'
     | '/robots.txt'
     | '/sala'
     | '/sitemap.xml'
+    | '/sw.js'
     | '/api/booking'
+    | '/api/orders'
     | '/api/room'
     | '/booking/admin'
   id:
     | '__root__'
     | '/'
     | '/app'
+    | '/app-icon.png'
+    | '/app-icon.svg'
     | '/booking'
+    | '/manifest.webmanifest'
     | '/robots.txt'
     | '/sala'
     | '/sitemap.xml'
+    | '/sw.js'
     | '/api/booking'
+    | '/api/orders'
     | '/api/room'
     | '/booking/admin'
   fileRoutesById: FileRoutesById
@@ -138,16 +198,28 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRoute
+  AppIconDotpngRoute: typeof AppIconDotpngRoute
+  AppIconDotsvgRoute: typeof AppIconDotsvgRoute
   BookingRoute: typeof BookingRouteWithChildren
+  ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SalaRoute: typeof SalaRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SwDotjsRoute: typeof SwDotjsRoute
   ApiBookingRoute: typeof ApiBookingRoute
+  ApiOrdersRoute: typeof ApiOrdersRoute
   ApiRoomRoute: typeof ApiRoomRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sw.js': {
+      id: '/sw.js'
+      path: '/sw.js'
+      fullPath: '/sw.js'
+      preLoaderRoute: typeof SwDotjsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -169,11 +241,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manifest.webmanifest': {
+      id: '/manifest.webmanifest'
+      path: '/manifest.webmanifest'
+      fullPath: '/manifest.webmanifest'
+      preLoaderRoute: typeof ManifestDotwebmanifestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/booking': {
       id: '/booking'
       path: '/booking'
       fullPath: '/booking'
       preLoaderRoute: typeof BookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-icon.svg': {
+      id: '/app-icon.svg'
+      path: '/app-icon.svg'
+      fullPath: '/app-icon.svg'
+      preLoaderRoute: typeof AppIconDotsvgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app-icon.png': {
+      id: '/app-icon.png'
+      path: '/app-icon.png'
+      fullPath: '/app-icon.png'
+      preLoaderRoute: typeof AppIconDotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -204,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRoomRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/orders': {
+      id: '/api/orders'
+      path: '/api/orders'
+      fullPath: '/api/orders'
+      preLoaderRoute: typeof ApiOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/booking': {
       id: '/api/booking'
       path: '/api/booking'
@@ -228,11 +328,16 @@ const BookingRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRoute,
+  AppIconDotpngRoute: AppIconDotpngRoute,
+  AppIconDotsvgRoute: AppIconDotsvgRoute,
   BookingRoute: BookingRouteWithChildren,
+  ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SalaRoute: SalaRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SwDotjsRoute: SwDotjsRoute,
   ApiBookingRoute: ApiBookingRoute,
+  ApiOrdersRoute: ApiOrdersRoute,
   ApiRoomRoute: ApiRoomRoute,
 }
 export const routeTree = rootRouteImport

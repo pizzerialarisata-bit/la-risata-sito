@@ -1,0 +1,169 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { bindings } from "../lib/bindings.server";
+import { sendStaffOrderPush } from "../lib/push.server";
+
+const COOKIE = "__Host-la-risata-booking";
+const ALLOWED_MENU_ORIGINS = new Set([
+  "https://la-risata-menu-originale.higgsfield.app",
+  "https://menu.larisatapescara.it",
+  "https://preview.larisatapescara.it",
+]);
+const ORDER_STATUSES = new Set(["new", "accepted", "preparing", "ready", "completed", "rejected"]);
+
+type OrderItem = { name: string; quantity: number; unit_cents: number; options: string[] };
+function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
+  });
+}
+function corsHeaders(origin: string) {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    Vary: "Origin",
+  };
+}
+function safeText(value: unknown, max: number) {
+  return typeof value === "string" && value.trim().length <= max ? value.trim() : "";
+}
+function validMoney(value: unknown) {
+  return Number.isSafeInteger(value) && Number(value) >= 0 && Number(value) <= 10_000_000;
+}
+function safeEqual(a: Uint8Array, b: Uint8Array) {
+  if (a.byteLength !== b.byteLength) return false;
+  let diff = 0;
+  for (let i = 0; i < a.byteLength; i += 1) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+async function signSession(expiry: number, secret: string) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(String(expiry)));
+  return [...new Uint8Array(signature)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function hasAdminSession(request: Request, secret: string) {
+  const raw = request.headers.get("Cookie") ?? "";
+  const token = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1);
+  if (!token) return false;
+  const [expiryText, signature] = token.split(".");
+  const expiry = Number(expiryText);
+  if (!Number.isSafeInteger(expiry) || expiry <= Math.floor(Date.now() / 1000) || !/^[a-f0-9]{64}$/.test(signature ?? "")) return false;
+  const expected = await signSession(expiry, secret);
+  return safeEqual(new TextEncoder().encode(signature), new TextEncoder().encode(expected));
+}
+function sameOrigin(request: Request) {
+  const origin = request.headers.get("Origin");
+  return !origin || origin === new URL(request.url).origin;
+}
+async function hashText(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export const Route = createFileRoute("/api/orders")({
+  server: { handlers: {
+    OPTIONS: async ({ request }) => {
+      const origin = request.headers.get("Origin") ?? "";
+      if (!ALLOWED_MENU_ORIGINS.has(origin)) return new Response(null, { status: 403 });
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
+    },
+    POST: async ({ request }) => {
+      const origin = request.headers.get("Origin") ?? "";
+      if (!ALLOWED_MENU_ORIGINS.has(origin)) return json({ error: "origin_not_allowed" }, 403);
+      const headers = corsHeaders(origin);
+      const length = Number(request.headers.get("Content-Length") ?? 0);
+      if (length > 24_000) return json({ error: "payload_too_large" }, 413, headers);
+      const rawBody = await request.text();
+      if (rawBody.length > 24_000) return json({ error: "payload_too_large" }, 413, headers);
+      const body = (() => { try { return JSON.parse(rawBody) as Record<string, unknown>; } catch { return null; } })();
+      if (!body || body.fulfilment !== "tavolo" || !Array.isArray(body.items) || body.items.length < 1 || body.items.length > 60) {
+        return json({ error: "invalid_order" }, 400, headers);
+      }
+
+      const tableNumber = safeText(body.table_number, 12);
+      const table = Number(tableNumber);
+      const covers = Number(body.covers);
+      const notes = safeText(body.notes, 1000);
+      if (!/^\d{1,2}$/.test(tableNumber) || !Number.isInteger(table) || table < 1 || table > 15) return json({ error: "invalid_table_number" }, 400, headers);
+      if (!Number.isInteger(covers) || covers < 1 || covers > 30) return json({ error: "invalid_covers" }, 400, headers);
+      if (typeof body.notes !== "string" || body.notes.length > 1000) return json({ error: "invalid_notes" }, 400, headers);
+
+      const items: OrderItem[] = [];
+      for (const rawItem of body.items as Array<Record<string, unknown>>) {
+        const name = safeText(rawItem.name, 120);
+        const quantity = Number(rawItem.quantity);
+        const unitCents = rawItem.unit_cents;
+        if (!name || !Number.isInteger(quantity) || quantity < 1 || quantity > 30 || !validMoney(unitCents)) {
+          return json({ error: "invalid_item" }, 400, headers);
+        }
+        const options = Array.isArray(rawItem.options)
+          ? rawItem.options.slice(0, 20).map((value) => safeText(value, 160)).filter(Boolean)
+          : [];
+        items.push({ name, quantity, unit_cents: Number(unitCents), options });
+      }
+
+      const serviceCents = body.service_cents;
+      const totalCents = body.total_cents;
+      const calculatedCents = items.reduce((sum, item) => sum + item.unit_cents * item.quantity, 0) + Number(serviceCents);
+      if (!validMoney(serviceCents) || Number(serviceCents) !== covers * 150 || !validMoney(totalCents) || calculatedCents !== Number(totalCents)) {
+        return json({ error: "invalid_order_total" }, 400, headers);
+      }
+
+      const { DB } = bindings();
+      if (!DB) return json({ error: "orders_unavailable" }, 503, headers);
+      const ipHash = await hashText(request.headers.get("CF-Connecting-IP") ?? "unknown");
+      const now = new Date().toISOString();
+      await DB.prepare(
+        "INSERT INTO table_order_rate_limits (ip_hash, request_count, window_started_at) VALUES (?, 1, ?) ON CONFLICT(ip_hash) DO UPDATE SET request_count = CASE WHEN datetime(window_started_at) < datetime('now','-5 minutes') THEN 1 ELSE request_count + 1 END, window_started_at = CASE WHEN datetime(window_started_at) < datetime('now','-5 minutes') THEN excluded.window_started_at ELSE window_started_at END",
+      ).bind(ipHash, now).run();
+      const rate = await DB.prepare("SELECT request_count FROM table_order_rate_limits WHERE ip_hash = ?").bind(ipHash).first<{ request_count: number }>();
+      if ((rate?.request_count ?? 0) > 80) return json({ error: "rate_limited" }, 429, headers);
+
+      const id = crypto.randomUUID();
+      const createdAt = new Date().toISOString();
+      const storedOrder = { items, table_number: tableNumber, covers, notes, service_cents: Number(serviceCents) };
+      await DB.prepare(
+        "INSERT INTO table_orders (id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).bind(id, tableNumber, covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt).run();
+
+      let pushStatus: string;
+      try {
+        pushStatus = await sendStaffOrderPush(DB, { id, table_number: tableNumber, covers, items });
+      } catch (error) {
+        console.error("La Risata staff order push exception", error instanceof Error ? error.message : "unknown");
+        pushStatus = "failed";
+      }
+      return json({ ok: true, id, order_number: id.slice(0, 6).toUpperCase(), created_at: createdAt, pushStatus }, 201, headers);
+    },
+    GET: async ({ request }) => {
+      const { DB, BOOKING_SESSION_SECRET } = bindings();
+      if (!sameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+      if (!DB) return json({ error: "database_unavailable" }, 503);
+      if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
+      const rows = await DB.prepare(
+        "SELECT id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at FROM table_orders WHERE created_at >= datetime('now','-14 days') ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'accepted' THEN 1 WHEN 'preparing' THEN 2 WHEN 'ready' THEN 3 ELSE 4 END, created_at DESC LIMIT 200",
+      ).all();
+      const orders = rows.results.map((row) => ({
+        ...row,
+        order: (() => { try { return JSON.parse(String(row.items_json)); } catch { return {}; } })(),
+      }));
+      return json({ orders });
+    },
+    PATCH: async ({ request }) => {
+      if (!sameOrigin(request)) return json({ error: "origin_not_allowed" }, 403);
+      const { DB, BOOKING_SESSION_SECRET } = bindings();
+      if (!DB) return json({ error: "database_unavailable" }, 503);
+      if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
+      const body = await request.json().catch(() => null) as { id?: unknown; status?: unknown } | null;
+      if (!body || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id) || typeof body.status !== "string" || !ORDER_STATUSES.has(body.status)) {
+        return json({ error: "invalid_update" }, 400);
+      }
+      const result = await DB.prepare("UPDATE table_orders SET status = ?, updated_at = ? WHERE id = ?")
+        .bind(body.status, new Date().toISOString(), body.id).run();
+      if (!result.meta.changes) return json({ error: "order_not_found" }, 404);
+      return json({ ok: true });
+    },
+  } },
+});

@@ -1676,3 +1676,96 @@ body::before {
   .booking-admin-filters button { flex:1 1 auto; }
   .booking-archive-action { width:100%; }
 }
+
+/* Ordini dal menu nel gestionale sala esistente */
+.room-panel-tabs {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:0 auto 22px;
+  border-bottom:1px solid #d5c3a9;
+  padding-bottom:14px;
+}
+.room-panel-tabs button,
+.room-panel-tabs a {
+  min-height:42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px 16px;
+  border:1px solid #cbb79a;
+  border-radius:8px;
+  background:#fff9ef;
+  color:#45362a;
+  text-decoration:none;
+  font:700 11px 'Courier New',monospace;
+  letter-spacing:.08em;
+  cursor:pointer;
+}
+.room-panel-tabs button.active,
+.room-panel-tabs button:hover,
+.room-panel-tabs a:hover {
+  background:#a94f38;
+  border-color:#a94f38;
+  color:#fffaf1;
+}
+.room-orders-panel { width:100%; }
+.room-orders-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:4px 0 20px; }
+.room-orders-heading h2 { margin:8px 0; color:#30271f; font:900 clamp(28px,5vw,42px)/.95 Anton,Impact,sans-serif; }
+.room-orders-heading p { margin:0; color:#756252; font-size:13px; }
+.room-secondary-action {
+  min-height:42px; padding:10px 15px; border:1px solid #cbb79a; border-radius:8px;
+  background:#fff9ef; color:#45362a; font:700 10px 'Courier New',monospace; letter-spacing:.08em; cursor:pointer;
+}
+.room-secondary-action:disabled { opacity:.55; cursor:wait; }
+.room-order-filters { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:18px; }
+.room-order-filters button {
+  min-height:38px; padding:9px 13px; border:1px solid #cbb79a; border-radius:8px;
+  background:#fff9ef; color:#45362a; font:700 10px 'Courier New',monospace; letter-spacing:.05em; cursor:pointer;
+}
+.room-order-filters button.active,.room-order-filters button:hover { background:#a94f38; border-color:#a94f38; color:#fffaf1; }
+.room-orders-notice { padding:12px 14px; background:#e4efdf; border:1px solid #b8d0ae; border-radius:8px; color:#31543a; }
+.room-orders-empty { padding:30px 18px; background:#fff9ef; border:1px dashed #cbb79a; border-radius:12px; color:#756252; text-align:center; }
+.room-orders-empty strong { color:#30271f; font-size:18px; }
+.room-orders-empty p { margin:7px 0 0; }
+.room-order-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:14px; }
+.room-order-card { display:flex; flex-direction:column; gap:12px; padding:16px; border:1px solid #d9c8ae; border-left:5px solid #a94f38; border-radius:12px; background:#fff9ef; box-shadow:0 7px 22px rgba(67,48,29,.06); }
+.room-order-card.order-ready { border-left-color:#4b8153; }
+.room-order-card.order-completed { border-left-color:#84908a; }
+.room-order-card.order-rejected { border-left-color:#a94f38; opacity:.72; }
+.room-order-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.room-order-card-head>div { display:grid; gap:5px; }
+.room-order-number { color:#a94f38; font:700 10px 'Courier New',monospace; letter-spacing:.08em; }
+.room-order-card-head strong { color:#30271f; font-size:20px; font-weight:900; }
+.room-order-status { flex:0 0 auto; padding:6px 9px; border-radius:20px; background:#f7e7d0; color:#8a4c24; font:700 9px 'Courier New',monospace; letter-spacing:.04em; }
+.room-order-status.status-preparing { background:#e8e4f4; color:#51477f; }
+.room-order-status.status-ready { background:#dcebd8; color:#31543a; }
+.room-order-status.status-completed { background:#e8dfd1; color:#55483a; }
+.room-order-status.status-rejected { background:#f5dcd5; color:#873c2e; }
+.room-order-meta { color:#756252; font:700 11px 'Courier New',monospace; letter-spacing:.04em; }
+.room-order-items { display:grid; gap:10px; padding:12px 0; border-top:1px solid #e4d7c4; border-bottom:1px solid #e4d7c4; }
+.room-order-item { display:grid; grid-template-columns:30px 1fr; gap:8px; color:#30271f; }
+.room-order-item>strong { color:#a94f38; font-size:16px; }
+.room-order-item>div { display:grid; gap:4px; min-width:0; }
+.room-order-item b { font-size:14px; }
+.room-order-item small { color:#756252; font-size:12px; line-height:1.45; }
+.room-order-notes { margin:0; padding:10px 12px; border-radius:7px; background:#f5ecde; color:#514033; font-size:13px; line-height:1.5; }
+.room-order-total { display:flex; align-items:center; justify-content:space-between; color:#756252; font:700 10px 'Courier New',monospace; letter-spacing:.06em; }
+.room-order-total strong { color:#30271f; font:900 19px Montserrat,Arial,sans-serif; }
+.room-order-actions { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:auto; }
+.room-order-actions button { min-height:42px; padding:10px 12px; border:1px solid #a94f38; border-radius:8px; background:#a94f38; color:#fffaf1; font:700 10px 'Courier New',monospace; letter-spacing:.05em; cursor:pointer; }
+.room-order-actions button:hover { background:#853b2a; }
+.room-order-actions button:disabled { opacity:.55; cursor:wait; }
+.room-order-actions .room-order-reject { background:#fff9ef; border-color:#cbb79a; color:#655447; }
+@media(max-width:600px) {
+  .room-panel-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .room-panel-tabs button,.room-panel-tabs a { padding:9px 6px; font-size:9px; letter-spacing:.025em; }
+  .room-orders-heading { align-items:flex-start; }
+  .room-orders-heading h2 { font-size:32px; }
+  .room-orders-heading p { font-size:11px; }
+  .room-order-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .room-order-filters button { padding:9px 6px; font-size:9px; }
+  .room-order-card { padding:13px; }
+  .room-order-actions { grid-template-columns:1fr; }
+}
