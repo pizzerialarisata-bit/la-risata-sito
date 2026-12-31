@@ -1751,8 +1751,11 @@ body::before {
 .room-order-item b { font-size:14px; }
 .room-order-item small { color:#756252; font-size:12px; line-height:1.45; }
 .room-order-notes { margin:0; padding:10px 12px; border-radius:7px; background:#f5ecde; color:#514033; font-size:13px; line-height:1.5; }
-.room-order-total { display:flex; align-items:center; justify-content:space-between; color:#756252; font:700 10px 'Courier New',monospace; letter-spacing:.06em; }
-.room-order-total strong { color:#30271f; font:900 19px Montserrat,Arial,sans-serif; }
+.room-order-table-picker { display:flex; flex-wrap:wrap; align-items:center; gap:7px; color:#756252; font:700 9px 'Courier New',monospace; letter-spacing:.04em; }
+.room-order-table-picker span { flex-basis:100%; }
+.room-order-table-picker button { min-width:48px; padding:7px 10px; border:1px solid #d5c2a7; border-radius:7px; background:#fffdf7; color:#655447; font:700 10px 'Courier New',monospace; cursor:pointer; }
+.room-order-table-picker button.selected { background:#a94f38; border-color:#a94f38; color:#fffaf1; }
+.room-order-table-picker button:disabled { opacity:.55; cursor:wait; }
 .room-order-actions { display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:auto; }
 .room-order-actions button { min-height:42px; padding:10px 12px; border:1px solid #a94f38; border-radius:8px; background:#a94f38; color:#fffaf1; font:700 10px 'Courier New',monospace; letter-spacing:.05em; cursor:pointer; }
 .room-order-actions button:hover { background:#853b2a; }
