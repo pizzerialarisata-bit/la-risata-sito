@@ -17,6 +17,12 @@
     "APP_SLUG": "la-risata-sito",
     "HF_ENV": "production"
   },
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "la-risata-media"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
