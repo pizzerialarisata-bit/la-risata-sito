@@ -1841,3 +1841,30 @@ body::before {
   .poster-admin-heading{align-items:flex-start}
   .poster-admin-top span{font-size:8px}
 }
+
+
+/* Homepage cleanup synced from the latest La Risata Higgsfield version. */
+.street-site .street-nav a { color:#fff; text-shadow:0 1px 3px #000; }
+.street-site .street-menu-heading p,
+.street-site .founder-copy p,
+.street-site .contact-left p,
+.street-site .contact-details p,
+.street-site .contact-details a { color:#f5f2eb; }
+.street-site .contact-details a { text-decoration-color:#e0bb63; }
+.street-site .contact-left h2 em { color:#e0bb63; }
+.street-site .food-card>b,
+.street-site .comic-universe-button,
+.street-site .contact-primary { background:#e0bb63; color:#080808; border-color:#e0bb63; }
+.street-site .food-card>b:focus-visible,
+.street-site .comic-universe-button:focus-visible,
+.street-site .contact-primary:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+.street-site .street-footer { background:#030303; color:#f5f2eb; }
+
+.street-site .site-copyright {
+  padding-top:18px;
+  border-top:1px solid rgba(196,154,58,.35);
+  color:#e0bb63;
+  font:600 12px/1.5 Arial,sans-serif;
+  letter-spacing:.02em;
+  text-align:center;
+}
