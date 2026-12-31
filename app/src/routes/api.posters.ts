@@ -74,7 +74,7 @@ function posterJson(row: PosterRow) {
     sizeBytes: row.size_bytes,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
-    imageUrl: "/api/posters?image=" + encodeURIComponent(row.id),
+    imageUrl: "/api/posters?image=" + encodeURIComponent(row.id) + "&v=" + encodeURIComponent(row.updated_at || row.created_at),
   };
 }
 
@@ -101,7 +101,7 @@ export const Route = createFileRoute("/api/posters")({
             headers: {
               "Content-Type": row.content_type,
               "Content-Length": String(row.size_bytes),
-              "Cache-Control": "public, max-age=300",
+              "Cache-Control": "no-store",
               "X-Content-Type-Options": "nosniff",
               "Content-Disposition": "inline",
             },
@@ -140,16 +140,22 @@ export const Route = createFileRoute("/api/posters")({
         if (!(file instanceof File)) return json({ error: "file_required" }, 400);
         if (!MIME_EXTENSIONS[file.type]) return json({ error: "unsupported_image_type" }, 415);
         if (file.size < 1 || file.size > MAX_FILE_BYTES) return json({ error: "file_too_large" }, 413);
+        const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+        const validJpeg = file.type === "image/jpeg" && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
+        const validPng = file.type === "image/png" && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47 && signature[4] === 0x0d && signature[5] === 0x0a && signature[6] === 0x1a && signature[7] === 0x0a;
+        const validWebp = file.type === "image/webp" && new TextDecoder().decode(signature.slice(0, 4)) === "RIFF" && new TextDecoder().decode(signature.slice(8, 12)) === "WEBP";
+        if (!validJpeg && !validPng && !validWebp) return json({ error: "invalid_image_content" }, 415);
 
         const rawId = form.get("id");
         const id = typeof rawId === "string" && rawId ? rawId : crypto.randomUUID();
         if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "invalid_poster_id" }, 400);
         const rawTitle = form.get("title");
-        const title = (typeof rawTitle === "string" ? rawTitle.trim() : "").slice(0, 100) || file.name.replace(/\.[^.]+$/, "").slice(0, 100) || "Locandina La Risata";
+        const requestedTitle = typeof rawTitle === "string" ? rawTitle.trim().slice(0, 100) : "";
         const existing = await DB.prepare(
           "SELECT id, title, object_key, content_type, size_bytes, is_active, created_at, updated_at FROM posters WHERE id = ?",
         ).bind(id).first<PosterRow>();
         if (rawId && !existing) return json({ error: "poster_not_found" }, 404);
+        const title = requestedTitle || existing?.title || file.name.replace(/\.[^.]+$/, "").slice(0, 100) || "Locandina La Risata";
 
         const objectKey = "posters/" + id + "/" + Date.now() + "-" + crypto.randomUUID() + "." + MIME_EXTENSIONS[file.type];
         await STORAGE.put(objectKey, file.stream(), {
