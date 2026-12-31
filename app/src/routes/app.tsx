@@ -21,7 +21,7 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-type Section = "booking" | "room" | "orders";
+type Section = "booking" | "room" | "orders" | "posters";
 
 declare global {
   interface Window {
@@ -72,7 +72,7 @@ function AppRoute() {
     const onStaffMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (event.data?.type === "la-risata-staff-tab" &&
-          (event.data.section === "booking" || event.data.section === "room" || event.data.section === "orders")) {
+          (event.data.section === "booking" || event.data.section === "room" || event.data.section === "orders" || event.data.section === "posters")) {
         setSection(event.data.section);
       }
       if (event.data?.type === "la-risata-staff-authenticated") registerNativePush();
@@ -122,13 +122,16 @@ function AppRoute() {
         <button type="button" className={section === "orders" ? "active" : ""} aria-current={section === "orders" ? "page" : undefined} onClick={() => setSection("orders")}>
           <span aria-hidden="true">▤</span><strong>ORDINI</strong>
         </button>
+        <button type="button" className={section === "posters" ? "active" : ""} aria-current={section === "posters" ? "page" : undefined} onClick={() => setSection("posters")}>
+          <span aria-hidden="true">▣</span><strong>LOCANDINE</strong>
+        </button>
       </nav>
 
-      <section className="risata-app-view" aria-label={section === "booking" ? "Gestione prenotazioni" : section === "room" ? "Gestione sala" : "Gestione ordini"}>
+      <section className="risata-app-view" aria-label={section === "booking" ? "Gestione prenotazioni" : section === "room" ? "Gestione sala" : section === "orders" ? "Gestione ordini" : "Gestione locandine"}>
         <iframe
           key={section}
-          title={section === "booking" ? "Gestione prenotazioni La Risata" : section === "room" ? "Gestione sala La Risata" : "Gestione ordini La Risata"}
-          src={section === "booking" ? "/booking/admin" : section === "room" ? "/sala" : "/sala?view=orders"}
+          title={section === "booking" ? "Gestione prenotazioni La Risata" : section === "room" ? "Gestione sala La Risata" : section === "orders" ? "Gestione ordini La Risata" : "Gestione locandine La Risata"}
+          src={section === "booking" ? "/booking/admin" : section === "room" ? "/sala" : section === "orders" ? "/sala?view=orders" : "/posters"}
           allow="clipboard-read; clipboard-write"
           loading="eager"
           onLoad={(event) => {
@@ -139,6 +142,7 @@ function AppRoute() {
             const embeddedView = new URLSearchParams(frameWindow?.location.search ?? "").get("view");
             if (path === "/sala") setSection(embeddedView === "orders" ? "orders" : "room");
             if (path === "/booking/admin") setSection("booking");
+            if (path === "/posters") setSection("posters");
           }}
         />
       </section>
