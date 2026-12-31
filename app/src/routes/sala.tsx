@@ -205,12 +205,7 @@ function RoomPage() {
   };
 
   return <main className="room-admin-page">
-    <header className="room-admin-top"><Link to="/">← SITO LA RISATA</Link><span>LA RISATA · AREA RISERVATA</span><Link to="/booking/admin" onClick={(event) => {
-      if (window.parent !== window) {
-        event.preventDefault();
-        window.parent.postMessage({ type: "la-risata-staff-tab", section: "booking" }, window.location.origin);
-      }
-    }}>PRENOTAZIONI ↗</Link></header>
+    <header className="room-admin-top"><Link to="/">← SITO LA RISATA</Link><span>LA RISATA · AREA RISERVATA</span></header>
     {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Un solo accesso condiviso per tutti i telefoni dello staff.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
       <div className="room-heading"><div><span className="room-kicker">LA RISATA · CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli · gestione condivisa in tempo reale</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
       {!standaloneOrders && <nav className="room-panel-tabs" aria-label="Sezioni gestione">
