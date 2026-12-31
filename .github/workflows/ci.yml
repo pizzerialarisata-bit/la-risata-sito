@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/staff-orders-section
   workflow_dispatch:
 
 jobs:
