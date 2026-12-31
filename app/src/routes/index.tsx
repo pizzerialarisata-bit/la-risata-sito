@@ -32,7 +32,6 @@ function PublishedPosterFeature() {
   if (!poster) return null;
   return (
     <section className="street-poster-feature" aria-label="Promozione La Risata">
-      <div className="street-poster-label"><span>IN EVIDENZA</span><span>LA RISATA · PROMO</span></div>
       <figure className="street-poster-frame">
         <img src={poster.imageUrl} alt={poster.title} loading="lazy" />
       </figure>
