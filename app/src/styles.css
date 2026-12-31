@@ -1775,3 +1775,69 @@ body::before {
 .risata-app-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .risata-app-tabs button{min-width:0;padding:0 6px}
 @media(max-width:380px){.risata-app-tabs button{gap:5px;font-size:8px;letter-spacing:.04em}}
+
+
+/* Four primary destinations in the staff application. */
+.risata-app-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:520px){
+  .risata-app-tabs button{gap:4px;min-height:48px;font-size:8px;letter-spacing:.025em}
+  .risata-app-tabs button span{font-size:14px}
+}
+
+/* Staff poster library: warm, readable surfaces for phone uploads. */
+.poster-admin-page{min-height:100vh;background:#f3ecdf;color:#33281f;font-family:Arial,Helvetica,sans-serif}
+.poster-admin-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px clamp(16px,4vw,36px);background:#201c18;color:#f8f0e2}
+.poster-admin-top a,.poster-admin-top button{border:0;background:transparent;color:inherit;text-decoration:none;font:700 10px 'Courier New',monospace;letter-spacing:.08em}
+.poster-admin-top button{cursor:pointer}
+.poster-admin-content{width:min(1160px,100%);margin:0 auto;padding:clamp(24px,5vw,54px) 18px 70px}
+.poster-admin-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:26px}
+.poster-admin-heading h1,.poster-login-card h1{margin:12px 0;color:#33281f;font:900 clamp(32px,6vw,48px)/.95 Impact,'Arial Narrow',sans-serif}
+.poster-admin-heading h1 span{display:inline-block;margin-left:12px;padding:7px 9px;background:#e6d5bd;color:#80523a;font:700 9px 'Courier New',monospace;vertical-align:middle}
+.poster-admin-heading p,.poster-login-card p{max-width:560px;color:#756454;font-size:14px;line-height:1.55}
+.poster-kicker{color:#98533d;font:700 10px 'Courier New',monospace;letter-spacing:.14em}
+.poster-workspace{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.poster-upload-card,.poster-library{padding:20px;border:1px solid #d5c3a9;border-radius:12px;background:#fff9ef}
+.poster-upload-card{display:grid;gap:16px}
+.poster-upload-card label:not(.poster-file-drop),.poster-login-card label{display:grid;gap:7px;color:#5a493a;font:700 10px 'Courier New',monospace;letter-spacing:.07em}
+.poster-upload-card input:not([type=file]),.poster-login-card input{width:100%;min-height:43px;padding:10px 12px;border:1px solid #cbb79a;border-radius:7px;background:#fff;color:#33281f;font:14px Arial,sans-serif}
+.poster-file-drop{display:grid;gap:8px;place-items:center;min-height:132px;padding:18px;border:1px dashed #b18b67;border-radius:9px;background:#f7efe3;color:#4b3b2d;text-align:center;cursor:pointer}
+.poster-file-drop input{width:100%;max-width:230px;font:12px Arial,sans-serif}
+.poster-file-drop strong{font:700 11px 'Courier New',monospace;letter-spacing:.04em}
+.poster-file-drop span{color:#8a7662;font:700 9px 'Courier New',monospace}
+.poster-preview{position:relative;width:min(100%,290px);margin:0 auto;overflow:hidden;border:1px solid #d5c3a9;border-radius:8px;background:#e6d5bd;aspect-ratio:4/5}
+.poster-preview img,.poster-image-frame img{display:block;width:100%;height:100%;object-fit:cover}
+.poster-preview>span{position:absolute;right:8px;bottom:8px;padding:6px 8px;background:rgba(32,28,24,.82);color:white;font:700 9px 'Courier New',monospace}
+.poster-primary,.poster-secondary{min-height:42px;padding:10px 14px;border:1px solid #98533d;border-radius:7px;background:#98533d;color:#fff9ef;font:700 10px 'Courier New',monospace;letter-spacing:.06em;cursor:pointer}
+.poster-secondary{border-color:#cbb79a;background:#fff9ef;color:#503f30}
+.poster-primary:disabled,.poster-secondary:disabled{opacity:.55;cursor:wait}
+.poster-library-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.poster-library-heading h2{margin:0;color:#33281f;font:900 20px Impact,'Arial Narrow',sans-serif}
+.poster-library-heading span{color:#8a7662;font:700 9px 'Courier New',monospace}
+.poster-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.poster-card{overflow:hidden;border:1px solid #e0d2bd;border-radius:9px;background:#fffdfa}
+.poster-image-frame{width:min(100%,260px);margin:12px auto 0;overflow:hidden;border-radius:6px;background:#e6d5bd;aspect-ratio:4/5}
+.poster-card-details{padding:14px}
+.poster-card-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.poster-card-title strong{color:#392d23;font-size:14px}
+.poster-status{flex:0 0 auto;padding:5px 7px;border-radius:4px;background:#eee3d2;color:#775d42;font:700 8px 'Courier New',monospace}
+.poster-status-active{background:#e2eadc;color:#43613a}
+.poster-card-details p{margin:8px 0 12px;color:#857463;font-size:11px}
+.poster-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.poster-card-actions button{padding:9px 5px;font-size:9px}
+.poster-empty{padding:20px 4px;color:#806e5b;font-size:13px}
+.poster-error,.poster-notice{margin:12px 0;padding:12px;border-radius:7px;background:#f7e5df;color:#873b2a;font-size:13px}
+.poster-notice{background:#e7ecdf;color:#405b36}
+.poster-hidden-input{display:none}
+.poster-login-wrap{display:grid;min-height:calc(100vh - 55px);place-items:center;padding:24px}
+.poster-login-card{display:grid;gap:15px;width:min(100%,430px);padding:30px 24px;border:1px solid #d5c3a9;border-radius:12px;background:#fff9ef}
+.poster-login-card h1{margin:0}
+.poster-login-card .poster-primary{width:100%}
+.street-poster-feature{width:min(100%,720px);margin:clamp(28px,5vw,54px) auto;padding:0 18px}
+.street-poster-label{display:flex;justify-content:space-between;gap:12px;margin:0 auto 10px;color:#c69b61;font:700 9px 'Courier New',monospace;letter-spacing:.12em}
+.street-poster-frame{width:min(100%,420px);margin:0 auto;overflow:hidden;border:1px solid rgba(198,155,97,.5);background:#211e1a;aspect-ratio:4/5}
+.street-poster-frame img{display:block;width:100%;height:100%;object-fit:contain}
+@media (max-width:760px){
+  .poster-workspace{grid-template-columns:1fr}
+  .poster-admin-heading{align-items:flex-start}
+  .poster-admin-top span{font-size:8px}
+}
