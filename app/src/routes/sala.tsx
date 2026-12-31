@@ -55,8 +55,11 @@ function RoomPage() {
   const [standaloneOrders, setStandaloneOrders] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("view") === "orders") {
-      setStandaloneOrders(true);
-      setView("orders");
+      const timer = window.setTimeout(() => {
+        setStandaloneOrders(true);
+        setView("orders");
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
   }, []);
   const [orders, setOrders] = useState<TableOrder[]>([]);
