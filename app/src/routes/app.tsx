@@ -134,9 +134,11 @@ function AppRoute() {
           onLoad={(event) => {
             // Keep the outer app tab aligned when staff follow a navigation link
             // from inside one of the embedded staff pages.
-            const path = event.currentTarget.contentWindow?.location.pathname;
-            if (path === "/sala") setSection((active) => active === "room" ? active : "room");
-            if (path === "/booking/admin") setSection((active) => active === "booking" ? active : "booking");
+            const frameWindow = event.currentTarget.contentWindow;
+            const path = frameWindow?.location.pathname;
+            const embeddedView = new URLSearchParams(frameWindow?.location.search ?? "").get("view");
+            if (path === "/sala") setSection(embeddedView === "orders" ? "orders" : "room");
+            if (path === "/booking/admin") setSection("booking");
           }}
         />
       </section>
