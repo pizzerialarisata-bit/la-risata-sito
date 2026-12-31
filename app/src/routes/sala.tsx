@@ -9,7 +9,8 @@ export const Route = createFileRoute("/sala")({
 type RoomStatus = "free" | "occupied" | "reserved" | "cleaning";
 type RoomTable = { id: number; status: RoomStatus; guests: number; started_at: string | null; group_id: string | null; customer_name?: string | null };
 type TableOrderItem = { name: string; quantity: number; unit_cents: number; options?: string[] };
-type TableOrder = { id: string; status: string; table_number: string; covers: number; total_cents: number; service_cents: number; created_at: string; updated_at: string; order: { items?: TableOrderItem[]; notes?: string } };
+type TableOrder = { id: string; status: string; table_number: string; table_numbers?: number[]; covers: number; created_at: string; accepted_at?: string | null; status_history?: Array<{ status: string; at: string }>; order: { items?: TableOrderItem[]; notes?: string } };
+function displayTime(value?: string | null) { if (!value) return "—"; const normalized = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(value) ? value : value.replace(" ", "T") + "Z"; const date = new Date(normalized); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }); }
 const orderStatusLabel: Record<string, string> = { new: "NUOVO", accepted: "ACCETTATO", preparing: "IN PREPARAZIONE", ready: "PRONTO", completed: "COMPLETATO", rejected: "RIFIUTATO" };
 const nextOrderStatus: Record<string, string> = { new: "accepted", accepted: "preparing", preparing: "ready", ready: "completed" };
 const statusLabel: Record<RoomStatus, string> = { free: "LIBERO", occupied: "OCCUPATO", reserved: "PRENOTATO", cleaning: "DA RIORDINARE" };
@@ -123,6 +124,15 @@ function RoomPage() {
       setOrderBusyId("");
     }
   }
+  async function updateOrderTables(order: TableOrder, tableId: number) {
+    const current = order.table_numbers?.length ? order.table_numbers : [Number(order.table_number)];
+    const next = current.includes(tableId) ? current.filter((id) => id !== tableId) : [...current, tableId];
+    if (!next.includes(Number(order.table_number))) next.push(Number(order.table_number));
+    setOrderBusyId(order.id); setOrdersError("");
+    try { await ordersRequest("PATCH", { id: order.id, table_numbers: next.sort((x, y) => x - y) }); await loadOrders(); }
+    catch { setOrdersError("Non è stato possibile aggiornare i tavoli dell'ordine."); }
+    finally { setOrderBusyId(""); }
+  }
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
@@ -200,7 +210,7 @@ function RoomPage() {
     const isSelected = selected.includes(id);
     const joined = Boolean(table.group_id);
     return <button type="button" key={id} disabled={busy} onClick={() => setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id])} className={`room-table-card room-${table.status}${isSelected ? " room-selected" : ""}${joined ? " room-joined" : ""}`} aria-pressed={isSelected}>
-      <span className="room-table-number">T{id}</span><strong>{table.customer_name ? table.customer_name.toLocaleUpperCase("it-IT") : statusLabel[table.status]}</strong><small>{table.guests ? table.guests + (table.guests === 1 ? " PERSONA" : " PERSONE") : "2 POSTI"}</small>{table.started_at && <small>DALLE {new Date(table.started_at.replace(" ", "T") + "Z").toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</small>}{joined && <small>TAVOLO UNITO</small>}
+      <span className="room-table-number">T{id}</span><strong>{table.customer_name ? table.customer_name.toLocaleUpperCase("it-IT") : statusLabel[table.status]}</strong><small>{table.guests ? table.guests + (table.guests === 1 ? " PERSONA" : " PERSONE") : "2 POSTI"}</small>{table.started_at && <small>DALLE {displayTime(table.started_at)}</small>}{joined && <small>TAVOLO UNITO</small>}
     </button>;
   };
 
@@ -232,13 +242,13 @@ function RoomPage() {
         {ordersNotice && <p className="room-orders-notice" role="status">{ordersNotice}</p>}
         {ordersLoading && orders.length === 0 ? <p className="room-orders-empty">Caricamento ordini…</p> : visibleOrders.length === 0 ? <div className="room-orders-empty"><strong>Nessun ordine</strong><p>Gli ordini inviati dal menù compariranno qui.</p></div> : <div className="room-order-grid">
           {visibleOrders.map((order) => <article className={"room-order-card order-" + order.status} key={order.id}>
-            <div className="room-order-card-head"><div><span className="room-order-number">ORDINE #{order.id.slice(0, 6).toUpperCase()}</span><strong>TAVOLO T{order.table_number}</strong></div><span className={"room-order-status status-" + order.status}>{orderStatusLabel[order.status] || order.status}</span></div>
-            <div className="room-order-meta">{order.covers} {order.covers === 1 ? "COPERTO" : "COPERTI"} · {new Date(order.created_at).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</div>
+            <div className="room-order-card-head"><div><span className="room-order-number">ORDINE #{order.id.slice(0, 6).toUpperCase()}</span><strong>TAVOLO {(order.table_numbers?.length ? order.table_numbers : [Number(order.table_number)]).map((id) => "T" + id).join(" + ")}</strong></div><span className={"room-order-status status-" + order.status}>{orderStatusLabel[order.status] || order.status}</span></div>
+            <div className="room-order-meta">{order.covers} {order.covers === 1 ? "COPERTO" : "COPERTI"} · RICEVUTO {displayTime(order.created_at)}{order.accepted_at ? " · ACCETTATO " + displayTime(order.accepted_at) : ""}</div>
+            <div className="room-order-table-picker"><span>AGGIUNGI TAVOLO (2 POSTI)</span>{[-1, 1].filter((offset) => Number(order.table_number) + offset >= 1 && Number(order.table_number) + offset <= 15).map((offset) => { const candidate = Number(order.table_number) + offset; const chosen = (order.table_numbers || [Number(order.table_number)]).includes(candidate); return <button type="button" key={candidate} className={chosen ? "selected" : ""} disabled={orderBusyId === order.id} onClick={() => void updateOrderTables(order, candidate)}>T{candidate} {chosen ? "✓" : "+"}</button>; })}</div>
             <div className="room-order-items">{(order.order?.items || []).map((item, index) => <div className="room-order-item" key={order.id + "-" + index}>
               <strong>{item.quantity}×</strong><div><b>{item.name}</b>{(item.options || []).map((option, optionIndex) => <small key={optionIndex}>{option}</small>)}</div>
             </div>)}</div>
             {order.order?.notes && <p className="room-order-notes"><b>NOTE:</b> {order.order.notes}</p>}
-            <div className="room-order-total"><span>TOTALE ORDINE</span><strong>€ {(order.total_cents / 100).toFixed(2).replace(".", ",")}</strong></div>
             <div className="room-order-actions">
               {nextOrderStatus[order.status] && <button type="button" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, nextOrderStatus[order.status])}>{orderBusyId === order.id ? "SALVO…" : ({ accepted: "ACCETTA ORDINE", preparing: "IN PREPARAZIONE", ready: "SEGNA COME PRONTO", completed: "COMPLETATO" } as Record<string, string>)[nextOrderStatus[order.status]]}</button>}
               {order.status === "new" && <button type="button" className="room-order-reject" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, "rejected")}>RIFIUTA</button>}
