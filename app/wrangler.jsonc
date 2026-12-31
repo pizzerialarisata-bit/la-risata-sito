@@ -10,9 +10,6 @@
     "binding": "ASSETS",
     "not_found_handling": "none"
   },
-  "build": {
-    "command": "bunx wrangler d1 migrations apply DB --remote --force"
-  },
   "vars": {
     "APP_SLUG": "la-risata-sito",
     "HF_ENV": "production"
