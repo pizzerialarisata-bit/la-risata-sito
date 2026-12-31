@@ -87,6 +87,7 @@ export const Route = createFileRoute("/api/posters")({
         const isAdmin = Boolean(BOOKING_SESSION_SECRET && await hasAdminSession(request, BOOKING_SESSION_SECRET));
         const url = new URL(request.url);
         const imageId = url.searchParams.get("image");
+        if (url.searchParams.get("manage") === "1" && !isAdmin) return json({ error: "unauthorized" }, 401);
 
         if (imageId) {
           const row = await DB.prepare(
@@ -161,7 +162,7 @@ export const Route = createFileRoute("/api/posters")({
             await DB.prepare(
               "UPDATE posters SET title = ?, object_key = ?, content_type = ?, size_bytes = ?, updated_at = datetime('now') WHERE id = ?",
             ).bind(title, objectKey, file.type, file.size, id).run();
-            await STORAGE.delete(existing.object_key);
+            await STORAGE.delete(existing.object_key).catch(() => undefined);
           } else {
             await DB.prepare(
               "INSERT INTO posters (id, title, object_key, content_type, size_bytes, is_active) VALUES (?, ?, ?, ?, ?, 0)",
