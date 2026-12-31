@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({ component: Index });
@@ -7,6 +8,37 @@ const whatsappUrl = "https://wa.me/390852195262?text=Ciao%20La%20Risata%2C%20vor
 const mapsUrl = "https://www.google.com/maps/search/?api=1&query=Via+Ortona+8%2C+Pescara%2C+Italy";
 const instagramUrl = "https://www.instagram.com/larisatapescara/";
 const facebookUrl = "https://www.facebook.com/share/19zskpH6EU/";
+
+
+type PublishedPoster = { id: string; title: string; imageUrl: string };
+
+function PublishedPosterFeature() {
+  const [poster, setPoster] = useState<PublishedPoster | null>(null);
+  useEffect(() => {
+    let current = true;
+    void fetch("/api/posters", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return await response.json() as { posters?: PublishedPoster[] };
+      })
+      .then((data) => {
+        if (current) setPoster(data?.posters?.[0] ?? null);
+      })
+      .catch(() => {
+        if (current) setPoster(null);
+      });
+    return () => { current = false; };
+  }, []);
+  if (!poster) return null;
+  return (
+    <section className="street-poster-feature" aria-label="Promozione La Risata">
+      <div className="street-poster-label"><span>IN EVIDENZA</span><span>LA RISATA · PROMO</span></div>
+      <figure className="street-poster-frame">
+        <img src={poster.imageUrl} alt={poster.title} loading="lazy" />
+      </figure>
+    </section>
+  );
+}
 
 function Index() {
   return (
@@ -24,6 +56,8 @@ function Index() {
         <div className="retro-hero-copy"><span className="retro-sticker">PESCARA · DAL 2011</span><h1>GOOD FOOD.<br /><em>GOOD MOOD.</em></h1><p>PIZZA · BURGER · FRIES</p></div>
         <div className="street-film-bottom"><span>LA RISATA · PESCARA</span><span>STREET FOOD / SINCE 2011</span><span>EST. 2011 <b>®</b></span></div>
       </section>
+
+      <PublishedPosterFeature />
 
       <section className="street-menu section-shell" id="menu">
         <div className="section-topline"><span>DAL FORNO ALLA GRIGLIA</span><span>IL MENU LA RISATA</span></div>
