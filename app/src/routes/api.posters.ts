@@ -97,7 +97,7 @@ export const Route = createFileRoute("/api/posters")({
           if (!STORAGE) return json({ error: "media_storage_unavailable" }, 503);
           const object = await STORAGE.get(row.object_key);
           if (!object) return new Response("Not found", { status: 404 });
-          return new Response(object.body, {
+          return new Response(await object.arrayBuffer(), {
             headers: {
               "Content-Type": row.content_type,
               "Content-Length": String(row.size_bytes),
@@ -158,7 +158,7 @@ export const Route = createFileRoute("/api/posters")({
         const title = requestedTitle || existing?.title || file.name.replace(/\.[^.]+$/, "").slice(0, 100) || "Locandina La Risata";
 
         const objectKey = "posters/" + id + "/" + Date.now() + "-" + crypto.randomUUID() + "." + MIME_EXTENSIONS[file.type];
-        await STORAGE.put(objectKey, file.stream(), {
+        await STORAGE.put(objectKey, await file.arrayBuffer(), {
           httpMetadata: { contentType: file.type, cacheControl: "public, max-age=300" },
           customMetadata: { posterId: id, title },
         });
