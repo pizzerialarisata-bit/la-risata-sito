@@ -131,7 +131,7 @@ export const Route = createFileRoute("/api/orders")({
       const part = (type: string) => italyParts.find((entry) => entry.type === type)?.value ?? "";
       const bookingDate = part("year") + "-" + part("month") + "-" + part("day");
       const localMinutes = Number(part("hour")) * 60 + Number(part("minute"));
-      const bookingTime = localMinutes < 20 * 60 + 15 ? "19:30" : "21:00";
+      const bookingTime = localMinutes < 21 * 60 ? "19:30" : "21:00";
 
       // Save the order and occupy its table in the matching Italian service shift atomically.
       await DB.batch([
