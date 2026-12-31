@@ -76,7 +76,7 @@ export const Route = createFileRoute("/api/room")({
         if (data.action === "update") {
           if (!validSelection(data.bookingDate, data.bookingTime)) return json({ error: "invalid_date_or_time" }, 400);
           const id = Number(data.id), status = data.status, guests = Number(data.guests ?? 0);
-          if (!Number.isInteger(id) || id < 1 || id > 15 || !["free", "occupied", "reserved", "cleaning"].includes(status ?? "") || !Number.isInteger(guests) || guests < 0 || guests > 4 || (status === "free" && guests !== 0)) return json({ error: "invalid_table_update" }, 400);
+          if (!Number.isInteger(id) || id < 1 || id > 15 || !["free", "occupied", "reserved", "cleaning"].includes(status ?? "") || !Number.isInteger(guests) || guests < 0 || guests > 30 || (status === "free" && guests !== 0)) return json({ error: "invalid_table_update" }, 400);
           if (status === "free") {
             const activeBooking = await DB.prepare("SELECT id FROM bookings WHERE booking_date = ? AND booking_time = ? AND reservation_status IN ('confirmed','arrived') AND archived_at IS NULL AND instr(',' || COALESCE(table_numbers, '') || ',', ',' || CAST(? AS TEXT) || ',') > 0 LIMIT 1").bind(data.bookingDate, data.bookingTime, id).first();
             if (activeBooking) return json({ error: "table_has_active_booking", table: id }, 409);
