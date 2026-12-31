@@ -101,7 +101,7 @@ function PostersPage() {
     const data = new FormData();
     data.set("file", uploadFile);
     if (targetId) data.set("id", targetId);
-    if (title.trim()) data.set("title", title.trim());
+    if (!targetId && title.trim()) data.set("title", title.trim());
     setBusy(true);
     setError("");
     setNotice("");
@@ -204,7 +204,7 @@ function PostersPage() {
           <span className="poster-kicker">NUOVA LOCANDINA</span>
           <label>TITOLO (FACOLTATIVO)<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} placeholder="Es. Promo weekend" /></label>
           <label className="poster-file-drop">
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setFile(event.target.files?.[0] ?? null); event.target.value = ""; }} />
             <strong>{file ? file.name : "SCEGLI UN'IMMAGINE DAL TELEFONO"}</strong>
             <span>JPG · PNG · WEBP · MASSIMO 8 MB</span>
           </label>
