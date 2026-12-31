@@ -124,9 +124,24 @@ export const Route = createFileRoute("/api/orders")({
       const id = crypto.randomUUID();
       const createdAt = new Date().toISOString();
       const storedOrder = { items, table_number: tableNumber, covers, notes, service_cents: Number(serviceCents) };
-      await DB.prepare(
-        "INSERT INTO table_orders (id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?)",
-      ).bind(id, tableNumber, covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt).run();
+      const italyParts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+      }).formatToParts(new Date(createdAt));
+      const part = (type: string) => italyParts.find((entry) => entry.type === type)?.value ?? "";
+      const bookingDate = part("year") + "-" + part("month") + "-" + part("day");
+      const localMinutes = Number(part("hour")) * 60 + Number(part("minute"));
+      const bookingTime = localMinutes < 20 * 60 + 15 ? "19:30" : "21:00";
+
+      // Save the order and occupy its table in the matching Italian service shift atomically.
+      await DB.batch([
+        DB.prepare(
+          "INSERT INTO table_orders (id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?)",
+        ).bind(id, tableNumber, covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt),
+        DB.prepare(
+          "INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'occupied', ?, ?, ?) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'occupied', guests = excluded.guests, started_at = COALESCE(room_table_sessions.started_at, excluded.started_at), updated_at = excluded.updated_at",
+        ).bind(bookingDate, bookingTime, table, covers, createdAt, createdAt),
+      ]);
 
       let pushStatus: string;
       try {
