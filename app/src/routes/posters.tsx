@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/posters")({
@@ -41,16 +41,12 @@ function PostersPage() {
   const replaceTargetRef = useRef("");
 
   useEffect(() => {
-    if (!file) {
-      setPreviewUrl("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setLoading(true);
     try {
       const response = await fetch("/api/posters?manage=1", { cache: "no-store" });
@@ -72,9 +68,10 @@ function PostersPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
-  useEffect(() => { void refresh(); }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial protected-data check in the browser.
+  useEffect(() => { void refresh(); }, [refresh]);
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -204,7 +201,7 @@ function PostersPage() {
           <span className="poster-kicker">NUOVA LOCANDINA</span>
           <label>TITOLO (FACOLTATIVO)<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100} placeholder="Es. Promo weekend" /></label>
           <label className="poster-file-drop">
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setFile(event.target.files?.[0] ?? null); event.target.value = ""; }} />
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const selectedFile = event.target.files?.[0] ?? null; setFile(selectedFile); setPreviewUrl(selectedFile ? URL.createObjectURL(selectedFile) : ""); event.target.value = ""; }} />
             <strong>{file ? file.name : "SCEGLI UN'IMMAGINE DAL TELEFONO"}</strong>
             <span>JPG · PNG · WEBP · MASSIMO 8 MB</span>
           </label>
