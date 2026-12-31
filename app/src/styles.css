@@ -1868,3 +1868,9 @@ body::before {
   letter-spacing:.02em;
   text-align:center;
 }
+
+
+/* Gestionale unificato: pannelli integrati nella control room. */
+.room-integrated-panel{width:100%;min-height:calc(100vh - 230px);overflow:hidden;border:1px solid #d9c8ae;border-radius:12px;background:#fff9ef;box-shadow:0 8px 26px rgba(67,48,29,.07)}
+.room-integrated-panel iframe{display:block;width:100%;height:calc(100vh - 230px);min-height:680px;border:0;background:#f1e7d6}
+@media(max-width:600px){.room-integrated-panel iframe{height:calc(100vh - 205px);min-height:620px}.room-panel-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
