@@ -51,7 +51,7 @@ function RoomPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<"room" | "orders">("room");
+  const [view, setView] = useState<"room" | "orders" | "booking" | "posters">("room");
   const [standaloneOrders, setStandaloneOrders] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("view") === "orders") {
@@ -216,9 +216,9 @@ function RoomPage() {
       {!standaloneOrders && <nav className="room-panel-tabs" aria-label="Sezioni gestione">
         <button type="button" className={view === "room" ? "active" : ""} onClick={() => setView("room")}>SALA</button>
         <button type="button" className={view === "orders" ? "active" : ""} onClick={() => setView("orders")}>ORDINI{newOrdersCount > 0 ? " · " + newOrdersCount : ""}</button>
-        <Link to="/booking/admin">PRENOTAZIONI ↗</Link>
+        <button type="button" className={view === "booking" ? "active" : ""} onClick={() => setView("booking")}>PRENOTAZIONI</button><button type="button" className={view === "posters" ? "active" : ""} onClick={() => setView("posters")}>LOCANDINE</button>
       </nav>}
-      {view === "room" ? <>
+      {view === "booking" ? <section className="room-integrated-panel"><iframe title="Gestione prenotazioni La Risata" src="/booking/admin" loading="eager" /></section> : view === "posters" ? <section className="room-integrated-panel"><iframe title="Gestione locandine La Risata" src="/posters" loading="eager" /></section> : view === "room" ? <>
       <div className="room-session-controls"><label>DATA<input type="date" value={date} onChange={(event) => { setLoading(true); setDate(event.target.value); setSelected([]); }} /></label><label>TURNO<select value={time} onChange={(event) => { setLoading(true); setTime(event.target.value); setSelected([]); }}>{slots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select></label>{isMonday ? <div className="room-service-toggle"><span>SERVIZIO DEL LUNEDÌ · {isOpen ? "APERTO" : "CHIUSO"}</span><button type="button" disabled={busy} onClick={() => void toggleService()}>{isOpen ? "CHIUDI ENTRAMBI I TURNI" : "APRI ENTRAMBI I TURNI"}</button></div> : <div className="room-service-always"><span>SERVIZIO</span><strong>SEMPRE APERTO</strong></div>}</div>
       <div className="room-stats"><div><strong>{freeCount}</strong><span>LIBERI</span></div><div><strong>{occupiedCount}</strong><span>OCCUPATI</span></div><div><strong>{reservedCount}</strong><span>PRENOTATI</span></div><div><strong>{tables.length}</strong><span>TAVOLI TOTALI</span></div></div>
       <div className="room-legend"><span><i className="dot dot-free"/> LIBERO</span><span><i className="dot dot-occupied"/> OCCUPATO</span><span><i className="dot dot-reserved"/> PRENOTATO</span><span><i className="dot dot-cleaning"/> DA RIORDINARE</span></div>
