@@ -136,8 +136,8 @@ export const Route = createFileRoute("/api/orders")({
       // Save the order and occupy its table in the matching Italian service shift atomically.
       await DB.batch([
         DB.prepare(
-          "INSERT INTO table_orders (id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?)",
-        ).bind(id, tableNumber, covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt),
+          "INSERT INTO table_orders (id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at, accepted_at, table_numbers_json, status_history_json) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)",
+        ).bind(id, tableNumber, covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt, JSON.stringify([table]), JSON.stringify([{ status: "new", at: createdAt }])),
         DB.prepare(
           "INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'occupied', ?, ?, ?) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'occupied', guests = excluded.guests, started_at = COALESCE(room_table_sessions.started_at, excluded.started_at), updated_at = excluded.updated_at",
         ).bind(bookingDate, bookingTime, table, covers, createdAt, createdAt),
@@ -158,11 +158,13 @@ export const Route = createFileRoute("/api/orders")({
       if (!DB) return json({ error: "database_unavailable" }, 503);
       if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
       const rows = await DB.prepare(
-        "SELECT id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at FROM table_orders WHERE created_at >= datetime('now','-14 days') ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'accepted' THEN 1 WHEN 'preparing' THEN 2 WHEN 'ready' THEN 3 ELSE 4 END, created_at DESC LIMIT 200",
+        "SELECT id, status, table_number, covers, items_json, created_at, updated_at, accepted_at, table_numbers_json, status_history_json FROM table_orders WHERE created_at >= datetime('now','-14 days') ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'accepted' THEN 1 WHEN 'preparing' THEN 2 WHEN 'ready' THEN 3 ELSE 4 END, created_at DESC LIMIT 200",
       ).all();
       const orders = rows.results.map((row) => ({
         ...row,
         order: (() => { try { return JSON.parse(String(row.items_json)); } catch { return {}; } })(),
+        table_numbers: (() => { try { return JSON.parse(String(row.table_numbers_json ?? "[]")); } catch { return [Number(row.table_number)]; } })(),
+        status_history: (() => { try { return JSON.parse(String(row.status_history_json ?? "[]")); } catch { return []; } })(),
       }));
       return json({ orders });
     },
@@ -171,14 +173,27 @@ export const Route = createFileRoute("/api/orders")({
       const { DB, BOOKING_SESSION_SECRET } = bindings();
       if (!DB) return json({ error: "database_unavailable" }, 503);
       if (!BOOKING_SESSION_SECRET || !(await hasAdminSession(request, BOOKING_SESSION_SECRET))) return json({ error: "unauthorized" }, 401);
-      const body = await request.json().catch(() => null) as { id?: unknown; status?: unknown } | null;
-      if (!body || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id) || typeof body.status !== "string" || !ORDER_STATUSES.has(body.status)) {
-        return json({ error: "invalid_update" }, 400);
+      const body = await request.json().catch(() => null) as { id?: unknown; status?: unknown; table_numbers?: unknown } | null;
+      if (!body || typeof body.id !== "string" || !/^[0-9a-f-]{36}$/i.test(body.id)) return json({ error: "invalid_update" }, 400);
+      if (body.status !== undefined && (typeof body.status !== "string" || !ORDER_STATUSES.has(body.status))) return json({ error: "invalid_update" }, 400);
+      let tableNumbersJson: string | null = null;
+      if (body.table_numbers !== undefined) {
+        const ids = body.table_numbers;
+        if (!Array.isArray(ids) || ids.length < 1 || ids.length > 3 || ids.some((id) => !Number.isInteger(id) || Number(id) < 1 || Number(id) > 15) || new Set(ids).size !== ids.length) return json({ error: "invalid_table_selection" }, 400);
+        tableNumbersJson = JSON.stringify([...ids].map(Number).sort((x, y) => x - y));
       }
-      const result = await DB.prepare("UPDATE table_orders SET status = ?, updated_at = ? WHERE id = ?")
-        .bind(body.status, new Date().toISOString(), body.id).run();
-      if (!result.meta.changes) return json({ error: "order_not_found" }, 404);
-      return json({ ok: true });
+      if (body.status === undefined && tableNumbersJson === null) return json({ error: "invalid_update" }, 400);
+      const existing = await DB.prepare("SELECT status, accepted_at, status_history_json FROM table_orders WHERE id = ?").bind(body.id).first<{ status: string; accepted_at: string | null; status_history_json: string | null }>();
+      if (!existing) return json({ error: "order_not_found" }, 404);
+      const now = new Date().toISOString();
+      const nextStatus = typeof body.status === "string" ? body.status : existing.status;
+      let history: Array<{ status: string; at: string }> = [];
+      try { history = JSON.parse(existing.status_history_json ?? "[]") as Array<{ status: string; at: string }>; } catch { history = []; }
+      if (typeof body.status === "string" && body.status !== existing.status) history = [...history, { status: body.status, at: now }];
+      const acceptedAt = nextStatus === "accepted" ? (existing.accepted_at ?? now) : existing.accepted_at;
+      await DB.prepare("UPDATE table_orders SET status = ?, updated_at = ?, accepted_at = ?, status_history_json = ?, table_numbers_json = COALESCE(?, table_numbers_json) WHERE id = ?")
+        .bind(nextStatus, now, acceptedAt, JSON.stringify(history), tableNumbersJson, body.id).run();
+      return json({ ok: true, accepted_at: acceptedAt, status_history: history });
     },
   } },
 });
