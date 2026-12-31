@@ -1769,3 +1769,9 @@ body::before {
   .room-order-card { padding:13px; }
   .room-order-actions { grid-template-columns:1fr; }
 }
+
+
+/* Staff app: three primary sections on all screen sizes. */
+.risata-app-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.risata-app-tabs button{min-width:0;padding:0 6px}
+@media(max-width:380px){.risata-app-tabs button{gap:5px;font-size:8px;letter-spacing:.04em}}
