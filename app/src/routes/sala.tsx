@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/sala")({
-  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }, { title: "Gestione sala | La Risata" }] }),
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }, { title: "Gestione ordini e prenotazioni | La Risata" }] }),
   component: RoomPage,
 });
 
@@ -128,7 +128,7 @@ function RoomPage() {
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
-    try { await bookingRequest("login", { password }); setPassword(""); setAuthenticated(true); setView("orders"); }
+    try { await bookingRequest("login", { password }); setPassword(""); await refresh(); setView("orders"); }
     catch (err) { const code = err instanceof Error ? err.message : ""; setError(code === "admin_not_configured" ? "Area riservata non ancora configurata su Cloudflare." : code === "invalid_credentials" ? "Password non corretta." : "Accesso non riuscito."); }
     finally { setBusy(false); }
   }
@@ -208,8 +208,8 @@ function RoomPage() {
 
   return <main className="room-admin-page">
     <header className="room-admin-top"><span>LA RISATA · AREA RISERVATA</span></header>
-    {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Un solo accesso condiviso per tutti i telefoni dello staff.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
-      <div className="room-heading"><div><span className="room-kicker">LA RISATA · CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli · gestione condivisa in tempo reale</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
+    {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>ORDINI.</em></h1><p>Un solo accesso condiviso per tutti i telefoni dello staff.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
+      <div className="room-heading"><div><span className="room-kicker">LA RISATA · ORDINI E PRENOTAZIONI</span><h1>GESTIONE <em>SALA.</em></h1><p>Ordini e prenotazioni · gestione condivisa in tempo reale</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
       {!standaloneOrders && <nav className="room-panel-tabs" aria-label="Sezioni gestione">
         <button type="button" className={view === "orders" ? "active" : ""} onClick={() => setView("orders")}>ORDINI{newOrdersCount > 0 ? " · " + newOrdersCount : ""}</button>
         <button type="button" className={view === "booking" ? "active" : ""} onClick={() => setView("booking")}>PRENOTAZIONI</button><button type="button" className={view === "posters" ? "active" : ""} onClick={() => setView("posters")}>LOCANDINE</button>
