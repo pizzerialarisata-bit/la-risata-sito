@@ -12,7 +12,7 @@ type TableOrderItem = { name: string; quantity: number; unit_cents: number; opti
 type TableOrder = { id: string; status: string; table_number: string; table_numbers?: number[]; covers: number; created_at: string; accepted_at?: string | null; status_history?: Array<{ status: string; at: string }>; order: { customer_name?: string; items?: TableOrderItem[]; notes?: string } };
 function displayTime(value?: string | null) { if (!value) return "—"; const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value.replace(" ", "T") + "Z"; const date = new Date(normalized); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }); }
 const orderStatusLabel: Record<string, string> = { new: "NUOVO", accepted: "ACCETTATO", preparing: "IN PREPARAZIONE", ready: "PRONTO", completed: "COMPLETATO", rejected: "RIFIUTATO" };
-const nextOrderStatus: Record<string, string> = { new: "accepted", accepted: "preparing", preparing: "ready", ready: "completed" };
+const nextOrderStatus: Record<string, string> = { new: "accepted", accepted: "completed", preparing: "completed", ready: "completed" };
 const statusLabel: Record<RoomStatus, string> = { free: "LIBERO", occupied: "OCCUPATO", reserved: "PRENOTATO", cleaning: "DA RIORDINARE" };
 const slots = [{ value: "19:30", label: "19:30–21:00 · PRIMO TURNO" }, { value: "21:00", label: "21:00–22:30 · SECONDO TURNO" }];
 function todayLocal() {
@@ -67,7 +67,7 @@ function RoomPage() {
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [ordersError, setOrdersError] = useState("");
   const [ordersNotice, setOrdersNotice] = useState("");
-  const [ordersFilter, setOrdersFilter] = useState<"open" | "new" | "preparing" | "ready" | "all">("open");
+  const [ordersFilter, setOrdersFilter] = useState<"open" | "new" | "all">("open");
   const [orderBusyId, setOrderBusyId] = useState("");
   const isMonday = new Date(date + "T12:00:00Z").getUTCDay() === 1;
 
@@ -219,8 +219,6 @@ function RoomPage() {
         <div className="room-order-filters">
           <button type="button" className={ordersFilter === "open" ? "active" : ""} onClick={() => setOrdersFilter("open")}>APERTE</button>
           <button type="button" className={ordersFilter === "new" ? "active" : ""} onClick={() => setOrdersFilter("new")}>NUOVI</button>
-          <button type="button" className={ordersFilter === "preparing" ? "active" : ""} onClick={() => setOrdersFilter("preparing")}>IN PREPARAZIONE</button>
-          <button type="button" className={ordersFilter === "ready" ? "active" : ""} onClick={() => setOrdersFilter("ready")}>PRONTI</button>
           <button type="button" className={ordersFilter === "all" ? "active" : ""} onClick={() => setOrdersFilter("all")}>TUTTI</button>
         </div>
         {ordersError && <p className="room-error" role="alert">{ordersError}</p>}
@@ -230,14 +228,13 @@ function RoomPage() {
             <div className="room-order-card-head"><div><span className="room-order-number">ORDINE #{order.id.slice(0, 6).toUpperCase()}</span><strong>TAVOLO {(order.table_numbers?.length ? order.table_numbers : [Number(order.table_number)]).map((id) => "T" + id).join(" + ")}</strong></div><span className={"room-order-status status-" + order.status}>{orderStatusLabel[order.status] || order.status}</span></div>
             <div className="room-order-meta">{order.covers} {order.covers === 1 ? "COPERTO" : "COPERTI"} · RICEVUTO {displayTime(order.created_at)}{order.accepted_at ? " · ACCETTATO " + displayTime(order.accepted_at) : ""}</div>
             {order.order?.customer_name && <div className="room-order-customer"><span>CLIENTE</span><strong>{order.order.customer_name}</strong></div>}
-            <div className="room-order-timeline">{(order.status_history || []).map((entry, index) => <span key={order.id + "-history-" + index}><b>{orderStatusLabel[entry.status] || entry.status}</b><time>{displayTime(entry.at)}</time></span>)}</div>
             <div className="room-order-table-picker"><span>AGGIUNGI TAVOLO (2 POSTI)</span>{[-1, 1].filter((offset) => Number(order.table_number) + offset >= 1 && Number(order.table_number) + offset <= 15).map((offset) => { const candidate = Number(order.table_number) + offset; const chosen = (order.table_numbers || [Number(order.table_number)]).includes(candidate); return <button type="button" key={candidate} className={chosen ? "selected" : ""} disabled={orderBusyId === order.id} onClick={() => void updateOrderTables(order, candidate)}>T{candidate} {chosen ? "✓" : "+"}</button>; })}</div>
             <div className="room-order-items">{(order.order?.items || []).map((item, index) => <div className="room-order-item" key={order.id + "-" + index}>
               <strong>{item.quantity}×</strong><div><b>{item.name}</b>{(item.options || []).map((option, optionIndex) => <small key={optionIndex}>{option}</small>)}</div>
             </div>)}</div>
             {order.order?.notes && <p className="room-order-notes"><b>NOTE:</b> {order.order.notes}</p>}
             <div className="room-order-actions">
-              {nextOrderStatus[order.status] && <button type="button" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, nextOrderStatus[order.status])}>{orderBusyId === order.id ? "SALVO…" : ({ accepted: "ACCETTA ORDINE", preparing: "IN PREPARAZIONE", ready: "SEGNA COME PRONTO", completed: "COMPLETATO" } as Record<string, string>)[nextOrderStatus[order.status]]}</button>}
+              {nextOrderStatus[order.status] && <button type="button" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, nextOrderStatus[order.status])}>{orderBusyId === order.id ? "SALVO…" : ({ accepted: "ACCETTA ORDINE", completed: "COMPLETATO" } as Record<string, string>)[nextOrderStatus[order.status]]}</button>}
               {order.status === "new" && <button type="button" className="room-order-reject" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, "rejected")}>RIFIUTA</button>}
             </div>
           </article>)}
