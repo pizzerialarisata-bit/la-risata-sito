@@ -71,8 +71,9 @@ function buildHead(meta: AppMeta) {
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "apple-touch-icon", href: "/app-icon.svg" },
-      ...(favicon ? [{ rel: "icon", href: favicon }] : []),
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg?v=20270101" },
+      { rel: "icon", type: "image/png", sizes: "512x512", href: "/app-icon.png?v=20270101" },
+      { rel: "apple-touch-icon", sizes: "512x512", href: "/app-icon.png?v=20270101" },
     ],
   };
 }
