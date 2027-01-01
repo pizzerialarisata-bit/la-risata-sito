@@ -85,7 +85,7 @@ function BookingPage() {
         <div className="booking-hero-shade" />
         <div className="booking-hero-copy">
           <h1>{en ? <>BOOK<br /><em>A TABLE.</em></> : <>PRENOTA<br /><em>UN TAVOLO.</em></>}</h1>
-          <p>{en ? "Choose your date, one of our two sittings and the number of guests. Our team will check availability and confirm the tables needed." : "Scegli la data, uno dei due turni e il numero di persone. Il nostro staff verificherà la disponibilità e confermerà i tavoli necessari."}</p>
+          <p>{en ? "Choose your date, one of our two sittings and the number of guests. Our team will check availability and assign the tables needed. You will receive a confirmation email. Thank you!" : "Scegli la data, uno dei due turni e il numero di persone. Il nostro staff verificherà la disponibilità e assegnerà i tavoli necessari. Riceverete una e-mail di conferma. Grazie!"}</p>
         </div>
       </section>
       <section className="booking-layout booking-layout-single">
