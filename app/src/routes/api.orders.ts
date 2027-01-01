@@ -122,6 +122,43 @@ export const Route = createFileRoute("/api/orders")({
       const rate = await DB.prepare("SELECT request_count FROM table_order_rate_limits WHERE ip_hash = ?").bind(ipHash).first<{ request_count: number }>();
       if ((rate?.request_count ?? 0) > 80) return json({ error: "rate_limited" }, 429, headers);
 
+      // If this table already has an open order for the same customer, append
+      // the new items to that comanda instead of reserving more tables.
+      const activeOrders = await DB.prepare(
+        "SELECT id, status, table_number, covers, items_json, notes, total_cents, table_numbers_json FROM table_orders WHERE status IN ('new','accepted') AND created_at >= datetime('now','-8 hours') ORDER BY created_at DESC LIMIT 100",
+      ).all<{ id: string; status: string; table_number: string; covers: number; items_json: string; notes: string | null; total_cents: number; table_numbers_json: string | null }>();
+      const normalizedCustomer = customerName.toLocaleLowerCase("it-IT").replace(/\\s+/g, " ").trim();
+      const matchingOrder = (activeOrders.results ?? []).find((row) => {
+        let assigned: number[] = [];
+        try { const parsed = JSON.parse(row.table_numbers_json ?? "[]") as unknown; assigned = Array.isArray(parsed) ? parsed.map(Number) : []; } catch { assigned = []; }
+        if (assigned.length === 0) assigned = [Number(row.table_number)];
+        let existingName = "";
+        try { const parsed = JSON.parse(row.items_json) as { customer_name?: string }; existingName = String(parsed.customer_name ?? ""); } catch { existingName = ""; }
+        return assigned.includes(table) && existingName.toLocaleLowerCase("it-IT").replace(/\\s+/g, " ").trim() === normalizedCustomer;
+      });
+      const occupiedByAnotherOrder = (activeOrders.results ?? []).some((row) => {
+        let assigned: number[] = [];
+        try { const parsed = JSON.parse(row.table_numbers_json ?? "[]") as unknown; assigned = Array.isArray(parsed) ? parsed.map(Number) : []; } catch { assigned = []; }
+        if (assigned.length === 0) assigned = [Number(row.table_number)];
+        return assigned.includes(table);
+      });
+      if (matchingOrder) {
+        let existingOrder: { items?: OrderItem[]; additions?: Array<{ created_at: string; items: OrderItem[]; notes?: string }>; customer_name?: string; table_number?: string; covers?: number; notes?: string; service_cents?: number } = {};
+        try { existingOrder = JSON.parse(matchingOrder.items_json); } catch { return json({ error: "existing_order_unreadable" }, 409, headers); }
+        const additions = [...(Array.isArray(existingOrder.additions) ? existingOrder.additions : []), { created_at: new Date().toISOString(), items, notes }];
+        const updatedOrder = { ...existingOrder, additions };
+        const addedCents = items.reduce((sum, item) => sum + item.unit_cents * item.quantity, 0);
+        const update = await DB.prepare(
+          "UPDATE table_orders SET status = 'new', items_json = ?, notes = ?, total_cents = total_cents + ?, updated_at = ?, status_history_json = json_insert(COALESCE(status_history_json, '[]'), '$[#]', json_object('status','new','at',?)) WHERE id = ? AND status IN ('new','accepted')",
+        ).bind(JSON.stringify(updatedOrder), [matchingOrder.notes, notes].filter(Boolean).join(" | "), addedCents, new Date().toISOString(), new Date().toISOString(), matchingOrder.id).run();
+        if ((update.meta?.changes ?? 0) !== 1) return json({ error: "order_changed_retry" }, 409, headers);
+        let pushStatus = "skipped";
+        try { pushStatus = await sendStaffOrderPush(DB, { id: matchingOrder.id, table_number: matchingOrder.table_number, covers: matchingOrder.covers, items }); } catch { pushStatus = "failed"; }
+        const assigned = (() => { try { return JSON.parse(matchingOrder.table_numbers_json ?? "[]") as number[]; } catch { return [Number(matchingOrder.table_number)]; } })();
+        return json({ ok: true, addition: true, id: matchingOrder.id, order_number: matchingOrder.id.slice(0, 6).toUpperCase(), table_numbers: assigned, pushStatus }, 200, headers);
+      }
+      if (occupiedByAnotherOrder) return json({ error: "table_already_in_use" }, 409, headers);
+
       const id = crypto.randomUUID();
       const createdAt = new Date().toISOString();
       const storedOrder = { items, customer_name: customerName, table_number: tableNumber, covers, notes, service_cents: Number(serviceCents) };
