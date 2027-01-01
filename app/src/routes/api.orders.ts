@@ -127,14 +127,15 @@ export const Route = createFileRoute("/api/orders")({
       const activeOrders = await DB.prepare(
         "SELECT id, status, table_number, covers, items_json, notes, total_cents, table_numbers_json FROM table_orders WHERE status IN ('new','accepted') AND created_at >= datetime('now','-8 hours') ORDER BY created_at DESC LIMIT 100",
       ).all<{ id: string; status: string; table_number: string; covers: number; items_json: string; notes: string | null; total_cents: number; table_numbers_json: string | null }>();
-      const normalizedCustomer = customerName.toLocaleLowerCase("it-IT").replace(/\\s+/g, " ").trim();
+      const normalizeName = (value: string) => value.toLocaleLowerCase("it-IT").trim().split(/\\s+/).filter(Boolean).join(" ");
+      const normalizedCustomer = normalizeName(customerName);
       const matchingOrder = (activeOrders.results ?? []).find((row) => {
         let assigned: number[] = [];
         try { const parsed = JSON.parse(row.table_numbers_json ?? "[]") as unknown; assigned = Array.isArray(parsed) ? parsed.map(Number) : []; } catch { assigned = []; }
         if (assigned.length === 0) assigned = [Number(row.table_number)];
         let existingName = "";
         try { const parsed = JSON.parse(row.items_json) as { customer_name?: string }; existingName = String(parsed.customer_name ?? ""); } catch { existingName = ""; }
-        return assigned.includes(table) && existingName.toLocaleLowerCase("it-IT").replace(/\\s+/g, " ").trim() === normalizedCustomer;
+        return (assigned.includes(table) || Number(row.table_number) === table) && normalizeName(existingName) === normalizedCustomer;
       });
       const occupiedByAnotherOrder = (activeOrders.results ?? []).some((row) => {
         let assigned: number[] = [];
