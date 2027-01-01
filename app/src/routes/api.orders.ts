@@ -188,7 +188,7 @@ export const Route = createFileRoute("/api/orders")({
       const now = new Date().toISOString();
       const nextStatus = typeof body.status === "string" ? body.status : existing.status;
       let history: Array<{ status: string; at: string }> = [];
-      try { history = JSON.parse(existing.status_history_json ?? "[]") as Array<{ status: string; at: string }>; } catch { history = []; }
+      try { history = JSON.parse(existing.status_history_json ?? "[]") as Array<{ status: string; at: string }>; } catch { /* malformed legacy history stays empty */ }
       if (typeof body.status === "string" && body.status !== existing.status) history = [...history, { status: body.status, at: now }];
       const acceptedAt = nextStatus === "accepted" ? (existing.accepted_at ?? now) : existing.accepted_at;
       await DB.prepare("UPDATE table_orders SET status = ?, updated_at = ?, accepted_at = ?, status_history_json = ?, table_numbers_json = COALESCE(?, table_numbers_json) WHERE id = ?")
