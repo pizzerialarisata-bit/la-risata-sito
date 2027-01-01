@@ -125,7 +125,7 @@ export const Route = createFileRoute("/api/orders")({
       // If this table already has an open order for the same customer, append
       // the new items to that comanda instead of reserving more tables.
       const activeOrders = await DB.prepare(
-        "SELECT id, status, table_number, covers, items_json, notes, total_cents, table_numbers_json FROM table_orders WHERE status IN ('new','accepted') AND created_at >= datetime('now','-8 hours') ORDER BY created_at DESC LIMIT 100",
+        "SELECT id, status, table_number, covers, items_json, notes, total_cents, table_numbers_json FROM table_orders WHERE status IN ('new','accepted','preparing','ready') AND created_at >= datetime('now','-8 hours') ORDER BY created_at DESC LIMIT 100",
       ).all<{ id: string; status: string; table_number: string; covers: number; items_json: string; notes: string | null; total_cents: number; table_numbers_json: string | null }>();
       const normalizeName = (value: string) => value.toLocaleLowerCase("it-IT").trim().split(/\s+/).filter(Boolean).join(" ");
       const normalizedCustomer = normalizeName(customerName);
@@ -150,7 +150,7 @@ export const Route = createFileRoute("/api/orders")({
         const updatedOrder = { ...existingOrder, additions };
         const addedCents = items.reduce((sum, item) => sum + item.unit_cents * item.quantity, 0);
         const update = await DB.prepare(
-          "UPDATE table_orders SET status = 'new', items_json = ?, notes = ?, total_cents = total_cents + ?, updated_at = ?, status_history_json = json_insert(COALESCE(status_history_json, '[]'), '$[#]', json_object('status','new','at',?)) WHERE id = ? AND status IN ('new','accepted')",
+          "UPDATE table_orders SET status = 'new', items_json = ?, notes = ?, total_cents = total_cents + ?, updated_at = ?, status_history_json = json_insert(COALESCE(status_history_json, '[]'), '$[#]', json_object('status','new','at',?)) WHERE id = ? AND status IN ('new','accepted','preparing','ready')",
         ).bind(JSON.stringify(updatedOrder), [matchingOrder.notes, notes].filter(Boolean).join(" | "), addedCents, new Date().toISOString(), new Date().toISOString(), matchingOrder.id).run();
         if ((update.meta?.changes ?? 0) !== 1) return json({ error: "order_changed_retry" }, 409, headers);
         let pushStatus = "skipped";
