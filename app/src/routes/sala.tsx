@@ -52,7 +52,7 @@ function RoomPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<"room" | "orders" | "booking" | "posters">("room");
+  const [view, setView] = useState<"orders" | "booking" | "posters">("orders");
   const [standaloneOrders, setStandaloneOrders] = useState(false);
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("view") === "orders") {
@@ -81,15 +81,7 @@ function RoomPage() {
     } catch { setError("Non riesco a caricare i tavoli. Verifica il servizio e riprova."); }
     finally { setLoading(false); }
   }, [date, time]);
-  useEffect(() => {
-    const timer = window.setTimeout(() => { void refresh(); }, 0);
-    return () => window.clearTimeout(timer);
-  }, [refresh]);
-  useEffect(() => {
-    if (!authenticated) return;
-    const timer = window.setInterval(() => { void refresh(); }, 8000);
-    return () => window.clearInterval(timer);
-  }, [authenticated, refresh]);
+ 
 
   const loadOrders = useCallback(async () => {
     setOrdersLoading(true);
@@ -136,7 +128,7 @@ function RoomPage() {
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError("");
-    try { await bookingRequest("login", { password }); setPassword(""); await refresh(); }
+    try { await bookingRequest("login", { password }); setPassword(""); setAuthenticated(true); setView("orders"); }
     catch (err) { const code = err instanceof Error ? err.message : ""; setError(code === "admin_not_configured" ? "Area riservata non ancora configurata su Cloudflare." : code === "invalid_credentials" ? "Password non corretta." : "Accesso non riuscito."); }
     finally { setBusy(false); }
   }
@@ -219,16 +211,10 @@ function RoomPage() {
     {!authenticated ? <section className="room-login-wrap"><div className="room-login-card"><span className="room-kicker">ACCESSO STAFF</span><h1>GESTIONE<br/><em>SALA.</em></h1><p>Un solo accesso condiviso per tutti i telefoni dello staff.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="room-error" role="alert">{error}</p>}<button className="room-primary" type="submit" disabled={busy}>{busy ? "ATTENDI…" : "ACCEDI ↗"}</button></form></div></section> : <section className="room-content">
       <div className="room-heading"><div><span className="room-kicker">LA RISATA · CONTROL ROOM</span><h1>GESTIONE <em>SALA.</em></h1><p>15 tavoli · gestione condivisa in tempo reale</p></div><button className="room-logout" onClick={logout}>ESCI</button></div>
       {!standaloneOrders && <nav className="room-panel-tabs" aria-label="Sezioni gestione">
-        <button type="button" className={view === "room" ? "active" : ""} onClick={() => setView("room")}>SALA</button>
         <button type="button" className={view === "orders" ? "active" : ""} onClick={() => setView("orders")}>ORDINI{newOrdersCount > 0 ? " · " + newOrdersCount : ""}</button>
         <button type="button" className={view === "booking" ? "active" : ""} onClick={() => setView("booking")}>PRENOTAZIONI</button><button type="button" className={view === "posters" ? "active" : ""} onClick={() => setView("posters")}>LOCANDINE</button>
       </nav>}
-      {view === "booking" ? <section className="room-integrated-panel"><iframe title="Gestione prenotazioni La Risata" src="/booking/admin" loading="eager" /></section> : view === "posters" ? <section className="room-integrated-panel"><iframe title="Gestione locandine La Risata" src="/posters" loading="eager" /></section> : view === "room" ? <>
-      <div className="room-session-controls"><label>DATA<input type="date" value={date} onChange={(event) => { setLoading(true); setDate(event.target.value); setSelected([]); }} /></label><label>TURNO<select value={time} onChange={(event) => { setLoading(true); setTime(event.target.value); setSelected([]); }}>{slots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select></label>{isMonday ? <div className="room-service-toggle"><span>SERVIZIO DEL LUNEDÌ · {isOpen ? "APERTO" : "CHIUSO"}</span><button type="button" disabled={busy} onClick={() => void toggleService()}>{isOpen ? "CHIUDI ENTRAMBI I TURNI" : "APRI ENTRAMBI I TURNI"}</button></div> : <div className="room-service-always"><span>SERVIZIO</span><strong>SEMPRE APERTO</strong></div>}</div>
-      <div className="room-stats"><div><strong>{freeCount}</strong><span>LIBERI</span></div><div><strong>{occupiedCount}</strong><span>OCCUPATI</span></div><div><strong>{reservedCount}</strong><span>PRENOTATI</span></div><div><strong>{tables.length}</strong><span>TAVOLI TOTALI</span></div></div>
-      {error && <p className="room-error" role="alert">{error}</p>}
-      <div className="room-floor"><div className="room-entrance">INGRESSO / ACCOGLIENZA</div>{loading ? <p>Caricamento tavoli…</p> : <><div className="room-pairs">{pairs.map((pair, index) => <div className="room-pair" key={index}>{renderTable(pair[0])}{renderTable(pair[1])}</div>)}</div><div className="room-single">{renderTable(15)}</div></>}</div>
-      </> : <section className="room-orders-panel">
+      {view === "booking" ? <section className="room-integrated-panel"><iframe title="Gestione prenotazioni La Risata" src="/booking/admin" loading="eager" /></section> : view === "posters" ? <section className="room-integrated-panel"><iframe title="Gestione locandine La Risata" src="/posters" loading="eager" /></section> : <section className="room-orders-panel">
         <div className="room-orders-heading"><div><span className="room-kicker">ORDINI DAL MENÙ DIGITALE</span><h2>ORDINI RICEVUTI</h2><p>Aggiornamento automatico ogni 5 secondi.</p></div><button type="button" className="room-secondary-action" onClick={() => void loadOrders()} disabled={ordersLoading}>{ordersLoading ? "AGGIORNO…" : "AGGIORNA"}</button></div>
         <div className="room-order-filters">
           <button type="button" className={ordersFilter === "open" ? "active" : ""} onClick={() => setOrdersFilter("open")}>APERTE</button>
