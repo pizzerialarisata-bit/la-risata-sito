@@ -31,7 +31,7 @@ describe("La Risata public website contract", () => {
     expect(landingRoute).toContain("GOOD FOOD.");
     expect(landingRoute).toContain("/booking");
     expect(appRoute).toContain('createFileRoute("/app")');
-    expect(appRoute).toContain("previewMode");
+    expect(appRoute).toContain('<Navigate to="/sala" />');
   });
 
   test("ships the canonical generations workspace recipe", () => {
