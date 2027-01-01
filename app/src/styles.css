@@ -2103,3 +2103,10 @@ body::before {
 .room-order-chair{display:block;width:24px;height:7px;border:1.5px solid #9a8064;border-radius:4px;background:#e6d5bd}
 .room-order-table-unit+.room-order-table-unit:before{content:"";position:absolute;z-index:0;left:-7px;top:25px;width:7px;border-top:3px solid #a94f38}
 @media(max-width:600px){.room-order-table-layout{gap:7px}.room-order-table-unit{flex-basis:50px;grid-template-rows:7px 36px 7px}.room-order-table-number{width:50px;height:36px;font-size:14px}}
+
+
+/* Additional items sent during an active table service */
+.room-order-addition{margin:14px 0 4px;padding:12px 14px;border:1px solid #d6b77c;border-left:4px solid #c18b3b;border-radius:8px;background:#fbf2df}
+.room-order-addition-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;color:#8d552f;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:800;letter-spacing:.04em}
+.room-order-addition-head time{color:#766653;font-size:11px;font-weight:600}
+.room-order-addition .room-order-item{padding:7px 0}
