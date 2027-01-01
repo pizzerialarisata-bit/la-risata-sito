@@ -9,7 +9,7 @@ export const Route = createFileRoute("/sala")({
 type RoomStatus = "free" | "occupied" | "reserved" | "cleaning";
 type RoomTable = { id: number; status: RoomStatus; guests: number; started_at: string | null; group_id: string | null; customer_name?: string | null };
 type TableOrderItem = { name: string; quantity: number; unit_cents: number; options?: string[] };
-type TableOrder = { id: string; status: string; table_number: string; table_numbers?: number[]; covers: number; created_at: string; accepted_at?: string | null; status_history?: Array<{ status: string; at: string }>; order: { customer_name?: string; items?: TableOrderItem[]; notes?: string } };
+type TableOrder = { id: string; status: string; table_number: string; table_numbers?: number[]; covers: number; created_at: string; accepted_at?: string | null; status_history?: Array<{ status: string; at: string }>; order: { customer_name?: string; items?: TableOrderItem[]; additions?: Array<{ created_at: string; items: TableOrderItem[]; notes?: string }>; notes?: string } };
 function displayTime(value?: string | null) { if (!value) return "—"; const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(value) ? value : value.replace(" ", "T") + "Z"; const date = new Date(normalized); return Number.isNaN(date.getTime()) ? "—" : date.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" }); }
 const orderStatusLabel: Record<string, string> = { new: "NUOVO", accepted: "ACCETTATO", preparing: "IN PREPARAZIONE", ready: "PRONTO", completed: "COMPLETATO", rejected: "RIFIUTATO" };
 const nextOrderStatus: Record<string, string> = { new: "accepted", accepted: "completed", preparing: "completed", ready: "completed" };
@@ -234,6 +234,13 @@ function RoomPage() {
             <div className="room-order-items">{(order.order?.items || []).map((item, index) => <div className="room-order-item" key={order.id + "-" + index}>
               <strong>{item.quantity}×</strong><div><b>{item.name}</b>{(item.options || []).map((option, optionIndex) => <small key={optionIndex}>{option}</small>)}</div>
             </div>)}</div>
+            {(order.order?.additions || []).map((addition, additionIndex) => <section className="room-order-addition" key={order.id + "-addition-" + additionIndex}>
+              <div className="room-order-addition-head"><strong>AGGIUNTA #{additionIndex + 1}</strong><time>{displayTime(addition.created_at)}</time></div>
+              {addition.items.map((item, itemIndex) => <div className="room-order-item" key={order.id + "-addition-" + additionIndex + "-" + itemIndex}>
+                <strong>{item.quantity}×</strong><div><b>{item.name}</b>{(item.options || []).map((option, optionIndex) => <small key={optionIndex}>{option}</small>)}</div>
+              </div>)}
+              {addition.notes && <p className="room-order-notes"><b>NOTE:</b> {addition.notes}</p>}
+            </section>)}
             {order.order?.notes && <p className="room-order-notes"><b>NOTE:</b> {order.order.notes}</p>}
             <div className="room-order-actions">
               {nextOrderStatus[order.status] && <button type="button" disabled={orderBusyId === order.id} onClick={() => void updateOrderStatus(order.id, nextOrderStatus[order.status])}>{orderBusyId === order.id ? "SALVO…" : ({ accepted: "ACCETTA ORDINE", completed: "COMPLETATO" } as Record<string, string>)[nextOrderStatus[order.status]]}</button>}
