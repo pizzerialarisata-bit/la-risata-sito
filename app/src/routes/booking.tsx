@@ -53,26 +53,19 @@ function BookingPage() {
 
   return (
     <main className="booking-page">
-      <header className="booking-top"><Link to="/" className="booking-back">← LA RISATA</Link><span>PESCARA · DAL 2011</span></header>
+      <header className="booking-top"><Link to="/" className="booking-back">← LA RISATA</Link></header>
       <section className="booking-hero" aria-label="La Risata · prenota un tavolo">
         <video className="booking-hero-video" autoPlay muted loop playsInline preload="metadata" poster="/assets/world/la-risata-poster.jpg" aria-label="Video promozionale La Risata">
           <source src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MZfhiVxheWHIq6xJ52OFhNQAGD/1a5b9787-37c1-41e1-8a7f-92818776309a.mp4" type="video/mp4" />
         </video>
         <div className="booking-hero-shade" />
         <div className="booking-hero-copy">
-          <span>IL TUO POSTO TI ASPETTA</span>
-          <h1>PRENOTA<br /><em>UN TAVOLO.</em></h1>
+           <h1>PRENOTA<br /><em>UN TAVOLO.</em></h1>
           <p>Scegli la data, uno dei due turni e il numero di persone. Il nostro staff verificherà la disponibilità e confermerà i tavoli necessari.</p>
         </div>
-        <div className="booking-hero-bottom"><span>LA RISATA · PESCARA</span><span>STREET FOOD / SINCE 2011</span></div>
       </section>
       <section className="booking-layout booking-layout-single">
         <form className="booking-form" onSubmit={submit}>
-          <div className="booking-form-heading"><span>LA RISATA · TABLE BOOKING</span><h2>Richiedi il tuo tavolo</h2></div>
-          <aside className="booking-notification-hint" aria-label="Notifiche sulla prenotazione">
-            <span>✦ AGGIORNAMENTI SULLA PRENOTAZIONE</span>
-            <p>Riceverai una conferma via email dopo che il nostro staff avrà verificato la disponibilità e assegnato il tavolo.</p>
-          </aside>
           <label>Nome e cognome<input required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Come ti chiami?" /></label>
           <div className="booking-fields-two"><label>Telefono<input required type="tel" autoComplete="tel" maxLength={24} value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="Il tuo numero" /></label><label>Email<input required type="email" autoComplete="email" maxLength={120} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@email.it" /></label></div>
           <div className="booking-fields-two"><label>Data<input required type="date" min={minDate} value={date} onChange={(event) => { setDate(event.target.value); setTime("19:30"); }} /></label><label>Orario<select required value={time} onChange={(event) => setTime(event.target.value)}>{slots.map((slot) => <option key={slot.value} value={slot.value}>{slot.label}</option>)}</select></label></div>
@@ -84,10 +77,6 @@ function BookingPage() {
           <button className="booking-submit" type="submit" disabled={busy}>{busy ? "INVIO IN CORSO…" : "INVIA RICHIESTA"}<span>↗</span></button>
           <p className="booking-privacy">I dati inseriti saranno utilizzati esclusivamente per gestire la tua richiesta di prenotazione.</p>
         </form>
-        <div className="booking-support">
-          <div className="booking-note"><strong>IMPORTANTE</strong><span>La richiesta non è una conferma automatica. Il tavolo sarà riservato solo dopo la nostra approvazione.</span></div>
-          <div className="booking-contact"><span>HAI BISOGNO DI AIUTO?</span><a href="tel:+390852195262">085 219 5262</a><small>Via Ortona 8 · Pescara</small></div>
-        </div>
       </section>
       <footer className="booking-footer"><span>© LA RISATA · PIZZA · BURGER · FRIES</span><Link to="/booking/admin">AREA RISERVATA</Link></footer>
     </main>
