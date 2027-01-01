@@ -280,6 +280,9 @@ export const Route = createFileRoute("/api/booking")({
           if (data.action === "confirm") {
             const tables = data.tableNumbers;
             if (!Array.isArray(tables) || tables.length < 1 || tables.length > 15 || tables.some((n) => !Number.isInteger(n) || n < 1 || n > 15) || new Set(tables).size !== tables.length) return json({ error: "table_assignment_required" }, 400);
+            const requiredTables = Math.ceil(booking.guests / 2);
+            const sortedTables = [...tables].sort((a, b) => a - b);
+            if (sortedTables.length !== requiredTables || sortedTables.some((table, index) => index > 0 && table !== sortedTables[index - 1] + 1)) return json({ error: "table_assignment_must_be_consecutive", required: requiredTables }, 400);
             if (!["pending", "confirmed"].includes(booking.reservation_status)) return json({ error: "booking_not_pending" }, 409);
             const startMinutes = Number(booking.booking_time.slice(0, 2)) * 60 + Number(booking.booking_time.slice(3, 5));
             for (const table of tables) {
