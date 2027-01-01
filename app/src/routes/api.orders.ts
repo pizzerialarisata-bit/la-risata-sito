@@ -196,7 +196,7 @@ export const Route = createFileRoute("/api/orders")({
         tableNumbersJson = JSON.stringify([...ids].map(Number).sort((x, y) => x - y));
       }
       if (body.status === undefined && tableNumbersJson === null) return json({ error: "invalid_update" }, 400);
-      const existing = await DB.prepare("SELECT status, accepted_at, status_history_json FROM table_orders WHERE id = ?").bind(body.id).first<{ status: string; accepted_at: string | null; status_history_json: string | null }>();
+      const existing = await DB.prepare("SELECT status, accepted_at, status_history_json, created_at, table_number, table_numbers_json FROM table_orders WHERE id = ?").bind(body.id).first<{ status: string; accepted_at: string | null; status_history_json: string | null; created_at: string; table_number: string; table_numbers_json: string | null }>();
       if (!existing) return json({ error: "order_not_found" }, 404);
       const now = new Date().toISOString();
       const nextStatus = typeof body.status === "string" ? body.status : existing.status;
@@ -204,9 +204,30 @@ export const Route = createFileRoute("/api/orders")({
       try { history = JSON.parse(existing.status_history_json ?? "[]") as Array<{ status: string; at: string }>; } catch { /* malformed legacy history stays empty */ }
       if (typeof body.status === "string" && body.status !== existing.status) history = [...history, { status: body.status, at: now }];
       const acceptedAt = nextStatus === "accepted" ? (existing.accepted_at ?? now) : existing.accepted_at;
-      await DB.prepare("UPDATE table_orders SET status = ?, updated_at = ?, accepted_at = ?, status_history_json = ?, table_numbers_json = COALESCE(?, table_numbers_json) WHERE id = ?")
-        .bind(nextStatus, now, acceptedAt, JSON.stringify(history), tableNumbersJson, body.id).run();
-      return json({ ok: true, accepted_at: acceptedAt, status_history: history });
+      const statements = [
+        DB.prepare("UPDATE table_orders SET status = ?, updated_at = ?, accepted_at = ?, status_history_json = ?, table_numbers_json = COALESCE(?, table_numbers_json) WHERE id = ?")
+          .bind(nextStatus, now, acceptedAt, JSON.stringify(history), tableNumbersJson, body.id),
+      ];
+      let releasedTables: number[] = [];
+      if (nextStatus === "completed" && existing.status !== "completed") {
+        try {
+          const parsed = JSON.parse(existing.table_numbers_json ?? "[]") as unknown;
+          releasedTables = Array.isArray(parsed) ? parsed.map(Number).filter((value) => Number.isInteger(value) && value >= 1 && value <= 15) : [];
+        } catch { releasedTables = []; }
+        if (releasedTables.length === 0) releasedTables = [Number(existing.table_number)].filter((value) => Number.isInteger(value) && value >= 1 && value <= 15);
+        const italyParts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit",
+          hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+        }).formatToParts(new Date(existing.created_at));
+        const part = (type: string) => italyParts.find((entry) => entry.type === type)?.value ?? "";
+        const bookingDate = part("year") + "-" + part("month") + "-" + part("day");
+        const bookingTime = Number(part("hour")) * 60 + Number(part("minute")) < 21 * 60 ? "19:30" : "21:00";
+        statements.push(...releasedTables.map((tableId) => DB.prepare(
+          "INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'free', 0, NULL, ?) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'free', guests = 0, started_at = NULL, updated_at = excluded.updated_at",
+        ).bind(bookingDate, bookingTime, tableId, now)));
+      }
+      await DB.batch(statements);
+      return json({ ok: true, accepted_at: acceptedAt, status_history: history, released_tables: releasedTables });
     },
   } },
 });
