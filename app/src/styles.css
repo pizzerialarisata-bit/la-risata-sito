@@ -1980,3 +1980,33 @@ body::before {
   .room-order-timeline span { padding: 7px 8px; }
   .room-order-customer strong { font-size: 16px; }
 }
+
+
+/* Booking page language switch */
+.booking-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(201, 169, 91, .55);
+  border-radius: 999px;
+  background: rgba(15, 16, 15, .78);
+}
+.booking-language button {
+  min-width: 39px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #eee7dc;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.booking-language button.active {
+  background: #c9a95b;
+  color: #171715;
+}
