@@ -74,8 +74,8 @@ function BookingPage() {
       <header className="booking-top">
         <Link to="/" className="booking-back">← LA RISATA</Link>
         <div className="booking-language" role="group" aria-label={en ? "Select language" : "Seleziona lingua"}>
-          <button type="button" className={language === "it" ? "active" : ""} aria-pressed={language === "it"} onClick={() => { setLanguage("it"); setMessage(""); setError(""); }}>IT</button>
-          <button type="button" className={language === "en" ? "active" : ""} aria-pressed={language === "en"} onClick={() => { setLanguage("en"); setMessage(""); setError(""); }}>EN</button>
+          <button type="button" className={language === "it" ? "active" : ""} aria-label="Italiano" title="Italiano" aria-pressed={language === "it"} onClick={() => { setLanguage("it"); setMessage(""); setError(""); }}>🇮🇹</button>
+          <button type="button" className={language === "en" ? "active" : ""} aria-label="English" title="English" aria-pressed={language === "en"} onClick={() => { setLanguage("en"); setMessage(""); setError(""); }}>🇬🇧</button>
         </div>
       </header>
       <section className="booking-hero" aria-label={en ? "La Risata · book a table" : "La Risata · prenota un tavolo"}>
