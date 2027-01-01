@@ -62,7 +62,7 @@ function BookingPage() {
         };
         throw new Error(errors[result.error ?? ""] ?? (en ? "We couldn't send your request. Please try again." : "Non è stato possibile inviare la richiesta. Riprova."));
       }
-      setMessage(en ? "Your booking request has been sent." : (result.message ?? "Richiesta inviata."));
+      setMessage(en ? "Your request has been received. We will check availability and assign the tables needed. You will receive a confirmation email. Thank you!" : "Richiesta ricevuta. Verificheremo la disponibilità e assegneremo i tavoli necessari. Riceverete una e-mail di conferma. Grazie!");
       setName(""); setPhone(""); setEmail(""); setNotes("");
     } catch (err) {
       setError(err instanceof Error ? err.message : (en ? "Something went wrong while sending your request." : "Errore durante l'invio."));
