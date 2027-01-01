@@ -2010,3 +2010,65 @@ body::before {
   background: #c9a95b;
   color: #171715;
 }
+
+
+/* La Risata staff UI — shared button system across orders, bookings and posters */
+:where(.room-admin-page,.booking-admin-page) :where(button,[role="button"],.booking-submit,.booking-archive-action,.poster-primary,.poster-secondary) {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 1px solid #cbb79a !important;
+  border-radius: 8px !important;
+  background: #fff9ef;
+  color: #45362a;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.2;
+  letter-spacing: .025em !important;
+  text-transform: uppercase;
+  box-shadow: none;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+:where(.room-admin-page,.booking-admin-page) :where(button,[role="button"],.booking-submit,.booking-archive-action,.poster-primary,.poster-secondary):hover:not(:disabled) {
+  border-color: #a94f38 !important;
+  background: #f3e7d6;
+  color: #30271f;
+  transform: none;
+}
+:where(.room-admin-page,.booking-admin-page) :where(button.active,.booking-admin-filters button.active,.room-panel-tabs button.active,.room-order-filters button.active) {
+  border-color: #a94f38 !important;
+  background: #a94f38 !important;
+  color: #fffaf1 !important;
+}
+:where(.room-admin-page,.booking-admin-page) :where(.room-primary,.room-control-buttons button:not(.room-secondary),.booking-submit,.booking-admin-actions button:not(:last-child),.booking-archive-action,.poster-primary) {
+  border-color: #a94f38 !important;
+  background: #a94f38 !important;
+  color: #fffaf1 !important;
+}
+:where(.room-admin-page,.booking-admin-page) :where(button:disabled) {
+  opacity: .55;
+  cursor: wait;
+}
+:where(.room-admin-page,.booking-admin-page) :where(button:focus-visible) {
+  outline: 3px solid #d9aa62;
+  outline-offset: 2px;
+}
+.room-panel-tabs button,.room-order-filters button,.booking-admin-filters button,
+.booking-admin-actions button,.booking-logout,.booking-archive-action,
+.room-secondary-action,.room-control-buttons button,.room-primary,
+.poster-primary,.poster-secondary {
+  border-radius: 8px !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .025em !important;
+}
+.booking-admin-actions button+button,
+.booking-admin-filters button:not(.active),
+.room-control-buttons button.room-secondary,
+.room-logout,.room-secondary-action,.poster-secondary {
+  background: #fff9ef !important;
+  border-color: #cbb79a !important;
+  color: #45362a !important;
+}
