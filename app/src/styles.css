@@ -1877,3 +1877,106 @@ body::before {
 .room-integrated-panel{width:100%;min-height:calc(100vh - 230px);overflow:hidden;border:1px solid #d9c8ae;border-radius:12px;background:#fff9ef;box-shadow:0 8px 26px rgba(67,48,29,.07)}
 .room-integrated-panel iframe{display:block;width:100%;height:calc(100vh - 230px);min-height:680px;border:0;background:#f1e7d6}
 @media(max-width:600px){.room-integrated-panel iframe{height:calc(100vh - 205px);min-height:620px}.room-panel-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Unified typography and controls for staff order management */
+.room-orders-panel,
+.room-orders-panel * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+.room-orders-heading h2 {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -.025em;
+}
+.room-order-number,
+.room-order-meta,
+.room-order-table-picker {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: .035em !important;
+}
+.room-order-customer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: #f5ecde;
+  color: #514033;
+}
+.room-order-customer span {
+  color: #8a6652;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.room-order-customer strong {
+  color: #30271f;
+  font-size: 17px;
+  font-weight: 800;
+}
+.room-order-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.room-order-timeline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid #e4d7c4;
+  border-radius: 7px;
+  background: #f8f0e5;
+  color: #655447;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.room-order-timeline b {
+  color: #8a4c24;
+  font-size: 10px;
+  letter-spacing: .035em;
+}
+.room-order-timeline time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.room-orders-panel button {
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #cbb79a;
+  border-radius: 8px;
+  background: #fff9ef;
+  color: #45362a;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .035em !important;
+  line-height: 1.2;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.room-orders-panel button.active,
+.room-orders-panel .room-order-table-picker button.selected,
+.room-orders-panel .room-order-actions button:not(.room-order-reject) {
+  border-color: #a94f38;
+  background: #a94f38;
+  color: #fffaf1;
+}
+.room-orders-panel button:hover:not(:disabled) {
+  border-color: #853b2a;
+}
+.room-orders-panel button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+.room-orders-panel .room-order-actions .room-order-reject {
+  border-color: #cbb79a;
+  background: #fff9ef;
+  color: #655447;
+}
+@media(max-width:600px) {
+  .room-order-timeline span { padding: 7px 8px; }
+  .room-order-customer strong { font-size: 16px; }
+}
