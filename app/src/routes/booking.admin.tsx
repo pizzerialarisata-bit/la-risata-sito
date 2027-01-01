@@ -58,7 +58,6 @@ function BookingAdminPage() {
     } catch (err) { setError(err instanceof Error ? err.message : "Non è stato possibile aggiornare la prenotazione."); }
     finally { setBusyId(""); }
   }
-  async function logout() { try { await api("logout"); } finally { setAuthenticated(false); setBookings([]); } }
   const visible = filter === "all" || filter === "archived" ? bookings : bookings.filter((booking) => booking.status === filter);
   const pendingCount = bookings.filter((booking) => booking.status === "pending").length;
   function chosen(booking: Booking) { return selectedTables[booking.id] ?? (booking.table_numbers ? booking.table_numbers.split(",").map(Number).filter(Boolean) : []); }
@@ -66,7 +65,7 @@ function BookingAdminPage() {
   return <main className="booking-admin-page">
     {window.parent === window && <header className="booking-admin-top"><Link to="/sala">← GESTIONE SALA</Link><span>LA RISATA · AREA RISERVATA</span></header>}
     {!authenticated ? <section className="booking-login-wrap"><div className="booking-login-card"><span className="booking-kicker">ACCESSO STAFF</span><h1>GESTIONE<br /><em>PRENOTAZIONI.</em></h1><p>Accedi per visualizzare le richieste e assegnare i tavoli.</p><form onSubmit={login}><label>Password amministratore<input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} /></label>{error && <p className="booking-error" role="alert">{error}</p>}<button className="booking-submit" type="submit" disabled={loading}>{loading ? "ATTENDI…" : "ACCEDI"}<span>↗</span></button></form></div></section> : <section className="booking-admin-content">
-      <div className="booking-admin-heading"><div><span className="booking-kicker">LA RISATA · CONTROL ROOM</span><h1>LE PRENOTAZIONI<span className="booking-pending-count">{pendingCount} IN ATTESA</span></h1></div><button className="booking-logout" onClick={logout}>ESCI</button></div>
+      <div className="booking-admin-heading"><div><span className="booking-kicker">LA RISATA · CONTROL ROOM</span><h1>LE PRENOTAZIONI<span className="booking-pending-count">{pendingCount} IN ATTESA</span></h1></div></div>
       <div className="booking-admin-filters"><button className={filter === "pending" ? "active" : ""} onClick={() => setFilter("pending")}>IN ATTESA</button><button className={filter === "confirmed" ? "active" : ""} onClick={() => setFilter("confirmed")}>CONFERMATE</button><button className={filter === "arrived" ? "active" : ""} onClick={() => setFilter("arrived")}>ARRIVATE</button><button className={filter === "archived" ? "active" : ""} onClick={() => setFilter("archived")}>ARCHIVIATE</button><button className={filter === "cancelled" ? "active" : ""} onClick={() => setFilter("cancelled")}>ANNULLATE</button><button className={filter === "all" ? "active" : ""} onClick={() => setFilter("all")}>TUTTE</button></div>
       {error && <p className="booking-error" role="alert">{error}</p>}{notice && <p className="booking-success" role="status">{notice}</p>}
       {loading ? <p className="booking-admin-empty">Caricamento…</p> : visible.length === 0 ? <p className="booking-admin-empty">Nessuna prenotazione in questa sezione.</p> : <div className="booking-admin-list">{visible.map((booking) => <article className="booking-admin-card" key={booking.id}>
