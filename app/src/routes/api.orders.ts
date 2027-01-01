@@ -158,12 +158,12 @@ export const Route = createFileRoute("/api/orders")({
 
       let pushStatus: string;
       try {
-        pushStatus = await sendStaffOrderPush(DB, { id, table_number: tableNumber, covers, items });
+        pushStatus = await sendStaffOrderPush(DB, { id, table_number: String(assigned), covers, items });
       } catch (error) {
         console.error("La Risata staff order push exception", error instanceof Error ? error.message : "unknown");
         pushStatus = "failed";
       }
-      return json({ ok: true, id, order_number: id.slice(0, 6).toUpperCase(), created_at: createdAt, pushStatus }, 201, headers);
+      return json({ ok: true, id, order_number: id.slice(0, 6).toUpperCase(), table_numbers: tableNumbers, created_at: createdAt, pushStatus }, 201, headers);
     },
     GET: async ({ request }) => {
       const { DB, BOOKING_SESSION_SECRET } = bindings();
@@ -192,7 +192,7 @@ export const Route = createFileRoute("/api/orders")({
       let tableNumbersJson: string | null = null;
       if (body.table_numbers !== undefined) {
         const ids = body.table_numbers;
-        if (!Array.isArray(ids) || ids.length < 1 || ids.length > 3 || ids.some((id) => !Number.isInteger(id) || Number(id) < 1 || Number(id) > 15) || new Set(ids).size !== ids.length) return json({ error: "invalid_table_selection" }, 400);
+        if (!Array.isArray(ids) || ids.length < 1 || ids.length > 15 || ids.some((id) => !Number.isInteger(id) || Number(id) < 1 || Number(id) > 15) || new Set(ids).size !== ids.length) return json({ error: "invalid_table_selection" }, 400);
         tableNumbersJson = JSON.stringify([...ids].map(Number).sort((x, y) => x - y));
       }
       if (body.status === undefined && tableNumbersJson === null) return json({ error: "invalid_update" }, 400);
