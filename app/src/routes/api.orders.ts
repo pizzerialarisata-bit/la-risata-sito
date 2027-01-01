@@ -82,6 +82,7 @@ export const Route = createFileRoute("/api/orders")({
         return json({ error: "invalid_order" }, 400, headers);
       }
 
+      const customerName = safeText(body.customer_name, 80);
       const tableNumber = safeText(body.table_number, 12);
       const table = Number(tableNumber);
       const covers = Number(body.covers);
@@ -123,7 +124,7 @@ export const Route = createFileRoute("/api/orders")({
 
       const id = crypto.randomUUID();
       const createdAt = new Date().toISOString();
-      const storedOrder = { items, table_number: tableNumber, covers, notes, service_cents: Number(serviceCents) };
+      const storedOrder = { items, customer_name: customerName, table_number: tableNumber, covers, notes, service_cents: Number(serviceCents) };
       const italyParts = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit",
         hour: "2-digit", minute: "2-digit", hourCycle: "h23",
