@@ -62,7 +62,7 @@ function BookingPage() {
         <div className="booking-hero-copy">
           <span>IL TUO POSTO TI ASPETTA</span>
           <h1>PRENOTA<br /><em>UN TAVOLO.</em></h1>
-          <p>Compila la richiesta: il nostro staff verificherà la disponibilità e assegnerà personalmente il tavolo.</p>
+          <p>Scegli la data, uno dei due turni e il numero di persone. Il nostro staff verificherà la disponibilità e confermerà i tavoli necessari.</p>
         </div>
         <div className="booking-hero-bottom"><span>LA RISATA · PESCARA</span><span>STREET FOOD / SINCE 2011</span></div>
       </section>
