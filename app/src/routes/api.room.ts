@@ -52,6 +52,23 @@ export const Route = createFileRoute("/api/room")({
         const date = url.searchParams.get("date") ?? "";
         const time = url.searchParams.get("time") ?? "";
         if (!validSelection(date, time)) return json({ error: "invalid_date_or_time" }, 400);
+        // Repair stale occupied sessions left by orders completed before automatic release was added.
+        const completed = await DB.prepare(
+          "SELECT table_number, table_numbers_json, created_at FROM table_orders WHERE status = 'completed' AND created_at >= datetime(?, '-1 day') AND created_at < datetime(?, '+1 day')",
+        ).bind(date, date).all<{ table_number: string; table_numbers_json: string | null; created_at: string }>();
+        const completedTables = new Set<number>();
+        for (const order of completed.results ?? []) {
+          const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(order.created_at));
+          const part = (type: string) => parts.find((entry) => entry.type === type)?.value ?? "";
+          const orderDate = part("year") + "-" + part("month") + "-" + part("day");
+          const orderTime = Number(part("hour")) * 60 + Number(part("minute")) < 21 * 60 ? "19:30" : "21:00";
+          if (orderDate !== date || orderTime !== time) continue;
+          let ids: number[] = [];
+          try { const parsed = JSON.parse(order.table_numbers_json ?? "[]") as unknown; if (Array.isArray(parsed)) ids = parsed.map(Number).filter((id) => Number.isInteger(id) && id >= 1 && id <= 15); } catch { /* legacy order */ }
+          if (ids.length === 0) ids = [Number(order.table_number)].filter((id) => Number.isInteger(id) && id >= 1 && id <= 15);
+          ids.forEach((id) => completedTables.add(id));
+        }
+        if (completedTables.size > 0) await DB.batch([...completedTables].map((id) => DB.prepare("UPDATE room_table_sessions SET status = 'free', guests = 0, started_at = NULL, updated_at = datetime('now') WHERE booking_date = ? AND booking_time = ? AND table_id = ? AND status = 'occupied'").bind(date, time, id)));
         const result = await DB.prepare(
           "SELECT rt.id, rt.group_id, CASE WHEN b.id IS NOT NULL AND COALESCE(s.status, 'free') = 'free' THEN 'reserved' WHEN s.status IS NOT NULL THEN s.status WHEN b.id IS NOT NULL THEN 'reserved' ELSE 'free' END AS status, CASE WHEN b.id IS NOT NULL AND COALESCE(s.status, 'free') IN ('free','reserved') THEN b.guests ELSE COALESCE(s.guests, b.guests, 0) END AS guests, s.started_at, b.customer_name AS customer_name, COALESCE(s.updated_at, rt.updated_at) AS updated_at FROM room_tables rt LEFT JOIN room_table_sessions s ON s.table_id = rt.id AND s.booking_date = ? AND s.booking_time = ? LEFT JOIN bookings b ON b.booking_date = ? AND b.booking_time = ? AND b.reservation_status IN ('confirmed','arrived') AND b.archived_at IS NULL AND instr(',' || COALESCE(b.table_numbers, '') || ',', ',' || CAST(rt.id AS TEXT) || ',') > 0 ORDER BY rt.id"
         ).bind(date, time, date, time).all();
