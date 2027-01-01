@@ -133,15 +133,28 @@ export const Route = createFileRoute("/api/orders")({
       const localMinutes = Number(part("hour")) * 60 + Number(part("minute"));
       const bookingTime = localMinutes < 21 * 60 ? "19:30" : "21:00";
 
-      // Save the order and occupy its table in the matching Italian service shift atomically.
-      await DB.batch([
+      // Each physical table seats two people. Prefer the selected table, then
+      // find the first free consecutive run if that choice cannot fit the party.
+      const tableCount = Math.ceil(covers / 2);
+      const activeRows = await DB.prepare(
+        "SELECT table_id FROM room_table_sessions WHERE booking_date = ? AND booking_time = ? AND status IN ('occupied','reserved') UNION SELECT CAST(rt.id AS INTEGER) AS table_id FROM room_tables rt JOIN bookings b ON b.booking_date = ? AND b.booking_time = ? AND b.reservation_status IN ('confirmed','arrived') AND b.archived_at IS NULL AND instr(',' || COALESCE(b.table_numbers, '') || ',', ',' || CAST(rt.id AS TEXT) || ',') > 0",
+      ).bind(bookingDate, bookingTime, bookingDate, bookingTime).all<{ table_id: number }>();
+      const unavailable = new Set((activeRows.results ?? []).map((row) => Number(row.table_id)));
+      const candidates = [table, ...Array.from({ length: 15 }, (_, index) => index + 1).filter((value) => value !== table)];
+      const starts = [...candidates.filter((value) => value + tableCount - 1 <= 15)];
+      const assigned = starts.find((start) => Array.from({ length: tableCount }, (_, index) => start + index).every((value) => !unavailable.has(value)));
+      if (assigned === undefined) return json({ error: "no_consecutive_tables_available" }, 409, headers);
+      const tableNumbers = Array.from({ length: tableCount }, (_, index) => assigned + index);
+      const tableNumbersJson = JSON.stringify(tableNumbers);
+      const statements = [
         DB.prepare(
           "INSERT INTO table_orders (id, status, table_number, covers, items_json, notes, service_cents, total_cents, created_at, updated_at, accepted_at, table_numbers_json, status_history_json) VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)",
-        ).bind(id, tableNumber, covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt, JSON.stringify([table]), JSON.stringify([{ status: "new", at: createdAt }])),
-        DB.prepare(
+        ).bind(id, String(assigned), covers, JSON.stringify(storedOrder), notes, Number(serviceCents), Number(totalCents), createdAt, createdAt, tableNumbersJson, JSON.stringify([{ status: "new", at: createdAt }])),
+        ...tableNumbers.map((assignedTable) => DB.prepare(
           "INSERT INTO room_table_sessions (booking_date, booking_time, table_id, status, guests, started_at, updated_at) VALUES (?, ?, ?, 'occupied', ?, ?, ?) ON CONFLICT(booking_date, booking_time, table_id) DO UPDATE SET status = 'occupied', guests = excluded.guests, started_at = COALESCE(room_table_sessions.started_at, excluded.started_at), updated_at = excluded.updated_at",
-        ).bind(bookingDate, bookingTime, table, covers, createdAt, createdAt),
-      ]);
+        ).bind(bookingDate, bookingTime, assignedTable, assignedTable === assigned ? covers : 0, createdAt, createdAt)),
+      ];
+      await DB.batch(statements);
 
       let pushStatus: string;
       try {
